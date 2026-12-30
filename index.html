@@ -3,2009 +3,1656 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Théorie de la Mesure — L'Expérience Visuelle</title>
+<title>De la Mesure aux Probabilités — Laboratoire Visuel</title>
 <style>
   :root {
-    --bg: #050811;
-    --surface: rgba(13, 19, 36, 0.85);
-    --surface-solid: #0d1324;
-    --surface-2: rgba(17, 25, 48, 0.72);
+    --bg: #060913;
+    --panel: #0d1324;
+    --panel-2: rgba(13, 19, 36, 0.78);
     --border: rgba(148, 163, 184, 0.14);
-    --border-strong: rgba(148, 163, 184, 0.28);
+    --border-hi: rgba(148, 163, 184, 0.28);
     --text: #e2e8f0;
     --muted: #94a3b8;
     --cyan: #38bdf8;
     --emerald: #10b981;
     --amber: #f59e0b;
-    --coral: #fb7185;
-    --violet: #a78bfa;
-    --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-math: Georgia, 'Cambria', 'Times New Roman', serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --sidebar-w: 276px;
+    --coral: #f43f5e;
+    --violet: #a855f7;
+    --ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --math: Georgia, Cambria, 'Times New Roman', serif;
+    --side-w: 260px;
   }
-
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); overflow-x: hidden; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--ui); overflow-x: hidden; }
   body {
     display: flex; min-height: 100vh;
     background-image:
-      radial-gradient(circle at 15% 10%, rgba(56,189,248,0.06), transparent 36%),
-      radial-gradient(circle at 85% 85%, rgba(167,139,250,0.06), transparent 38%);
+      radial-gradient(circle at 12% 8%, rgba(56,189,248,0.055), transparent 34%),
+      radial-gradient(circle at 88% 88%, rgba(168,85,247,0.055), transparent 36%);
     background-attachment: fixed;
   }
-
-  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.4); }
 
   /* Sidebar */
   .sidebar {
-    width: var(--sidebar-w); flex-shrink: 0;
-    background: rgba(7, 11, 22, 0.92); backdrop-filter: blur(14px);
+    width: var(--side-w); flex-shrink: 0;
+    background: rgba(8, 12, 24, 0.95); backdrop-filter: blur(14px);
     border-right: 1px solid var(--border);
     display: flex; flex-direction: column;
     position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
-    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.25s ease;
   }
-  .sidebar-header {
-    padding: 18px 16px 15px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 11px;
+  .side-head {
+    padding: 16px 15px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
   }
-  .logo-badge {
-    width: 38px; height: 38px; border-radius: 11px;
-    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.22));
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
     border: 1px solid rgba(56,189,248,0.42);
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-math); font-size: 21px; font-weight: 700; color: var(--cyan);
-    box-shadow: 0 0 20px rgba(56,189,248,0.18); flex-shrink: 0;
+    font-family: var(--math); font-size: 19px; font-weight: 700; color: var(--cyan);
   }
-  .brand-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.2; }
-  .brand-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .brand-t { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+  .brand-s { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
-  .nav-list { padding: 12px 9px; display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; }
+  .nav-list { padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
   .nav-btn {
     width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-    color: var(--muted); padding: 10px 10px; border-radius: 11px; cursor: pointer;
-    display: flex; align-items: center; gap: 10px; transition: all 0.2s ease;
+    color: var(--muted); padding: 9px 9px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; gap: 9px; transition: all 0.16s ease;
   }
   .nav-btn:hover { background: rgba(148,163,184,0.06); color: var(--text); }
   .nav-btn.active {
     background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.34); color: #f8fafc;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.3);
   }
-  .nav-icon {
-    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
-    background: rgba(148,163,184,0.08); display: flex; align-items: center; justify-content: center;
-    color: var(--muted); transition: all 0.2s ease;
+  .step-num {
+    width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+    background: rgba(148,163,184,0.1); color: var(--muted);
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
   }
-  .nav-btn.active .nav-icon.ic-cyan { background: rgba(56,189,248,0.18); color: var(--cyan); }
-  .nav-btn.active .nav-icon.ic-amber { background: rgba(245,158,11,0.18); color: var(--amber); }
-  .nav-btn.active .nav-icon.ic-emerald { background: rgba(16,185,129,0.18); color: var(--emerald); }
-  .nav-btn.active .nav-icon.ic-violet { background: rgba(167,139,250,0.18); color: var(--violet); }
-  .nav-btn.active .nav-icon.ic-coral { background: rgba(251,113,133,0.18); color: var(--coral); }
-  .nav-label { font-size: 12.5px; font-weight: 600; display: block; line-height: 1.2; }
-  .nav-desc { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.25; }
+  .nav-btn.active .step-num { background: var(--cyan); color: #04101f; }
+  .nav-l { font-size: 12px; font-weight: 600; display: block; line-height: 1.2; }
+  .nav-d { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.25; }
 
-  .sidebar-footer {
-    padding: 12px 15px; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--muted); line-height: 1.45;
+  .side-foot {
+    padding: 11px 14px; border-top: 1px solid var(--border);
+    font-size: 10.5px; color: var(--muted); line-height: 1.45;
   }
 
-  /* Mobile Bar */
-  .mobile-bar {
-    display: none; position: fixed; top: 0; left: 0; right: 0; height: 54px;
-    background: rgba(7,11,22,0.92); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border); z-index: 35; padding: 0 14px;
-    align-items: center; justify-content: space-between;
+  /* Main Shell */
+  .shell { margin-left: var(--side-w); flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(6, 9, 19, 0.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 11px 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .mobile-toggle {
-    background: var(--surface-solid); border: 1px solid var(--border-strong); color: var(--text);
-    padding: 6px 11px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
+  .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mob-btn {
+    display: none; background: var(--panel); border: 1px solid var(--border-hi);
+    color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
   }
-  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 38; }
-
-  /* Main */
-  .main { margin-left: var(--sidebar-w); flex: 1; padding: 22px 26px 40px; min-width: 0; max-width: 1520px; }
-  .module-panel { display: none; animation: fadeIn 0.25s ease-out; }
-  .module-panel.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  .mod-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px;
-    font-size: 11px; font-weight: 600; border: 1px solid transparent; letter-spacing: 0.02em;
+  .top-title { font-size: 15px; font-weight: 700; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rosetta-btn {
+    background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(56,189,248,0.18));
+    border: 1px solid rgba(168,85,247,0.42); color: #f3e8ff;
+    padding: 6.5px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all 0.16s;
   }
-  .pill-cyan { background: rgba(56,189,248,0.12); color: var(--cyan); border-color: rgba(56,189,248,0.32); }
-  .pill-emerald { background: rgba(16,185,129,0.12); color: var(--emerald); border-color: rgba(16,185,129,0.32); }
-  .pill-amber { background: rgba(245,158,11,0.12); color: var(--amber); border-color: rgba(245,158,11,0.32); }
-  .pill-coral { background: rgba(251,113,133,0.12); color: var(--coral); border-color: rgba(251,113,133,0.32); }
-  .pill-violet { background: rgba(167,139,250,0.12); color: var(--violet); border-color: rgba(167,139,250,0.32); }
+  .rosetta-btn:hover { background: rgba(168,85,247,0.28); border-color: var(--violet); }
 
-  h1.mod-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; margin-top: 6px; }
-  .mod-sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 760px; line-height: 1.48; }
+  .main { padding: 18px 22px 36px; max-width: 1440px; width: 100%; }
+  .lab { display: none; animation: fadeIn 0.22s ease-out; }
+  .lab.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Glass Cards */
+  /* Cards & Banners */
   .card {
-    background: var(--surface); backdrop-filter: blur(10px);
-    border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
-    box-shadow: 0 12px 30px -14px rgba(0,0,0,0.55);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 13px;
+    padding: 14px 16px; box-shadow: 0 10px 26px -14px rgba(0,0,0,0.6);
+  }
+  .pont-bar {
+    background: linear-gradient(90deg, rgba(56,189,248,0.08), rgba(168,85,247,0.06));
+    border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+    border-radius: 11px; padding: 11px 14px; margin-bottom: 14px;
+    font-size: 13px; color: #cbd5e1; line-height: 1.48;
+  }
+  .pont-bar strong { color: #f8fafc; }
+  .pont-tag {
+    display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--cyan); margin-right: 6px;
+    background: rgba(56,189,248,0.12); padding: 2px 7px; border-radius: 99px;
   }
 
-  /* Eureka Banner */
-  .eureka-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    margin-bottom: 14px; border-left: 3px solid var(--amber); padding: 12px 15px;
+  .takeaway {
+    margin-top: 14px; background: rgba(16,185,129,0.06);
+    border: 1px solid rgba(16,185,129,0.25); border-left: 3px solid var(--emerald);
+    border-radius: 11px; padding: 11px 15px; font-size: 12.8px; color: #d1fae5; line-height: 1.5;
   }
-  .eureka-text { font-size: 13px; color: #cbd5e1; line-height: 1.45; flex: 1; min-width: 240px; }
-  .eureka-text strong { color: #f8fafc; }
-  .eureka-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-  .btn-eureka {
-    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.32); color: var(--amber);
-    padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    transition: all 0.16s ease;
-  }
-  .btn-eureka:hover, .btn-eureka.active { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fef3c7; }
-
-  /* Formula strip */
-  .formula-strip {
-    font-family: var(--font-math); font-size: 16px; font-style: italic; color: #f8fafc;
-    background: rgba(7,11,22,0.7); border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 14px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  }
+  .takeaway strong { color: #6ee7b7; }
 
   /* Controls */
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .btn-group {
-    display: inline-flex; flex-wrap: wrap; background: rgba(7,11,22,0.85);
-    border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px;
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 13px; }
+  .btn-grp {
+    display: inline-flex; flex-wrap: wrap; background: rgba(6,9,19,0.85);
+    border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 3px;
   }
   .btn {
     background: transparent; border: 1px solid transparent; color: var(--muted);
-    padding: 5.5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: all 0.15s ease; font-family: var(--font-ui);
+    padding: 5px 10px; border-radius: 7px; font-size: 11.8px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s; font-family: var(--ui);
   }
   .btn:hover { color: var(--text); background: rgba(148,163,184,0.08); }
-  .btn.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
+  .btn.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.36); }
   .btn-solid {
-    background: var(--cyan); color: #04101f; border: none; padding: 6.5px 13px;
-    border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
+    background: var(--cyan); color: #04101f; border: none; padding: 6px 12px;
+    border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
   }
   .btn-solid:hover { opacity: 0.9; }
-  .btn-emerald { background: var(--emerald); color: #042117; }
   .btn-amber { background: var(--amber); color: #241602; }
-  .btn-violet { background: var(--violet); color: #1a0f33; }
-  .btn-coral-outline {
-    background: rgba(251,113,133,0.12); color: var(--coral); border: 1px solid rgba(251,113,133,0.35);
-    padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  .btn-emerald { background: var(--emerald); color: #042117; }
+  .btn-violet { background: var(--violet); color: #1b0a2e; }
+  .btn-outline {
+    background: rgba(244,63,94,0.1); color: var(--coral); border: 1px solid rgba(244,63,94,0.35);
+    padding: 5.5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .btn-coral-outline:hover { background: rgba(251,113,133,0.22); }
+  .btn-outline:hover { background: rgba(244,63,94,0.2); }
 
-  .slider-wrap {
-    display: inline-flex; align-items: center; gap: 9px;
-    background: rgba(7,11,22,0.85); border: 1px solid var(--border);
-    padding: 5.5px 11px; border-radius: 10px;
+  .slider-box {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(6,9,19,0.85); border: 1px solid var(--border);
+    padding: 5px 10px; border-radius: 9px;
   }
-  .slider-lbl { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-  .slider-val { color: var(--cyan); font-weight: 700; }
+  .s-lbl { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .s-val { color: var(--cyan); font-weight: 700; }
   input[type="range"] {
-    -webkit-appearance: none; appearance: none; width: 128px; height: 5px;
+    -webkit-appearance: none; appearance: none; width: 112px; height: 5px;
     background: rgba(148,163,184,0.24); border-radius: 99px; outline: none;
   }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
-    background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px rgba(56,189,248,0.6);
-  }
-  input[type="number"] {
-    background: rgba(7,11,22,0.9); border: 1px solid var(--border-strong); color: var(--text);
-    padding: 4.5px 8px; border-radius: 7px; font-family: var(--font-mono); font-size: 12px; width: 70px; outline: none;
+    background: var(--cyan); cursor: pointer; box-shadow: 0 0 8px rgba(56,189,248,0.55);
   }
 
-  /* Sub-tabs */
-  .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .subtab-btn {
-    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.16s;
-  }
-  .subtab-btn.active { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: var(--amber); }
-  .subpanel { display: none; }
-  .subpanel.active { display: block; }
-
-  /* Grids */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  /* Grids & Canvas */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
   .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-
-  .canvas-box {
-    position: relative; background: #04070f; border: 1px solid var(--border);
-    border-radius: 11px; overflow: hidden;
-  }
-  .canvas-box canvas { display: block; width: 100%; }
-  .canvas-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
-  .canvas-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; color: #f8fafc; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+  .c-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .c-title { font-size: 13px; font-weight: 600; color: #f8fafc; display: flex; align-items: center; gap: 7px; }
   .dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+  .c-box { position: relative; background: #04070f; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .c-box canvas { display: block; width: 100%; }
 
-  /* Metrics */
-  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
-  .metric-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
-  .metric-v { font-family: var(--font-mono); font-size: 19px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
-  .metric-s { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--font-mono); }
-  .c-cyan { color: var(--cyan); }
-  .c-emerald { color: var(--emerald); }
-  .c-amber { color: var(--amber); }
-  .c-coral { color: var(--coral); }
-  .c-violet { color: var(--violet); }
+  /* Metrics & Badges */
+  .metric { background: rgba(6,9,19,0.65); border: 1px solid var(--border); border-radius: 11px; padding: 10px 13px; }
+  .mk { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  .mv { font-family: var(--mono); font-size: 18px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+  .ms { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 10px; border-radius: 99px;
+    font-size: 11.5px; font-weight: 600; border: 1px solid transparent;
+  }
+  .p-cyan { background: rgba(56,189,248,0.12); color: var(--cyan); border-color: rgba(56,189,248,0.34); }
+  .p-emerald { background: rgba(16,185,129,0.12); color: var(--emerald); border-color: rgba(16,185,129,0.34); }
+  .p-amber { background: rgba(245,158,11,0.12); color: var(--amber); border-color: rgba(245,158,11,0.34); }
+  .p-coral { background: rgba(244,63,94,0.12); color: var(--coral); border-color: rgba(244,63,94,0.34); }
+  .p-violet { background: rgba(168,85,247,0.12); color: var(--violet); border-color: rgba(168,85,247,0.34); }
+  .c-cyan { color: var(--cyan); } .c-emerald { color: var(--emerald); }
+  .c-amber { color: var(--amber); } .c-coral { color: var(--coral); } .c-violet { color: var(--violet); }
 
-  /* Tribu */
-  .tribu-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .sub-card {
-    background: rgba(7,11,22,0.85); border: 1.5px solid var(--border); border-radius: 10px;
-    padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
-    transition: all 0.16s ease;
+  /* Modal Rosetta Stone */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 90;
+    background: rgba(2, 5, 12, 0.78); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 16px;
   }
-  .sub-card:hover { border-color: rgba(148,163,184,0.45); transform: translateY(-1px); }
-  .sub-card.is-gen { background: rgba(16,185,129,0.14); border-color: var(--emerald); }
-  .sub-card.is-comp { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.55); }
-  .sub-card.is-union { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.55); }
-  .sub-card.is-req { background: rgba(148,163,184,0.08); border-color: rgba(148,163,184,0.4); }
-  .mini-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-  .mc {
-    width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(148,163,184,0.15); font-size: 9px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.2);
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border-hi); border-radius: 16px;
+    max-width: 760px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.75);
   }
-  .mc.on-0 { background: rgba(56,189,248,0.3); border-color: var(--cyan); color: #e0f2fe; }
-  .mc.on-1 { background: rgba(16,185,129,0.3); border-color: var(--emerald); color: #d1fae5; }
-  .mc.on-2 { background: rgba(245,158,11,0.3); border-color: var(--amber); color: #fef3c7; }
-  .mc.on-3 { background: rgba(251,113,133,0.3); border-color: var(--coral); color: #ffe4e6; }
-  .s-badge { font-size: 8.5px; font-weight: 700; padding: 1.5px 5px; border-radius: 99px; text-transform: uppercase; }
+  .r-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.8px; }
+  .r-table th { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-hi); color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .r-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .r-sym { font-family: var(--mono); font-weight: 700; color: var(--cyan); white-space: nowrap; }
 
   /* Tooltip */
-  .tooltip {
+  .tip {
     position: fixed; pointer-events: none; z-index: 100; display: none;
-    background: rgba(7,11,22,0.96); border: 1px solid var(--border-strong); border-radius: 9px;
-    padding: 8px 11px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.6); line-height: 1.45; white-space: nowrap;
+    background: rgba(6,9,19,0.96); border: 1px solid var(--border-hi); border-radius: 8px;
+    padding: 7px 10px; font-family: var(--mono); font-size: 11px; color: var(--text);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.65); line-height: 1.45; white-space: nowrap;
   }
 
-  .diag-card {
-    padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border);
-    background: rgba(7,11,22,0.8); font-size: 12px; line-height: 1.4;
-  }
-  .diag-ok { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.08); }
-  .diag-ko { border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.08); }
-  .diag-warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
-
-  @media (max-width: 1120px) {
-    .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 920px) {
+  .overlay-mob { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 35; }
+  @media (max-width: 960px) {
     .sidebar { transform: translateX(-100%); }
     .sidebar.open { transform: translateX(0); }
-    .sidebar-overlay.open { display: block; }
-    .mobile-bar { display: flex; }
-    .main { margin-left: 0; padding: 68px 14px 32px; }
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
-    .tribu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .overlay-mob.open { display: block; }
+    .shell { margin-left: 0; }
+    .mob-btn { display: inline-block; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .main { padding: 14px 12px 28px; }
   }
 </style>
 </head>
 <body>
 
-  <!-- Mobile Topbar -->
-  <div class="mobile-bar">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <div class="logo-badge" style="width:30px;height:30px;font-size:16px;border-radius:8px;">μ</div>
-      <span style="font-size:13.5px;font-weight:700;">Théorie de la Mesure</span>
-    </div>
-    <button class="mobile-toggle" id="mobBtn">☰ Laboratoires</button>
-  </div>
-  <div class="sidebar-overlay" id="mobOverlay"></div>
-
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="logo-badge">μ</div>
+    <div class="side-head">
+      <div class="logo">ℙ</div>
       <div>
-        <div class="brand-title">Théorie de la Mesure</div>
-        <div class="brand-sub">L'Expérience Visuelle</div>
+        <div class="brand-t">Mesure → Probabilités</div>
+        <div class="brand-s">Laboratoire Visuel (Kolmogorov)</div>
       </div>
     </div>
-
     <nav class="nav-list">
-      <button class="nav-btn active" data-mod="m1">
-        <span class="nav-icon ic-cyan">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="11"/><rect x="10" y="5" width="4" height="16"/><rect x="17" y="13" width="4" height="8"/></svg>
-        </span>
-        <span><span class="nav-label">1. Riemann vs Lebesgue</span><span class="nav-desc">Rayons E<sub>k</sub>, dessin libre, Dirichlet</span></span>
+      <button class="nav-btn active" data-lab="l1" data-title="1. Tribu (σ-algèbre) = Information & Espérance Conditionnelle">
+        <span class="step-num">1</span>
+        <span><span class="nav-l">Tribu & E[X | ℱ]</span><span class="nav-d">Information, atomes, projection</span></span>
       </button>
-
-      <button class="nav-btn" data-mod="m2">
-        <span class="nav-icon ic-amber">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="6" x2="22" y2="6"/><line x1="2" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="22" y2="12"/><line x1="2" y1="18" x2="4" y2="18"/><line x1="6" y1="18" x2="8" y2="18"/><line x1="16" y1="18" x2="18" y2="18"/><line x1="20" y1="18" x2="22" y2="18"/></svg>
-        </span>
-        <span><span class="nav-label">2. Cantor, ℚ & Vitali</span><span class="nav-desc">Escalier du Diable, ε-recouvrement</span></span>
+      <button class="nav-btn" data-lab="l2" data-title="2. Mesure, Atomes & Décomposition de Lebesgue">
+        <span class="step-num">2</span>
+        <span><span class="nav-l">Décomposition de P</span><span class="nav-d">Densité, Dirac, Cantor & F(x)</span></span>
       </button>
-
-      <button class="nav-btn" data-mod="m3">
-        <span class="nav-icon ic-emerald">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
-        </span>
-        <span><span class="nav-label">3. Tribus & Mesurabilité</span><span class="nav-desc">Atomes, f : Ω → ℝ & défi</span></span>
+      <button class="nav-btn" data-lab="l3" data-title="3. Variable Aléatoire & Mesure Image (Loi P_X)">
+        <span class="step-num">3</span>
+        <span><span class="nav-l">Loi Image P<sub>X</sub></span><span class="nav-d">X⁻¹(B), inversion & Monte-Carlo</span></span>
       </button>
-
-      <button class="nav-btn" data-mod="m4">
-        <span class="nav-icon ic-violet">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19c4 0 5-14 9-14s5 14 9 14"/><line x1="2" y1="5" x2="22" y2="5" stroke-dasharray="3 3"/></svg>
-        </span>
-        <span><span class="nav-label">4. Convergences & Fatou</span><span class="nav-desc">TCD, Beppo Levi, Machine à écrire</span></span>
+      <button class="nav-btn" data-lab="l4" data-title="4. Intégrale de Lebesgue = Espérance E[X]">
+        <span class="step-num">4</span>
+        <span><span class="nav-l">Lebesgue & Layer-Cake</span><span class="nav-d">E[X] = ∫₀^∞ P(X &gt; t) dt</span></span>
       </button>
-
-      <button class="nav-btn" data-mod="m5">
-        <span class="nav-icon ic-coral">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="7.5" x2="21" y2="7.5"/><line x1="16.5" y1="3" x2="16.5" y2="12"/></svg>
-        </span>
-        <span><span class="nav-label">5. Carathéodory & Quadtree</span><span class="nav-desc">Dessin 2D, pavage adaptatif</span></span>
+      <button class="nav-btn" data-lab="l5" data-title="5. Convergences (p.s., Proba, L¹) & TCD">
+        <span class="step-num">5</span>
+        <span><span class="nav-l">Convergences & TCD</span><span class="nav-d">p.s., Proba, L¹, trajectoire ω₀</span></span>
       </button>
-
-      <button class="nav-btn" data-mod="m6">
-        <span class="nav-icon ic-cyan">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 7.5 12 13 2 7.5 12 2"/><polyline points="2 12.5 12 18 22 12.5"/><polyline points="2 17.5 12 23 22 17.5"/></svg>
-        </span>
-        <span><span class="nav-label">6. Fubini-Tonelli (3D)</span><span class="nav-desc">Surface 3D rotative & coupes</span></span>
+      <button class="nav-btn" data-lab="l6" data-title="6. Mesure Produit, Fubini & Indépendance">
+        <span class="step-num">6</span>
+        <span><span class="nav-l">Produit & Indépendance</span><span class="nav-d">f(x,y), coupes & Fubini</span></span>
       </button>
     </nav>
-
-    <div class="sidebar-footer">
-      Rendu Canvas 2D HiDPI 60fps • Zéro dépendance externe.<br>
-      <span style="color:#64748b;">Inspiré par 3Blue1Brown & Distill.pub</span>
+    <div class="side-foot">
+      Parcours progressif de (Ω, ℱ, μ) jusqu'aux fondements des probabilités modernes.
     </div>
   </aside>
+  <div class="overlay-mob" id="mobOv"></div>
 
-  <!-- Main Workspace -->
-  <main class="main">
-
-    <!-- ===========================================================
-         LABO 1 : RIEMANN VS LEBESGUE
-    ============================================================ -->
-    <section id="m1" class="module-panel active">
-      <div class="mod-head">
-        <div>
-          <span class="pill pill-cyan">Laboratoire 01 • Intégration</span>
-          <h1 class="mod-title">Riemann vs Lebesgue</h1>
-          <p class="mod-sub">Survolez une bande horizontale chez Lebesgue pour projeter des <strong>rayons lumineux</strong> sur l'image réciproque <span class="c-emerald">E<sub>k</sub> = f⁻¹([y<sub>k</sub>, y<sub>k+1</sub>[)</span>, ou activez <strong>Dessiner f(x)</strong> pour tracer votre propre fonction.</p>
-        </div>
-        <div class="formula-strip">
-          <span>∫ f dμ ≈ ∑</span>
-          <span class="c-violet">y<sub>k</sub></span> ·
-          <span class="c-emerald">μ(E<sub>k</sub>)</span>
-        </div>
+  <!-- Main Shell -->
+  <div class="shell">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="mob-btn" id="mobBtn">☰</button>
+        <div class="top-title" id="topTitle">1. Tribu (σ-algèbre) = Information &amp; Espérance Conditionnelle</div>
       </div>
+      <button class="rosetta-btn" id="openRosetta">📜 Dictionnaire Mesure ↔ Proba</button>
+    </header>
 
-      <div class="card eureka-bar">
-        <div class="eureka-text" id="m1-eureka-txt">
-          <strong>Scénario Eurêka :</strong> Sur une onde douce, Riemann (tranches verticales) et Lebesgue (tranches horizontales) convergent toutes deux vers la même aire. Survolez le graphe de droite pour voir comment Lebesgue regroupe les points par hauteur.
-        </div>
-        <div class="eureka-btns">
-          <button class="btn-eureka active" data-m1-preset="smooth">Onde douce</button>
-          <button class="btn-eureka" data-m1-preset="dirichlet">Choc de Dirichlet</button>
-          <button class="btn-eureka" data-m1-preset="thomae">Popcorn (Thomae)</button>
-          <button class="btn-eureka" data-m1-preset="draw">✏️ Dessiner f(x)</button>
-        </div>
-      </div>
+    <main class="main">
 
-      <div class="controls">
-        <div class="btn-group" id="m1-fn-grp">
-          <button class="btn active" data-fn="smooth">Onde douce</button>
-          <button class="btn" data-fn="step">Escalier</button>
-          <button class="btn" data-fn="osc">sin(1/x)</button>
-          <button class="btn" data-fn="dirichlet">Dirichlet 1<sub>ℚ</sub></button>
-          <button class="btn" data-fn="thomae">Thomae</button>
-          <button class="btn" data-fn="draw">✏️ Libre</button>
-        </div>
-        <div class="btn-group" id="m1-view-grp">
-          <button class="btn active" data-view="split">Côte à côte</button>
-          <button class="btn" data-view="overlay">Superposé</button>
-        </div>
-        <label class="slider-wrap" style="cursor:pointer;">
-          <input type="checkbox" id="m1-darboux" style="accent-color:var(--amber);" />
-          <span class="slider-lbl">Darboux (Sup/Inf)</span>
-        </label>
-        <div class="slider-wrap">
-          <span class="slider-lbl">n = <span class="slider-val" id="m1-n-lbl">10</span></span>
-          <input type="range" id="m1-n" min="2" max="64" value="10" />
-        </div>
-        <button class="btn-solid" id="m1-play">▶ Lecture</button>
-      </div>
-
-      <div id="m1-grid" class="grid-2" style="margin-bottom:14px;">
-        <div class="card">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Intégrale de Riemann (domaine x)</div>
-            <span class="metric-s" id="m1-r-badge">Δx = 1/n</span>
-          </div>
-          <div class="canvas-box"><canvas id="c-m1-r" height="330" style="touch-action:none;"></canvas></div>
-        </div>
-        <div class="card" id="m1-l-card">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Intégrale de Lebesgue (codomaine y)</div>
-            <span class="metric-s">Survolez pour projeter E<sub>k</sub></span>
-          </div>
-          <div class="canvas-box"><canvas id="c-m1-l" height="330" style="touch-action:none;"></canvas></div>
-        </div>
-      </div>
-
-      <div class="grid-4">
-        <div class="metric">
-          <div class="metric-k">Somme de Riemann</div>
-          <div class="metric-v c-cyan" id="m1-v-r">0.0000</div>
-          <div class="metric-s" id="m1-s-r">Écart Darboux : 0.000</div>
-        </div>
-        <div class="metric">
-          <div class="metric-k">Somme de Lebesgue</div>
-          <div class="metric-v c-emerald" id="m1-v-l">0.0000</div>
-          <div class="metric-s">∑ y<sub>k</sub> · μ(E<sub>k</sub>)</div>
-        </div>
-        <div class="metric">
-          <div class="metric-k">Référence exacte</div>
-          <div class="metric-v c-amber" id="m1-v-ex">0.0000</div>
-          <div class="metric-s">Intégrale de Lebesgue</div>
-        </div>
-        <div class="metric" style="padding:8px 12px;">
-          <div class="metric-k" style="margin-bottom:4px;">Convergence de l'erreur (n)</div>
-          <canvas id="c-m1-err" height="46" style="width:100%;display:block;"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===========================================================
-         LABO 2 : ENSEMBLES NÉGLIGEABLES, CANTOR & VITALI
-    ============================================================ -->
-    <section id="m2" class="module-panel">
-      <div class="mod-head">
-        <div>
-          <span class="pill pill-amber">Laboratoire 02 • Paradoxes & Mesure Nulle</span>
-          <h1 class="mod-title">Ensembles Négligeables, Cantor & Vitali</h1>
-          <p class="mod-sub">Explorez trois piliers contre-intuitifs : un ensemble non dénombrable de mesure nulle (<strong>Cantor</strong>), un ensemble dense de mesure nulle (<strong>ℚ</strong>), et un ensemble impossible à mesurer (<strong>Vitali</strong>).</p>
-        </div>
-      </div>
-
-      <div class="subtabs" id="m2-tabs">
-        <button class="subtab-btn active" data-sub="m2-cantor">a) Cantor & Escalier du Diable</button>
-        <button class="subtab-btn" data-sub="m2-q">b) Recouvrement de ℚ par ε</button>
-        <button class="subtab-btn" data-sub="m2-vitali">c) Paradoxe de Vitali (ℝ/ℤ)</button>
-      </div>
-
-      <!-- 2a: Cantor & Devil's Staircase -->
-      <div id="m2-cantor" class="subpanel active">
-        <div class="card eureka-bar">
-          <div class="eureka-text" id="m2-eureka-txt">
-            <strong>Escalier du Diable :</strong> La fonction de Cantor-Lebesgue est continue, croît de 0 à 1, mais sa dérivée est <strong>nulle presque partout</strong> (elle est plate sur tous les tiers retirés).
-          </div>
-          <div class="eureka-btns">
-            <button class="btn-eureka" data-m2-x="0.25">x = 1/4 (dans Cantor !)</button>
-            <button class="btn-eureka" data-m2-x="0.5">x = 1/2 (retiré étape 1)</button>
-            <button class="btn-eureka" data-m2-x="0.3333">x = 1/3 (bord)</button>
-          </div>
+      <!-- =======================================================
+           LABO 1 : TRIBU = INFORMATION & ESPÉRANCE CONDITIONNELLE
+      ======================================================== -->
+      <section id="l1" class="lab active">
+        <div class="pont-bar">
+          <span class="pont-tag">Pont Proba</span>
+          En probabilités, une tribu <strong>ℱ</strong> sur Ω = {1, 2, 3, 4, 5, 6} modélise l'<strong>information disponible</strong>. Une variable aléatoire <strong>X</strong> est ℱ-mesurable ssi elle est constante sur chaque atome de ℱ ; sinon, sa meilleure approximation connaissant ℱ est l'<strong>espérance conditionnelle E[X | ℱ]</strong>.
         </div>
 
         <div class="controls">
-          <div class="slider-wrap">
-            <span class="slider-lbl">Étape n = <span class="slider-val c-amber" id="m2-n-lbl">4</span></span>
-            <input type="range" id="m2-n" min="0" max="7" value="4" />
+          <div class="btn-grp" id="l1-presets">
+            <button class="btn" data-p="trivial">Triviale ℱ₀</button>
+            <button class="btn active" data-p="parity">Parité {Pair, Impair}</button>
+            <button class="btn" data-p="thresh">Seuil {≤2, &gt;2}</button>
+            <button class="btn" data-p="fine">Filtration {1,2},{3,4},{5},{6}</button>
+            <button class="btn" data-p="total">Totale 𝒫(Ω)</button>
           </div>
-          <button class="btn-solid btn-amber" id="m2-play">▶ Animer</button>
-          <div class="btn-group">
-            <button class="btn" id="m2-zi">🔍 +</button>
-            <button class="btn" id="m2-zo">−</button>
-            <button class="btn" id="m2-zr">1×</button>
+          <button class="btn-solid btn-amber" id="l1-proj">✨ Projeter : E[X | ℱ]</button>
+          <button class="btn-outline" id="l1-rand">🎲 Aléatoire X</button>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 1.55fr 1fr; align-items:start;">
+          <div class="card">
+            <div class="c-head">
+              <div class="c-title"><span class="dot" style="background:var(--cyan);"></span> Variable aléatoire X(ω) regroupée par atomes de ℱ — Glissez les barres</div>
+              <span id="l1-badge" class="pill p-coral">✗ Non ℱ-mesurable</span>
+            </div>
+            <div class="c-box"><canvas id="c-l1" height="330" style="cursor:ns-resize;touch-action:none;"></canvas></div>
           </div>
-          <div class="slider-wrap" style="flex:1;min-width:220px;">
-            <span class="slider-lbl">x =</span>
-            <input type="range" id="m2-x" min="0" max="1" step="0.0005" value="0.25" style="flex:1;min-width:80px;" />
-            <input type="number" id="m2-x-num" min="0" max="1" step="0.001" value="0.25" />
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="c-head">
+                <div class="c-title"><span class="dot" style="background:var(--amber);"></span> Générateurs personnalisés σ(𝒞)</div>
+                <span class="pill p-amber" id="l1-size">|ℱ| = 4</span>
+              </div>
+              <p style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">Cliquez sur des événements pour raffiner la tribu :</p>
+              <div id="l1-custom-gens" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+              <div class="mk" style="margin-bottom:5px;">Atomes de ℱ (partition de Ω) :</div>
+              <div id="l1-atoms" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="metric">
+                <div class="mk">Espérance E[X]</div>
+                <div class="mv c-cyan" id="l1-ex">0.00</div>
+                <div class="ms">∑ X(ω)·(1/6)</div>
+              </div>
+              <div class="metric">
+                <div class="mk">E[ E[X | ℱ] ]</div>
+                <div class="mv c-amber" id="l1-eex">0.00</div>
+                <div class="ms">Loi espérance totale</div>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <div class="takeaway">
+          <strong>À retenir pour les probabilités :</strong> Conditionner par une tribu ℱ consiste géométriquement à <em>moyenner X sur chaque atome</em> (projection orthogonale dans L²). Plus ℱ est fine, plus E[X | ℱ] se rapproche de X, tout en conservant toujours E[E[X | ℱ]] = E[X].
+        </div>
+      </section>
+
+      <!-- =======================================================
+           LABO 2 : MESURE, ATOMES & DÉCOMPOSITION DE LEBESGUE
+      ======================================================== -->
+      <section id="l2" class="lab">
+        <div class="pont-bar">
+          <span class="pont-tag">Pont Proba</span>
+          Toute loi de probabilité P sur [0,1] se décompose en trois briques : une <strong>densité continue</strong> (α), des <strong>masses de Dirac</strong> discrètes (β) et une partie <strong>singulière continue</strong> de Cantor (γ). Sa fonction de répartition <strong>F(x) = P(X ≤ x)</strong> en révèle chaque composante.
+        </div>
+
+        <div class="controls">
+          <div class="btn-grp" id="l2-presets">
+            <button class="btn" data-p="cont">100% Continue</button>
+            <button class="btn" data-p="dirac">100% Discrète (Dirac)</button>
+            <button class="btn" data-p="cantor">Escalier du Diable</button>
+            <button class="btn active" data-p="mix">Loi Mixte (Densité + Dirac)</button>
+          </div>
+          <div class="slider-box"><span class="s-lbl">α Densité <span class="s-val" id="l2-a-v">0.60</span></span><input type="range" id="l2-a" min="0" max="1" step="0.05" value="0.6" /></div>
+          <div class="slider-box"><span class="s-lbl">β Dirac <span class="s-val c-coral" id="l2-b-v">0.40</span></span><input type="range" id="l2-b" min="0" max="1" step="0.05" value="0.4" /></div>
+          <div class="slider-box"><span class="s-lbl">γ Cantor <span class="s-val c-amber" id="l2-g-v">0.00</span></span><input type="range" id="l2-g" min="0" max="1" step="0.05" value="0" /></div>
         </div>
 
         <div class="card" style="margin-bottom:12px;">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--violet);"></span> Escalier du Diable (haut) & Arbre de Cantor (bas) — Zoom <span id="m2-z-lbl" class="c-amber" style="font-family:var(--font-mono);">1.0×</span></div>
-            <span class="metric-s">Glisser pour déplacer • Cliquer pour placer x</span>
+          <div class="c-head">
+            <div class="c-title"><span class="dot" style="background:var(--cyan);"></span> Mesure μ = α·μ<sub>densité</sub> + β·μ<sub>Dirac</sub> + γ·μ<sub>Cantor</sub> — Glissez [a, b] ou cliquez pour déplacer un Dirac</div>
+            <span class="ms">Normalisée : μ([0,1]) = 1</span>
           </div>
-          <div class="canvas-box"><canvas id="c-m2-cantor" height="390" style="cursor:grab;"></canvas></div>
-        </div>
-
-        <div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div>
-            <div class="metric-k">Développement en base 3 (ternaire)</div>
-            <div id="m2-tern" style="font-family:var(--font-mono);font-size:19px;font-weight:700;margin-top:3px;">0.0202020202…</div>
+          <div class="c-box" style="margin-bottom:10px;"><canvas id="c-l2-top" height="190" style="cursor:pointer;touch-action:none;"></canvas></div>
+          <div class="c-head" style="margin-top:4px;">
+            <div class="c-title"><span class="dot" style="background:var(--violet);"></span> Fonction de Répartition F(x) = P(X ≤ x) = μ([0, x])</div>
+            <span class="ms">Sauts = masses de Dirac • Pente = densité</span>
           </div>
-          <div id="m2-tern-st" class="pill pill-emerald" style="font-size:12.5px;padding:6px 13px;">✓ Dans Cantor (aucun « 1 »)</div>
+          <div class="c-box"><canvas id="c-l2-cdf" height="190" style="touch-action:none;"></canvas></div>
         </div>
 
         <div class="grid-4">
-          <div class="metric"><div class="metric-k">Segments (2<sup>n</sup>)</div><div class="metric-v c-cyan" id="m2-v-cnt">16</div></div>
-          <div class="metric"><div class="metric-k">Mesure restante (2/3)<sup>n</sup></div><div class="metric-v c-emerald" id="m2-v-rem">0.1975</div></div>
-          <div class="metric"><div class="metric-k">Mesure retirée</div><div class="metric-v c-coral" id="m2-v-out">0.8025</div></div>
-          <div class="metric"><div class="metric-k">Dim. de Hausdorff</div><div class="metric-v c-amber">0.6309</div><div class="metric-s">ln(2)/ln(3)</div></div>
+          <div class="metric"><div class="mk">Intervalle [a, b]</div><div class="mv c-amber" id="l2-ab">[0.25, 0.70]</div><div class="ms">Glissez les poignées</div></div>
+          <div class="metric"><div class="mk">P(X ∈ [a, b])</div><div class="mv c-emerald" id="l2-p-closed">0.0000</div><div class="ms">F(b) − F(a⁻)</div></div>
+          <div class="metric"><div class="mk">P(X ∈ (a, b))</div><div class="mv c-cyan" id="l2-p-open">0.0000</div><div class="ms">F(b⁻) − F(a)</div></div>
+          <div class="metric"><div class="mk">Masse ponctuelle P(X = a)</div><div class="mv c-coral" id="l2-p-at-a">0.0000</div><div class="ms">F(a) − F(a⁻)</div></div>
         </div>
-      </div>
 
-      <!-- 2b: Covering Q by epsilon -->
-      <div id="m2-q" class="subpanel">
-        <div class="card eureka-bar">
-          <div class="eureka-text">
-            <strong>Pourquoi μ(ℚ ∩ [0,1]) = 0 ?</strong> Bien que ℚ soit dense partout dans [0,1], il est <em>dénombrable</em> : on recouvre le n-ième rationnel par un intervalle de longueur <strong>ε / 2<sup>n</sup></strong>. La somme totale reste ≤ ε, aussi petit que voulu !
-          </div>
+        <div class="takeaway">
+          <strong>À retenir pour les probabilités :</strong> Une loi à densité vérifie P(X = a) = 0 pour tout a (F est continue), tandis qu'un atome de Dirac crée un saut de hauteur P(X = a) &gt; 0. L'escalier du Diable montre qu'une loi peut être continue (sans atomes) tout en n'ayant aucune densité !
         </div>
+      </section>
+
+      <!-- =======================================================
+           LABO 3 : VARIABLE ALÉATOIRE & MESURE IMAGE (LOI P_X)
+      ======================================================== -->
+      <section id="l3" class="lab">
+        <div class="pont-bar">
+          <span class="pont-tag">Pont Proba</span>
+          Une variable aléatoire <strong>X : (Ω, P) → ℝ</strong> transporte la mesure uniforme P de Ω vers ℝ pour créer sa <strong>loi de probabilité (mesure image) P<sub>X</sub>(B) = P(X⁻¹(B))</strong>.
+        </div>
+
         <div class="controls">
-          <div class="slider-wrap">
-            <span class="slider-lbl">Budget ε = <span class="slider-val c-amber" id="m2-eps-lbl">0.25</span></span>
-            <input type="range" id="m2-eps" min="0.05" max="0.80" step="0.01" value="0.25" />
+          <div class="btn-grp" id="l3-fns">
+            <button class="btn active" data-fn="sq">X(ω) = ω²</button>
+            <button class="btn" data-fn="gauss">Gaussienne Φ⁻¹(ω)</button>
+            <button class="btn" data-fn="arcsin">Arcsinus sin(2πω)</button>
+            <button class="btn" data-fn="step">Discrète (Escalier)</button>
+            <button class="btn" data-fn="draw">✏️ Dessiner X(ω)</button>
           </div>
-          <button class="btn-solid btn-emerald" id="m2-q-start">▶ Lancer le recouvrement</button>
-          <button class="btn-coral-outline" id="m2-q-reset">Réinitialiser</button>
+          <button class="btn-solid btn-violet" id="l3-mc">▶ Simulation Monte-Carlo</button>
+          <button class="btn-outline" id="l3-mc-rst">Réinitialiser particules</button>
         </div>
+
         <div class="card" style="margin-bottom:12px;">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Énumération de ℚ ∩ [0,1] et recouvrement par ∑ ε/2<sup>n</sup></div>
-            <span class="metric-s" id="m2-q-info">0 rationnels recouverts</span>
+          <div class="c-head">
+            <div class="c-title"><span class="dot" style="background:var(--violet);"></span> X(ω) sur Ω = [0,1] (gauche) &amp; Mesure Image P<sub>X</sub> sur ℝ (droite)</div>
+            <span class="ms">Glissez l'intervalle cible B = [y₁, y₂] sur l'axe vertical central</span>
           </div>
-          <div class="canvas-box"><canvas id="c-m2-q" height="290"></canvas></div>
+          <div class="c-box"><canvas id="c-l3" height="370" style="touch-action:none;"></canvas></div>
         </div>
+
         <div class="grid-3">
-          <div class="metric"><div class="metric-k">Rationnels recouverts</div><div class="metric-v c-cyan" id="m2-q-n">0</div></div>
-          <div class="metric"><div class="metric-k">Somme des longueurs ∑ ε/2<sup>n</sup></div><div class="metric-v c-emerald" id="m2-q-sum">0.0000</div></div>
-          <div class="metric"><div class="metric-k">Borne supérieure ε</div><div class="metric-v c-amber" id="m2-q-bound">0.2500</div></div>
+          <div class="metric"><div class="mk">Intervalle cible B ⊂ ℝ</div><div class="mv c-violet" id="l3-b">[0.25, 0.65]</div></div>
+          <div class="metric"><div class="mk">Loi image P<sub>X</sub>(B) = λ(X⁻¹(B))</div><div class="mv c-emerald" id="l3-px">0.0000</div><div class="ms">Mesure exacte sur Ω</div></div>
+          <div class="metric"><div class="mk">Particules Monte-Carlo</div><div class="mv c-cyan" id="l3-mc-n">0</div><div class="ms" id="l3-mc-emp">Fréquence dans B : —</div></div>
         </div>
-      </div>
 
-      <!-- 2c: Vitali Paradox -->
-      <div id="m2-vitali" class="subpanel">
-        <div class="card eureka-bar">
-          <div class="eureka-text">
-            <strong>Le Dilemme de Vitali :</strong> En partitionnant le cercle ℝ/ℤ par translations rationnelles <strong>V + q<sub>n</sub></strong> (toutes disjointes et de même mesure μ(V)), on obtient : si μ(V) = 0 alors ∑ μ = 0 ≠ 1 ; si μ(V) &gt; 0 alors ∑ μ = +∞ ≠ 1. Donc <strong>V n'est pas mesurable</strong> !
-          </div>
+        <div class="takeaway">
+          <strong>À retenir pour les probabilités :</strong> Pour simuler n'importe quelle loi (ex. Gaussienne) à partir d'un générateur uniforme U ~ 𝒰([0,1]), il suffit d'appliquer l'inverse de sa fonction de répartition X = F⁻¹(U) : c'est la méthode d'inversion !
         </div>
+      </section>
+
+      <!-- =======================================================
+           LABO 4 : INTÉGRALE DE LEBESGUE = ESPÉRANCE E[X]
+      ======================================================== -->
+      <section id="l4" class="lab">
+        <div class="pont-bar">
+          <span class="pont-tag">Pont Proba</span>
+          L'espérance <strong>E[X] = ∫<sub>Ω</sub> X dP</strong> est une intégrale de Lebesgue : on découpe les <em>valeurs</em> de X plutôt que Ω. Pour X ≥ 0, cela conduit à la formule fondamentale <strong>Layer-Cake : E[X] = ∫₀<sup>∞</sup> P(X &gt; t) dt</strong>.
+        </div>
+
         <div class="controls">
-          <div class="slider-wrap">
-            <span class="slider-lbl">Copies translatées k = <span class="slider-val c-violet" id="m2-vit-k-lbl">6</span></span>
-            <input type="range" id="m2-vit-k" min="1" max="24" value="6" />
+          <div class="btn-grp" id="l4-modes">
+            <button class="btn active" data-m="rl">Riemann vs Lebesgue</button>
+            <button class="btn" data-m="cake">Formule Layer-Cake</button>
           </div>
-          <div class="btn-group" id="m2-vit-hyp">
-            <button class="btn active" data-hyp="zero">Hypothèse μ(V) = 0</button>
-            <button class="btn" data-hyp="pos">Hypothèse μ(V) &gt; 0</button>
+          <div class="btn-grp" id="l4-fns">
+            <button class="btn active" data-fn="asym">Douce (Asym.)</button>
+            <button class="btn" data-fn="bimod">Bimodale</button>
+            <button class="btn" data-fn="disc">Discrète</button>
+            <button class="btn" data-fn="dir">Dirichlet 1<sub>ℚ</sub></button>
           </div>
-          <button class="btn-solid btn-violet" id="m2-vit-play">▶ Animer rotations</button>
+          <div class="slider-box" id="l4-n-box"><span class="s-lbl">n = <span class="s-val" id="l4-n-v">12</span></span><input type="range" id="l4-n" min="2" max="48" value="12" /></div>
+          <div class="slider-box" id="l4-t-box" style="display:none;"><span class="s-lbl">Seuil t = <span class="s-val c-amber" id="l4-t-v">0.45</span></span><input type="range" id="l4-t" min="0" max="1" step="0.01" value="0.45" /></div>
         </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="canvas-head"><div class="canvas-title"><span class="dot" style="background:var(--violet);"></span> Cercle ℝ/ℤ et copies V + q<sub>n</sub></div></div>
-            <div class="canvas-box"><canvas id="c-m2-vit" height="320"></canvas></div>
-          </div>
-          <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:14px;">
-            <div class="metric">
-              <div class="metric-k">Invariance par translation</div>
-              <div class="metric-v c-cyan" style="font-size:16px;">μ(V + q<sub>n</sub>) = μ(V)</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">σ-additivité sur la réunion disjointe</div>
-              <div class="metric-v c-amber" style="font-size:16px;">1 = μ(ℝ/ℤ) = ∑<sub>n=1</sub><sup>∞</sup> μ(V + q<sub>n</sub>)</div>
-            </div>
-            <div id="m2-vit-verdict" class="diag-card diag-ko" style="font-size:13.5px;">
-              <strong>Contradiction !</strong> Si μ(V) = 0, alors 0 + 0 + 0 + … = <strong>0 ≠ 1</strong>.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ===========================================================
-         LABO 3 : TRIBUS, ATOMES & FONCTIONS MESURABLES
-    ============================================================ -->
-    <section id="m3" class="module-panel">
-      <div class="mod-head">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="card">
+            <div class="c-head">
+              <div class="c-title" id="l4-t1"><span class="dot" style="background:var(--cyan);"></span> Découpage Riemann (abscisses Ω)</div>
+              <span class="ms" id="l4-s1">E ≈ 0.0000</span>
+            </div>
+            <div class="c-box"><canvas id="c-l4-1" height="320" style="touch-action:none;"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="c-head">
+              <div class="c-title" id="l4-t2"><span class="dot" style="background:var(--emerald);"></span> Découpage Lebesgue (valeurs de X)</div>
+              <span class="ms" id="l4-s2">Survolez une tranche</span>
+            </div>
+            <div class="c-box"><canvas id="c-l4-2" height="320" style="touch-action:none;"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric"><div class="mk" id="l4-mk1">Somme de Riemann</div><div class="mv c-cyan" id="l4-mv1">0.0000</div></div>
+          <div class="metric"><div class="mk" id="l4-mk2">Somme de Lebesgue / Aire S(t)</div><div class="mv c-emerald" id="l4-mv2">0.0000</div></div>
+          <div class="metric"><div class="mk">Espérance exacte E[X]</div><div class="mv c-amber" id="l4-mv3">0.0000</div></div>
+        </div>
+
+        <div class="takeaway">
+          <strong>À retenir pour les probabilités :</strong> Sur un espace probabilisé abstrait Ω (sans ordre ni distance), Riemann n'a aucun sens ; seul Lebesgue (qui regroupe les événements A<sub>k</sub> = {y<sub>k</sub> ≤ X &lt; y<sub>k+1</sub>}) permet de définir E[X] universellement.
+        </div>
+      </section>
+
+      <!-- =======================================================
+           LABO 5 : CONVERGENCES (p.s., PROBA, L¹) & TCD
+      ======================================================== -->
+      <section id="l5" class="lab">
+        <div class="pont-bar">
+          <span class="pont-tag">Pont Proba</span>
+          Comparez la <strong>convergence presque sûre</strong> (trajectoire par trajectoire ω₀), la <strong>convergence en probabilité</strong> P(|X<sub>n</sub> − X| &gt; ε) → 0, et la <strong>convergence L¹</strong> E[|X<sub>n</sub> − X|] → 0 (garantie par une dominante Y ∈ L¹).
+        </div>
+
+        <div class="controls">
+          <div class="btn-grp" id="l5-scens">
+            <button class="btn active" data-s="tw">Machine à écrire</button>
+            <button class="btn" data-s="peak">Pic fuyant n·1<sub>[0,1/n]</sub></button>
+            <button class="btn" data-s="tcd">Conv. Dominée (TCD)</button>
+            <button class="btn" data-s="fatou">Lemme de Fatou</button>
+          </div>
+          <div class="slider-box"><span class="s-lbl">n = <span class="s-val c-violet" id="l5-n-v">8</span></span><input type="range" id="l5-n" min="1" max="60" value="8" /></div>
+          <div class="slider-box"><span class="s-lbl">ε = <span class="s-val c-amber" id="l5-e-v">0.20</span></span><input type="range" id="l5-e" min="0.05" max="0.50" step="0.05" value="0.20" /></div>
+          <button class="btn-solid btn-violet" id="l5-play">▶ Lecture</button>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 1.45fr 1fr; margin-bottom:12px;">
+          <div class="card">
+            <div class="c-head">
+              <div class="c-title"><span class="dot" style="background:var(--cyan);"></span> X<sub>n</sub>(ω) sur Ω = [0,1] — Cliquez pour déplacer ω₀</div>
+              <span class="ms"><span class="c-coral">■ A<sub>n</sub>(ε)</span> &nbsp; <span class="c-violet">--- Y(ω)</span></span>
+            </div>
+            <div class="c-box"><canvas id="c-l5-main" height="290" style="cursor:crosshair;"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="c-head">
+              <div class="c-title"><span class="dot" style="background:var(--amber);"></span> Trajectoire n ↦ X<sub>n</sub>(ω₀) en ω₀ = <span id="l5-w0-v" class="c-amber">0.37</span></div>
+              <span class="ms">n = 1 … 60</span>
+            </div>
+            <div class="c-box"><canvas id="c-l5-traj" height="290"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="metric"><div class="mk">Conv. Presque Sûre (p.s.)</div><div class="mv" id="l5-i-ps">—</div><div class="ms" id="l5-s-ps">Trajectoires</div></div>
+          <div class="metric"><div class="mk">Conv. en Proba P(|X<sub>n</sub>−X|&gt;ε)</div><div class="mv" id="l5-i-pr">0.000</div><div class="ms" id="l5-s-pr">Longueur corail</div></div>
+          <div class="metric"><div class="mk">Conv. L¹ : E[|X<sub>n</sub> − X|]</div><div class="mv" id="l5-i-l1">0.000</div><div class="ms" id="l5-s-l1">Aire de l'erreur</div></div>
+          <div class="metric"><div class="mk">E[X<sub>n</sub>] vs E[X]</div><div class="mv c-cyan" id="l5-i-ex">0.00 vs 0.00</div><div class="ms" id="l5-s-ex">TCD / Fatou</div></div>
+        </div>
+
+        <div class="takeaway">
+          <strong>À retenir pour les probabilités :</strong> La convergence p.s. et la convergence L¹ impliquent toutes deux la convergence en probabilité, mais aucune n'implique l'autre (Machine à écrire vs Pic fuyant). Le <strong>TCD</strong> réconcilie tout grâce à une dominante Y ∈ L¹.
+        </div>
+      </section>
+
+      <!-- =======================================================
+           LABO 6 : MESURE PRODUIT, FUBINI & INDÉPENDANCE
+      ======================================================== -->
+      <section id="l6" class="lab">
+        <div class="pont-bar">
+          <span class="pont-tag">Pont Proba</span>
+          Deux variables (X, Y) sont <strong>indépendantes</strong> ssi leur loi jointe est la <strong>mesure produit</strong> : f<sub>X,Y</sub>(x,y) = f<sub>X</sub>(x)·f<sub>Y</sub>(y). Géométriquement, la tranche conditionnelle <strong>f<sub>Y|X=x₀</sub>(y)</strong> reste identique à la marginale f<sub>Y</sub>(y) quel que soit x₀ !
+        </div>
+
+        <div class="controls">
+          <div class="btn-grp" id="l6-laws">
+            <button class="btn active" data-l="gauss">Gaussienne bivariée</button>
+            <button class="btn" data-l="disk">Disque (Cov=0, dép.!)</button>
+            <button class="btn" data-l="square">Carré (Indép.)</button>
+            <button class="btn" data-l="mix">2 Îlots (Non-linéaire)</button>
+          </div>
+          <div class="slider-box" id="l6-rho-box"><span class="s-lbl">ρ = <span class="s-val" id="l6-rho-v">0.65</span></span><input type="range" id="l6-rho" min="-0.92" max="0.92" step="0.02" value="0.65" /></div>
+          <button class="btn-solid btn-amber" id="l6-fub">▶ Animer Fubini (dx dy ↔ dy dx)</button>
+          <button class="btn-solid btn-violet" id="l6-cmp">Comparer f vs f<sub>X</sub>f<sub>Y</sub></button>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 1.25fr 1fr; align-items:start;">
+          <div class="card">
+            <div class="c-head">
+              <div class="c-title"><span class="dot" style="background:var(--cyan);"></span> Densité jointe f<sub>X,Y</sub>(x,y) + Marginales f<sub>X</sub>, f<sub>Y</sub></div>
+              <span class="ms">Survolez / cliquez pour verrouiller x₀</span>
+            </div>
+            <div class="c-box"><canvas id="c-l6-heat" height="390" style="cursor:crosshair;"></canvas></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card">
+              <div class="c-head">
+                <div class="c-title"><span class="dot" style="background:var(--amber);"></span> Loi conditionnelle f<sub>Y|X=x₀</sub>(y) vs f<sub>Y</sub>(y)</div>
+                <span class="ms">x₀ = <strong id="l6-x0-v" class="c-amber">0.60</strong></span>
+              </div>
+              <div class="c-box"><canvas id="c-l6-cond" height="220"></canvas></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="metric">
+                <div class="mk">Écart d'indépendance (TV)</div>
+                <div class="mv c-violet" id="l6-tv">0.000</div>
+                <div class="ms">½ ∬ |f − f<sub>X</sub>f<sub>Y</sub>| dx dy</div>
+              </div>
+              <div class="metric">
+                <div class="mk">Diagnostic</div>
+                <div class="mv" id="l6-ind-v" style="font-size:15px;">Dépendantes</div>
+                <div class="ms" id="l6-cov-v">Cov(X,Y) = 0.65</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="takeaway">
+          <strong>À retenir pour les probabilités :</strong> Le théorème de Fubini-Tonelli permet de calculer les marginales et E[g(X,Y)] par intégrales itérées. Sur le <em>Disque uniforme</em>, Cov(X,Y) = 0 mais la tranche conditionnelle rétrécit près des bords : <strong>corrélation nulle ≠ indépendance</strong> !
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Rosetta Stone Modal -->
+  <div class="modal-bg" id="rosModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <span class="pill pill-emerald">Laboratoire 03 • Axiomatique</span>
-          <h1 class="mod-title">Tribus (σ-algèbres), Atomes & Fonctions Mesurables</h1>
-          <p class="mod-sub">Construisez une tribu <strong>σ(C)</strong> sur Ω = {a, b, c, d}, observez ses <strong>atomes indivisibles</strong>, et ajustez les barres de <strong>f : Ω → ℝ</strong> pour tester sa mesurabilité.</p>
+          <h2 style="font-size:18px;color:#f8fafc;">📜 Pierre de Rosette : Mesure ↔ Probabilités</h2>
+          <p style="font-size:12px;color:var(--muted);margin-top:2px;">Traduction exacte du vocabulaire de la théorie de la mesure vers les axiomes de Kolmogorov</p>
         </div>
+        <button class="btn-outline" id="closeRosetta">✕ Fermer</button>
       </div>
+      <table class="r-table">
+        <thead>
+          <tr><th>Symbole</th><th>Théorie de la Mesure</th><th>Probabilités (Kolmogorov)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="r-sym">Ω</td><td>Ensemble de base</td><td>Univers des possibles (issues ω)</td></tr>
+          <tr><td class="r-sym">ℱ</td><td>Tribu (σ-algèbre) sur Ω</td><td>Événements observables / Information</td></tr>
+          <tr><td class="r-sym">μ (avec μ(Ω)=1)</td><td>Mesure positive finie normalisée</td><td>Loi de probabilité P sur (Ω, ℱ)</td></tr>
+          <tr><td class="r-sym">f : Ω → ℝ mesurable</td><td>Fonction mesurable</td><td>Variable aléatoire X</td></tr>
+          <tr><td class="r-sym">f<sub>*</sub>μ = μ ∘ f⁻¹</td><td>Mesure image (pushforward)</td><td>Loi de probabilité P<sub>X</sub> de X</td></tr>
+          <tr><td class="r-sym">∫<sub>Ω</sub> f dμ</td><td>Intégrale de Lebesgue</td><td>Espérance mathématique E[X]</td></tr>
+          <tr><td class="r-sym">dν / dμ</td><td>Dérivée de Radon-Nikodym</td><td>Densité de probabilité f<sub>X</sub>(x)</td></tr>
+          <tr><td class="r-sym">μ ⊗ ν</td><td>Mesure produit</td><td>Loi jointe de variables indépendantes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-      <div class="card eureka-bar">
-        <div class="eureka-text" id="m3-eureka-txt">
-          <strong>Intuition :</strong> Une fonction f est σ(C)-mesurable si et seulement si elle est <strong>constante sur chaque atome</strong> de la tribu (elle ne peut pas distinguer deux points que la tribu ne sépare pas).
-        </div>
-        <div class="eureka-btns">
-          <button class="btn-eureka" data-m3-p="trivial">Tribu grossière</button>
-          <button class="btn-eureka" data-m3-p="ab">G = {{a,b}}</button>
-          <button class="btn-eureka" data-m3-p="a">G = {{a}}</button>
-          <button class="btn-eureka" data-m3-p="all">Tribu discrète</button>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button class="btn-solid btn-emerald" id="m3-ch-btn">⚡ Défi : Est-ce une tribu ?</button>
-        <span class="pill pill-amber" id="m3-score-pill" style="display:none;">Score : <span id="m3-score">0</span></span>
-        <button class="btn-coral-outline" id="m3-clear">Réinitialiser G</button>
-      </div>
-
-      <!-- Challenge Box -->
-      <div id="m3-ch-box" class="card" style="display:none;margin-bottom:14px;border-color:rgba(245,158,11,0.45);">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-          <div>
-            <div class="metric-k c-amber">Défi Rapide</div>
-            <div style="font-size:14.5px;font-weight:600;margin-top:3px;">La famille <span id="m3-ch-fam" class="c-cyan" style="font-family:var(--font-mono);"></span> est-elle une tribu ?</div>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn-solid btn-emerald" id="m3-yes">Oui</button>
-            <button class="btn-coral-outline" id="m3-no">Non</button>
-            <button class="btn" id="m3-next" style="border:1px solid var(--border-strong);">Suivant →</button>
-          </div>
-        </div>
-        <div id="m3-ch-fb" style="margin-top:8px;font-size:12.5px;"></div>
-      </div>
-
-      <div class="grid-2" style="align-items:start;">
-        <!-- Left: 16 subsets -->
-        <div class="card">
-          <div class="canvas-head">
-            <div class="canvas-title">P(Ω) — Cliquez pour ajouter aux générateurs C</div>
-            <span class="pill pill-emerald"><span id="m3-cnt">2</span> / 16 dans σ(C)</span>
-          </div>
-          <div class="tribu-grid" id="m3-grid"></div>
-        </div>
-
-        <!-- Right: Atoms + Measurable Function -->
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card">
-            <div class="canvas-head">
-              <div class="canvas-title"><span class="dot" style="background:var(--amber);"></span> Atomes de σ(C) (partition induite)</div>
-              <span class="metric-s" id="m3-atom-cnt">1 atome</span>
-            </div>
-            <div id="m3-atoms" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="canvas-head">
-              <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Fonction f : Ω → ℝ (glissez les barres)</div>
-              <span id="m3-f-badge" class="pill pill-emerald">✓ σ(C)-mesurable</span>
-            </div>
-            <div class="canvas-box"><canvas id="c-m3-f" height="220" style="cursor:ns-resize;touch-action:none;"></canvas></div>
-            <div id="m3-f-msg" style="margin-top:9px;font-size:12.5px;color:var(--muted);line-height:1.4;"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===========================================================
-         LABO 4 : THÉORÈMES DE CONVERGENCE
-    ============================================================ -->
-    <section id="m4" class="module-panel">
-      <div class="mod-head">
-        <div>
-          <span class="pill pill-violet">Laboratoire 04 • Passages à la limite</span>
-          <h1 class="mod-title">Théorèmes de Convergence & Machine à Écrire</h1>
-          <p class="mod-sub">Visualisez quand on peut intervertir <strong>lim</strong> et <strong>∫</strong>. Observez les 3 diagnostics en direct (Beppo Levi, Fatou, Convergence Dominée).</p>
-        </div>
-      </div>
-
-      <div class="card eureka-bar">
-        <div class="eureka-text" id="m4-eureka-txt">
-          <strong>La Tour qui s'affine :</strong> f<sub>n</sub>(x) = n·1<sub>[0,1/n]</sub> tend vers 0 partout sur ]0,1], mais sa masse reste égale à 1. Aucune fonction intégrable g(x) ne peut la dominer !
-        </div>
-        <div class="eureka-btns">
-          <button class="btn-eureka active" data-m4-s="tower">Tour n·1<sub>[0,1/n]</sub></button>
-          <button class="btn-eureka" data-m4-s="bump">Bosse fuyante</button>
-          <button class="btn-eureka" data-m4-s="typewriter">Machine à écrire</button>
-          <button class="btn-eureka" data-m4-s="mono">Croissante (Levi)</button>
-          <button class="btn-eureka" data-m4-s="dom">Onde dominée</button>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="slider-wrap">
-          <span class="slider-lbl">n = <span class="slider-val c-violet" id="m4-n-lbl">5</span></span>
-          <input type="range" id="m4-n" min="1" max="32" value="5" />
-        </div>
-        <button class="btn-solid btn-violet" id="m4-play">▶ Lecture</button>
-        <label class="slider-wrap" style="cursor:pointer;">
-          <input type="checkbox" id="m4-g-chk" checked style="accent-color:var(--amber);" />
-          <span class="slider-lbl">Dominante g(x)</span>
-        </label>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:14px;">
-        <div class="card">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Suite f<sub>n</sub>(x) et limite f(x)</div>
-            <span class="metric-s" id="m4-int-lbl">∫ f<sub>n</sub> = 1.000</span>
-          </div>
-          <div class="canvas-box"><canvas id="c-m4-fn" height="285"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Évolution de ∫ f<sub>n</sub>(x) dx vs ∫ f(x) dx</div>
-            <span class="metric-s">n = 1 … 32</span>
-          </div>
-          <div class="canvas-box"><canvas id="c-m4-hist" height="285"></canvas></div>
-        </div>
-      </div>
-
-      <div class="grid-3">
-        <div id="m4-d-mono" class="diag-card"></div>
-        <div id="m4-d-fatou" class="diag-card"></div>
-        <div id="m4-d-tcd" class="diag-card"></div>
-      </div>
-    </section>
-
-    <!-- ===========================================================
-         LABO 5 : CARATHÉODORY & QUADTREE ADAPTATIF (2D)
-    ============================================================ -->
-    <section id="m5" class="module-panel">
-      <div class="mod-head">
-        <div>
-          <span class="pill pill-coral">Laboratoire 05 • Mesure Extérieure 2D</span>
-          <h1 class="mod-title">Carathéodory & Quadtree Adaptatif</h1>
-          <p class="mod-sub">Dessinez une forme (pinceau) ou creusez des trous (gomme). Le <strong>Quadtree</strong> subdivise uniquement les cellules de la frontière pour encadrer la mesure entre <span class="c-emerald">μ<sub>*</sub>(E)</span> et <span class="c-amber">μ<sup>*</sup>(E)</span>.</p>
-        </div>
-      </div>
-
-      <div class="card eureka-bar">
-        <div class="eureka-text" id="m5-eureka-txt">
-          <strong>Pavage Adaptatif :</strong> Au lieu de découper tout le plan uniformément, le Quadtree concentre ses subdivisions sur le bord ∂E. Quand la profondeur augmente, la zone ambre rétrécit vers 0.
-        </div>
-        <div class="eureka-btns">
-          <button class="btn-eureka active" data-m5-p="disk">Disque</button>
-          <button class="btn-eureka" data-m5-p="ring">Couronne</button>
-          <button class="btn-eureka" data-m5-p="star">Étoile</button>
-          <button class="btn-eureka" data-m5-p="snowflake">Flocon</button>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="btn-group" id="m5-tool-grp">
-          <button class="btn active" data-tool="brush">🖌️ Pinceau</button>
-          <button class="btn" data-tool="eraser">🧽 Gomme</button>
-        </div>
-        <div class="slider-wrap">
-          <span class="slider-lbl">Profondeur Quadtree = <span class="slider-val c-amber" id="m5-d-lbl">5</span></span>
-          <input type="range" id="m5-depth" min="1" max="7" value="5" />
-        </div>
-        <button class="btn-coral-outline" id="m5-clear">Tout effacer</button>
-      </div>
-
-      <div class="grid-2" style="align-items:start;">
-        <div class="card">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--coral);"></span> Plan [0,1]² — Dessinez ou gommez</div>
-            <div style="display:flex;gap:10px;font-size:11px;">
-              <span class="c-emerald">■ Intérieur μ<sub>*</sub></span>
-              <span class="c-amber">■ Frontière ∂E</span>
-            </div>
-          </div>
-          <div class="canvas-box"><canvas id="c-m5-qt" height="390" style="cursor:crosshair;touch-action:none;"></canvas></div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div class="grid-2">
-            <div class="metric"><div class="metric-k">Mesure intérieure μ<sub>*</sub></div><div class="metric-v c-emerald" id="m5-v-in">0.0000</div></div>
-            <div class="metric"><div class="metric-k">Mesure extérieure μ<sup>*</sup></div><div class="metric-v c-amber" id="m5-v-out">0.0000</div></div>
-          </div>
-          <div class="metric">
-            <div class="metric-k">Incertitude (Mesure du bord μ<sup>*</sup> − μ<sub>*</sub>)</div>
-            <div class="metric-v c-coral" id="m5-v-gap">0.0000</div>
-            <div class="metric-s" id="m5-v-cells">0 feuilles Quadtree</div>
-          </div>
-          <div class="card">
-            <div class="canvas-head"><div class="canvas-title" style="font-size:12.5px;">Convergence μ<sub>*</sub> et μ<sup>*</sup> selon la profondeur (1…7)</div></div>
-            <div class="canvas-box"><canvas id="c-m5-conv" height="145"></canvas></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===========================================================
-         LABO 6 : FUBINI-TONELLI (3D INTERACTIF)
-    ============================================================ -->
-    <section id="m6" class="module-panel">
-      <div class="mod-head">
-        <div>
-          <span class="pill pill-cyan">Laboratoire 06 • Mesure Produit 3D</span>
-          <h1 class="mod-title">Fubini-Tonelli & Intégrales Itérées (3D)</h1>
-          <p class="mod-sub">Faites <strong>tourner la surface 3D</strong> à la souris et balayez le volume par un plan de coupe selon X ou Y pour comparer ∫(∫ f dy)dx et ∫(∫ f dx)dy.</p>
-        </div>
-      </div>
-
-      <div class="card eureka-bar">
-        <div class="eureka-text" id="m6-eureka-txt">
-          <strong>Théorème de Tonelli :</strong> Pour une fonction positive (colline gaussienne), l'ordre d'intégration n'a aucune importance : les deux découpages donnent exactement le même volume.
-        </div>
-        <div class="eureka-btns">
-          <button class="btn-eureka active" data-m6-s="gauss">Colline (Tonelli)</button>
-          <button class="btn-eureka" data-m6-s="saddle">Selle (Fubini)</button>
-          <button class="btn-eureka" data-m6-s="counter">Contre-exemple Fubini !</button>
-        </div>
-      </div>
-
-      <div class="controls">
-        <div class="btn-group" id="m6-axis-grp">
-          <button class="btn active" data-axis="x">Coupe selon X : ∫(∫ f dy) dx</button>
-          <button class="btn" data-axis="y">Coupe selon Y : ∫(∫ f dx) dy</button>
-        </div>
-        <div class="slider-wrap">
-          <span class="slider-lbl">Position t = <span class="slider-val" id="m6-t-lbl">0.50</span></span>
-          <input type="range" id="m6-t" min="0.02" max="0.98" step="0.01" value="0.50" />
-        </div>
-        <button class="btn-solid" id="m6-play">▶ Balayer</button>
-      </div>
-
-      <div class="grid-2" style="align-items:start;">
-        <div class="card">
-          <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Surface 3D z = f(x, y) — Glissez pour pivoter</div>
-            <span class="metric-s"><span class="c-cyan">■ z &gt; 0</span> &nbsp; <span class="c-coral">■ z &lt; 0</span></span>
-          </div>
-          <div class="canvas-box"><canvas id="c-m6-3d" height="390" style="cursor:grab;touch-action:none;"></canvas></div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div class="card">
-            <div class="canvas-head">
-              <div class="canvas-title" style="font-size:13px;"><span class="dot" style="background:var(--amber);"></span> Coupe 2D à t = <span id="m6-cut-t" class="c-amber">0.50</span></div>
-              <span class="metric-s">Aire coupe = <strong id="m6-cut-area" class="c-amber">0.000</strong></span>
-            </div>
-            <div class="canvas-box"><canvas id="c-m6-2d" height="190"></canvas></div>
-          </div>
-
-          <div class="grid-2">
-            <div class="metric">
-              <div class="metric-k">∫ (∫ f dy) dx</div>
-              <div class="metric-v c-cyan" id="m6-v-xy">0.0000</div>
-            </div>
-            <div class="metric">
-              <div class="metric-k">∫ (∫ f dx) dy</div>
-              <div class="metric-v c-emerald" id="m6-v-yx">0.0000</div>
-            </div>
-          </div>
-          <div id="m6-verdict" class="diag-card diag-ok">
-            <strong>✓ Égalité vérifiée :</strong> Les deux intégrales itérées coïncident.
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <div class="tooltip" id="tip"></div>
+  <div class="tip" id="tip"></div>
 
 <script>
 (() => {
   // ==========================================================
-  // CORE: HIDPI, RESIZE OBSERVER, TOOLTIP & NAVIGATION
+  // CORE: HIDPI, TOOLTIP, NAVIGATION, MODAL
   // ==========================================================
   const tip = document.getElementById('tip');
   function showTip(x, y, html) {
     tip.innerHTML = html; tip.style.display = 'block';
     const r = tip.getBoundingClientRect();
     let lx = x + 14, ly = y - 14;
-    if (lx + r.width > window.innerWidth - 10) lx = x - r.width - 14;
-    if (ly + r.height > window.innerHeight - 10) ly = window.innerHeight - r.height - 10;
+    if (lx + r.width > window.innerWidth - 8) lx = x - r.width - 14;
+    if (ly + r.height > window.innerHeight - 8) ly = window.innerHeight - r.height - 8;
     tip.style.left = Math.max(8, lx) + 'px';
     tip.style.top = Math.max(8, ly) + 'px';
   }
   function hideTip() { tip.style.display = 'none'; }
 
   function fit(canvas, h) {
-    const w = Math.max(220, Math.floor(canvas.parentElement.clientWidth));
+    const w = Math.max(200, Math.floor(canvas.parentElement.clientWidth));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
+      canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w, h };
   }
 
-  let activeMod = 'm1';
-  const sidebar = document.getElementById('sidebar');
-  const mobOverlay = document.getElementById('mobOverlay');
-  document.getElementById('mobBtn').addEventListener('click', () => {
-    sidebar.classList.toggle('open'); mobOverlay.classList.toggle('open');
-  });
-  mobOverlay.addEventListener('click', () => {
-    sidebar.classList.remove('open'); mobOverlay.classList.remove('open');
-  });
+  let curLab = 'l1';
+  const sidebar = document.getElementById('sidebar'), mobOv = document.getElementById('mobOv');
+  document.getElementById('mobBtn').onclick = () => { sidebar.classList.toggle('open'); mobOv.classList.toggle('open'); };
+  mobOv.onclick = () => { sidebar.classList.remove('open'); mobOv.classList.remove('open'); };
 
   document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
-    activeMod = b.dataset.mod;
+    curLab = b.dataset.lab;
     document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
-    document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
-    document.getElementById(activeMod).classList.add('active');
-    sidebar.classList.remove('open'); mobOverlay.classList.remove('open');
-    setTimeout(renderCurrent, 20);
+    document.querySelectorAll('.lab').forEach(p => p.classList.remove('active'));
+    document.getElementById(curLab).classList.add('active');
+    document.getElementById('topTitle').textContent = b.dataset.title;
+    sidebar.classList.remove('open'); mobOv.classList.remove('open');
+    setTimeout(renderAll, 20);
   }));
 
-  function renderCurrent() {
-    if (activeMod === 'm1') drawM1();
-    if (activeMod === 'm2') drawM2();
-    if (activeMod === 'm3') drawM3Func();
-    if (activeMod === 'm4') drawM4();
-    if (activeMod === 'm5') drawM5();
-    if (activeMod === 'm6') drawM6();
-  }
+  const rosModal = document.getElementById('rosModal');
+  document.getElementById('openRosetta').onclick = () => rosModal.classList.add('open');
+  document.getElementById('closeRosetta').onclick = () => rosModal.classList.remove('open');
+  rosModal.onclick = e => { if (e.target === rosModal) rosModal.classList.remove('open'); };
 
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => renderCurrent());
-    ro.observe(document.querySelector('.main'));
-  } else {
-    window.addEventListener('resize', renderCurrent);
+  function renderAll() {
+    if (curLab === 'l1') drawL1();
+    if (curLab === 'l2') drawL2();
+    if (curLab === 'l3') drawL3();
+    if (curLab === 'l4') drawL4();
+    if (curLab === 'l5') drawL5();
+    if (curLab === 'l6') drawL6();
   }
-
-  function drawAxes(ctx, pad, pw, ph, maxY, minY = 0) {
-    ctx.strokeStyle = 'rgba(148,163,184,0.1)'; ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.t + ph * (1 - i / 4);
-      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-      const val = minY + ((maxY - minY) * i) / 4;
-      ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
-      ctx.fillText(val.toFixed(2), pad.l - 6, y + 3);
-    }
-    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
-    ['0', '0.25', '0.5', '0.75', '1'].forEach((t, i) => ctx.fillText(t, pad.l + (pw * i) / 4, pad.t + ph + 15));
-  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(renderAll).observe(document.querySelector('.main'));
+  else window.addEventListener('resize', renderAll);
 
   // ==========================================================
-  // LABO 1: RIEMANN VS LEBESGUE
+  // LABO 1: TRIBU = INFORMATION & ESPÉRANCE CONDITIONNELLE
   // ==========================================================
-  const m1 = {
-    fn: 'smooth', view: 'split', darboux: false, n: 10, playing: false, lastT: 0,
-    hoverL: -1, drawing: false,
-    custom: Array.from({ length: 201 }, (_, i) => 0.35 + 0.45 * Math.sin(Math.PI * i / 200))
+  const l1 = {
+    gens: new Set([0b101010]), // Pair = {2,4,6} -> bits 1,3,5
+    X: [2.0, 8.0, 4.0, 6.0, 9.0, 3.0],
+    targetX: null, anim: 0, dragIdx: -1
   };
-  const c1R = document.getElementById('c-m1-r');
-  const c1L = document.getElementById('c-m1-l');
-  const c1E = document.getElementById('c-m1-err');
+  const cL1 = document.getElementById('c-l1');
+  const atomCols = ['#38bdf8', '#10b981', '#f59e0b', '#a855f7', '#f43f5e', '#2dd4bf'];
+  const customEvents = [
+    { lbl: '{1,2}', m: 0b000011 }, { lbl: '{3,4}', m: 0b001100 }, { lbl: '{5,6}', m: 0b110000 },
+    { lbl: 'Pair', m: 0b101010 }, { lbl: '{1,2,3}', m: 0b000111 }, { lbl: '{6}', m: 0b100000 }
+  ];
 
-  function evalM1(x, fn) {
+  function getAtoms6(genSet) {
+    // Partition of {0..5} induced by genSet
+    const sigs = new Map();
+    for (let i = 0; i < 6; i++) {
+      let s = '';
+      genSet.forEach(m => { s += (m & (1 << i)) ? '1' : '0'; });
+      if (!sigs.has(s)) sigs.set(s, []);
+      sigs.get(s).push(i);
+    }
+    return Array.from(sigs.values()).sort((a, b) => a[0] - b[0]);
+  }
+
+  function renderL1UI() {
+    const gBox = document.getElementById('l1-custom-gens'); gBox.innerHTML = '';
+    customEvents.forEach(ev => {
+      const b = document.createElement('button');
+      b.className = 'btn' + (l1.gens.has(ev.m) ? ' active' : '');
+      b.style.border = '1px solid var(--border)';
+      b.textContent = ev.lbl;
+      b.onclick = () => { if (l1.gens.has(ev.m)) l1.gens.delete(ev.m); else l1.gens.add(ev.m); renderL1UI(); drawL1(); };
+      gBox.appendChild(b);
+    });
+    const atoms = getAtoms6(l1.gens);
+    document.getElementById('l1-size').textContent = `|ℱ| = ${Math.pow(2, atoms.length)}`;
+    document.getElementById('l1-atoms').innerHTML = atoms.map((a, idx) =>
+      `<span class="pill" style="background:${atomCols[idx % 6]}22;color:${atomCols[idx % 6]};border-color:${atomCols[idx % 6]}66;font-family:var(--mono);">{${a.map(i => i + 1).join(',')}}</span>`
+    ).join('');
+  }
+
+  function drawL1() {
+    const { ctx, w, h } = fit(cL1, 330);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 38, r: 16, t: 24, b: 36 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    // Grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.1)'; ctx.lineWidth = 1;
+    for (let yv = 0; yv <= 10; yv += 2) {
+      const y = pad.t + ph * (1 - yv / 10);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(yv, pad.l - 7, y + 3);
+    }
+
+    const atoms = getAtoms6(l1.gens);
+    const order = atoms.flat(); // group visually by atom!
+    const slotW = pw / 6;
+    let measurable = true;
+    let sumEX = 0, sumEEX = 0;
+    l1._barRects = [];
+
+    let curSlot = 0;
+    atoms.forEach((atom, aIdx) => {
+      const col = atomCols[aIdx % 6];
+      const mean = atom.reduce((s, i) => s + l1.X[i], 0) / atom.length;
+      const isConst = atom.every(i => Math.abs(l1.X[i] - mean) < 0.08);
+      if (!isConst) measurable = false;
+      sumEEX += mean * atom.length;
+
+      // Atom group frame
+      const gx = pad.l + curSlot * slotW + 3;
+      const gw = atom.length * slotW - 6;
+      ctx.fillStyle = isConst ? col + '11' : 'rgba(244,63,94,0.09)';
+      ctx.strokeStyle = isConst ? col + '66' : 'rgba(244,63,94,0.7)';
+      ctx.lineWidth = isConst ? 1.2 : 1.8;
+      ctx.fillRect(gx, pad.t - 6, gw, ph + 10);
+      ctx.strokeRect(gx, pad.t - 6, gw, ph + 10);
+
+      // Bars inside atom
+      atom.forEach(omegaIdx => {
+        const val = l1.X[omegaIdx];
+        sumEX += val;
+        const bx = pad.l + curSlot * slotW + slotW * 0.18;
+        const bw = slotW * 0.64;
+        const bh = (val / 10) * ph;
+        const by = pad.t + ph - bh;
+        ctx.fillStyle = col + '55'; ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+
+        // Drag handle at top
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(bx + bw * 0.25, by - 3, bw * 0.5, 5);
+
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`ω=${omegaIdx + 1}`, bx + bw / 2, pad.t + ph + 18);
+        ctx.fillStyle = col;
+        ctx.fillText(val.toFixed(1), bx + bw / 2, by - 8);
+
+        l1._barRects.push({ omegaIdx, x: bx - 6, w: bw + 12 });
+        curSlot++;
+      });
+
+      // Conditional expectation dashed line on atom
+      const my = pad.t + ph - (mean / 10) * ph;
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(gx + 2, my); ctx.lineTo(gx + gw - 2, my); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    const badge = document.getElementById('l1-badge');
+    badge.className = measurable ? 'pill p-emerald' : 'pill p-coral';
+    badge.textContent = measurable ? '✓ X est ℱ-mesurable' : '✗ X n\'est PAS ℱ-mesurable';
+    document.getElementById('l1-ex').textContent = (sumEX / 6).toFixed(2);
+    document.getElementById('l1-eex').textContent = (sumEEX / 6).toFixed(2);
+  }
+
+  function dragL1(e) {
+    const r = cL1.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    if (l1.dragIdx < 0 && l1._barRects) {
+      const hit = l1._barRects.find(b => mx >= b.x && mx <= b.x + b.w);
+      if (hit) l1.dragIdx = hit.omegaIdx;
+    }
+    if (l1.dragIdx >= 0) {
+      const ph = r.height - 60;
+      const v = Math.min(10, Math.max(0, (1 - (my - 24) / ph) * 10));
+      l1.X[l1.dragIdx] = Math.round(v * 2) / 2;
+      l1.targetX = null;
+      drawL1();
+    }
+  }
+  cL1.addEventListener('pointerdown', e => { l1.dragIdx = -1; dragL1(e); });
+  window.addEventListener('pointermove', e => { if (l1.dragIdx >= 0) dragL1(e); });
+  window.addEventListener('pointerup', () => { l1.dragIdx = -1; });
+
+  document.querySelectorAll('#l1-presets .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l1-presets .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    l1.gens.clear();
+    const p = b.dataset.p;
+    if (p === 'parity') l1.gens.add(0b101010);
+    else if (p === 'thresh') l1.gens.add(0b000011);
+    else if (p === 'fine') { l1.gens.add(0b000011); l1.gens.add(0b001100); l1.gens.add(0b010000); }
+    else if (p === 'total') { [1, 2, 4, 8, 16].forEach(m => l1.gens.add(m)); }
+    renderL1UI(); drawL1();
+  }));
+  document.getElementById('l1-proj').onclick = () => {
+    const atoms = getAtoms6(l1.gens);
+    l1.targetX = l1.X.slice();
+    atoms.forEach(a => {
+      const m = a.reduce((s, i) => s + l1.X[i], 0) / a.length;
+      a.forEach(i => { l1.targetX[i] = m; });
+    });
+  };
+  document.getElementById('l1-rand').onclick = () => {
+    l1.X = l1.X.map(() => Math.round((1 + Math.random() * 8.5) * 2) / 2);
+    l1.targetX = null; drawL1();
+  };
+
+  // ==========================================================
+  // LABO 2: MESURE, ATOMES & DÉCOMPOSITION DE LEBESGUE
+  // ==========================================================
+  const l2 = {
+    a: 0.6, b: 0.4, g: 0.0,
+    diracs: [{ x: 0.30, w: 0.45 }, { x: 0.70, w: 0.55 }],
+    ivA: 0.25, ivB: 0.70, dragHandle: null
+  };
+  const cL2T = document.getElementById('c-l2-top'), cL2C = document.getElementById('c-l2-cdf');
+
+  function normWeights2() {
+    const s = l2.a + l2.b + l2.g || 1;
+    return { wa: l2.a / s, wb: l2.b / s, wg: l2.g / s };
+  }
+  function density2(x) {
+    // Smooth normalized mixture on [0,1]: 6*x*(1-x) integrates to 1!
+    return 6 * x * (1 - x);
+  }
+  function cdfDensity2(x) {
     x = Math.min(1, Math.max(0, x));
-    if (fn === 'smooth') return 0.18 + 0.65 * Math.sin(Math.PI * x) + 0.14 * Math.cos(3 * Math.PI * x);
-    if (fn === 'step') return x < 0.25 ? 0.25 : x < 0.55 ? 0.85 : x < 0.8 ? 0.42 : 0.7;
-    if (fn === 'osc') return 0.55 + 0.38 * Math.sin(1 / (x + 0.055)) * (x + 0.2);
-    if (fn === 'draw') {
-      const f = x * 200, i = Math.min(199, Math.floor(f)), t = f - i;
-      return m1.custom[i] * (1 - t) + m1.custom[i + 1] * t;
+    return 3 * x * x - 2 * x * x * x;
+  }
+  function cantorCDF(x, depth = 8) {
+    x = Math.min(1, Math.max(0, x));
+    let lo = 0, hi = 1, y0 = 0, y1 = 1;
+    for (let i = 0; i < depth; i++) {
+      const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3, ym = (y0 + y1) / 2;
+      if (x < m1) { hi = m1; y1 = ym; }
+      else if (x > m2) { lo = m2; y0 = ym; }
+      else return ym;
     }
-    if (fn === 'thomae') {
-      for (let q = 1; q <= 14; q++) {
-        const p = Math.round(x * q);
-        if (Math.abs(x - p / q) < 0.004 && p > 0 && p < q) return 1 / q;
-      }
-      return 0;
+    return y0 + ((x - lo) / (hi - lo || 1)) * (y1 - y0);
+  }
+  function totalCDF2(x, leftLimit = false) {
+    const { wa, wb, wg } = normWeights2();
+    let dSum = 0;
+    for (const d of l2.diracs) {
+      if (leftLimit ? d.x < x - 1e-6 : d.x <= x + 1e-6) dSum += d.w;
     }
-    if (fn === 'dirichlet') {
-      const q = Math.round(x * 120);
-      return (Math.abs(x * 120 - q) < 0.09 && q % 2 === 0) ? 0.92 : 0.0;
-    }
-    return 0.5;
+    return wa * cdfDensity2(x) + wb * dSum + wg * cantorCDF(x);
   }
 
-  function exactM1(fn) {
-    if (fn === 'dirichlet' || fn === 'thomae') return 0.0;
-    let s = 0, S = 1000;
-    for (let i = 0; i < S; i++) s += evalM1((i + 0.5) / S, fn);
-    return s / S;
-  }
+  function drawL2() {
+    const { wa, wb, wg } = normWeights2();
+    document.getElementById('l2-a-v').textContent = wa.toFixed(2);
+    document.getElementById('l2-b-v').textContent = wb.toFixed(2);
+    document.getElementById('l2-g-v').textContent = wg.toFixed(2);
 
-  function drawM1() {
-    const pad = { l: 40, r: 14, t: 16, b: 26 }, maxY = 1.1;
-    const grid = document.getElementById('m1-grid'), lCard = document.getElementById('m1-l-card');
-    if (m1.view === 'overlay') { grid.className = ''; lCard.style.display = 'none'; }
-    else { grid.className = 'grid-2'; lCard.style.display = 'block'; }
+    const pad = { l: 42, r: 16, t: 14, b: 24 };
+    // TOP CANVAS: Measure
+    const T = fit(cL2T, 190);
+    const pw = T.w - pad.l - pad.r, ph = T.h - pad.t - pad.b;
+    T.ctx.clearRect(0, 0, T.w, T.h);
 
-    const R = fit(c1R, 330);
-    const pw = R.w - pad.l - pad.r, ph = R.h - pad.t - pad.b;
-    R.ctx.clearRect(0, 0, R.w, R.h);
-    drawAxes(R.ctx, pad, pw, ph, maxY);
+    // Highlight [a, b]
+    const xa = pad.l + l2.ivA * pw, xb = pad.l + l2.ivB * pw;
+    T.ctx.fillStyle = 'rgba(245,158,11,0.12)';
+    T.ctx.fillRect(xa, pad.t, xb - xa, ph);
 
-    const n = m1.n, dx = 1 / n;
-    let rSum = 0, dSup = 0, dInf = 0;
-    for (let i = 0; i < n; i++) {
-      let yMid = evalM1((i + 0.5) * dx, m1.fn);
-      let yMin = 1e9, yMax = -1e9;
-      if (m1.fn === 'dirichlet') { yMin = 0; yMax = 0.92; yMid = (i % 2 === 0) ? 0.92 : 0; }
-      else {
-        for (let s = 0; s <= 12; s++) {
-          const v = evalM1((i + s / 12) * dx, m1.fn);
-          if (v < yMin) yMin = v;
-          if (v > yMax) yMax = v;
-        }
+    // Density curve
+    if (wa > 0.005) {
+      T.ctx.beginPath(); T.ctx.moveTo(pad.l, pad.t + ph);
+      for (let i = 0; i <= 200; i++) {
+        const x = i / 200, y = wa * density2(x);
+        T.ctx.lineTo(pad.l + x * pw, pad.t + ph - (y / 1.65) * ph);
       }
-      rSum += yMid * dx; dSup += yMax * dx; dInf += yMin * dx;
-      const sx = pad.l + i * dx * pw, sw = dx * pw;
-      if (m1.darboux) {
-        const shMax = (yMax / maxY) * ph, shMin = (yMin / maxY) * ph;
-        R.ctx.fillStyle = 'rgba(251,113,133,0.2)'; R.ctx.strokeStyle = 'rgba(251,113,133,0.65)';
-        R.ctx.fillRect(sx, pad.t + ph - shMax, sw, shMax - shMin);
-        R.ctx.strokeRect(sx, pad.t + ph - shMax, sw, shMax - shMin);
-        R.ctx.fillStyle = 'rgba(56,189,248,0.28)'; R.ctx.fillRect(sx, pad.t + ph - shMin, sw, shMin);
-      } else {
-        const sh = (yMid / maxY) * ph;
-        R.ctx.fillStyle = 'rgba(56,189,248,0.22)'; R.ctx.strokeStyle = 'rgba(56,189,248,0.75)'; R.ctx.lineWidth = 0.9;
-        R.ctx.fillRect(sx, pad.t + ph - sh, sw, sh); R.ctx.strokeRect(sx, pad.t + ph - sh, sw, sh);
-      }
+      T.ctx.lineTo(pad.l + pw, pad.t + ph); T.ctx.closePath();
+      T.ctx.fillStyle = 'rgba(56,189,248,0.25)'; T.ctx.fill();
+      T.ctx.strokeStyle = '#38bdf8'; T.ctx.lineWidth = 2; T.ctx.stroke();
     }
 
-    // Lebesgue slices
-    const dy = maxY / n, fine = 400;
-    const slices = [];
-    let lSum = 0;
-    for (let k = 0; k < n; k++) {
-      const yL = k * dy, yH = (k + 1) * dy;
-      const segs = [];
-      let inSeg = false, segStart = 0, cnt = 0;
-      if (m1.fn !== 'dirichlet' && m1.fn !== 'thomae') {
-        for (let j = 0; j < fine; j++) {
-          const x = (j + 0.5) / fine;
-          const v = evalM1(x, m1.fn);
-          const hit = v >= yL && v < yH;
-          if (v >= yL) cnt++;
-          if (hit && !inSeg) { inSeg = true; segStart = j / fine; }
-          if (!hit && inSeg) { inSeg = false; segs.push([segStart, j / fine]); }
-        }
-        if (inSeg) segs.push([segStart, 1]);
+    // Cantor dust
+    if (wg > 0.005) {
+      let ivs = [[0, 1]];
+      for (let k = 0; k < 5; k++) {
+        const nxt = [];
+        for (const [u, v] of ivs) { const l = (v - u) / 3; nxt.push([u, u + l], [v - l, v]); }
+        ivs = nxt;
       }
-      const meas = (m1.fn === 'dirichlet' || m1.fn === 'thomae') ? 0 : cnt / fine;
-      lSum += meas * dy;
-      slices.push({ yL, yH, meas, segs });
+      T.ctx.fillStyle = `rgba(245,158,11,${Math.min(0.95, 0.3 + wg * 0.7)})`;
+      for (const [u, v] of ivs) T.ctx.fillRect(pad.l + u * pw, pad.t + ph - 12, Math.max(1.5, (v - u) * pw), 12);
     }
 
-    if (m1.view === 'overlay') {
-      slices.forEach(sl => {
-        const yT = pad.t + ph - (sl.yH / maxY) * ph, sh = (dy / maxY) * ph;
-        R.ctx.strokeStyle = 'rgba(16,185,129,0.4)'; R.ctx.beginPath(); R.ctx.moveTo(pad.l, yT); R.ctx.lineTo(pad.l + pw, yT); R.ctx.stroke();
-        if (sl.meas > 0) { R.ctx.fillStyle = 'rgba(16,185,129,0.16)'; R.ctx.fillRect(pad.l, yT, sl.meas * pw, sh); }
+    // Dirac spikes
+    if (wb > 0.005) {
+      l2.diracs.forEach(d => {
+        const sx = pad.l + d.x * pw, sh = wb * d.w * ph * 1.4;
+        const sy = Math.max(pad.t + 10, pad.t + ph - sh);
+        T.ctx.strokeStyle = '#f43f5e'; T.ctx.lineWidth = 2.5;
+        T.ctx.beginPath(); T.ctx.moveTo(sx, pad.t + ph); T.ctx.lineTo(sx, sy); T.ctx.stroke();
+        T.ctx.fillStyle = '#f43f5e';
+        T.ctx.beginPath(); T.ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); T.ctx.fill();
       });
     }
-    drawFuncM1(R.ctx, pad, pw, ph, maxY);
 
-    // Lebesgue Canvas
-    if (m1.view === 'split') {
-      const L = fit(c1L, 330);
-      const pwL = L.w - pad.l - pad.r, phL = L.h - pad.t - pad.b;
-      L.ctx.clearRect(0, 0, L.w, L.h);
-      drawAxes(L.ctx, pad, pwL, phL, maxY);
+    // Axis & Handles a, b
+    T.ctx.strokeStyle = '#475569'; T.ctx.lineWidth = 1.2;
+    T.ctx.beginPath(); T.ctx.moveTo(pad.l, pad.t + ph); T.ctx.lineTo(pad.l + pw, pad.t + ph); T.ctx.stroke();
+    [ [xa, 'a'], [xb, 'b'] ].forEach(([hx, lbl]) => {
+      T.ctx.strokeStyle = '#f59e0b'; T.ctx.lineWidth = 1.6; T.ctx.setLineDash([3, 3]);
+      T.ctx.beginPath(); T.ctx.moveTo(hx, pad.t); T.ctx.lineTo(hx, pad.t + ph); T.ctx.stroke(); T.ctx.setLineDash([]);
+      T.ctx.fillStyle = '#f59e0b'; T.ctx.beginPath(); T.ctx.arc(hx, pad.t + ph, 6, 0, Math.PI * 2); T.ctx.fill();
+      T.ctx.fillStyle = '#04070f'; T.ctx.font = 'bold 9px monospace'; T.ctx.textAlign = 'center';
+      T.ctx.fillText(lbl, hx, pad.t + ph + 3);
+    });
 
-      slices.forEach((sl, k) => {
-        const yT = pad.t + phL - (sl.yH / maxY) * phL, sh = (dy / maxY) * phL;
-        const hot = (m1.hoverL === k);
-        if (hot) {
-          L.ctx.fillStyle = 'rgba(167,139,250,0.22)';
-          L.ctx.fillRect(pad.l, yT, pwL, sh);
-        }
-        if (m1.fn !== 'dirichlet' && m1.fn !== 'thomae') {
-          for (let j = 0; j < fine; j++) {
-            if (evalM1((j + 0.5) / fine, m1.fn) >= sl.yL) {
-              L.ctx.fillStyle = hot ? 'rgba(16,185,129,0.62)' : 'rgba(16,185,129,0.24)';
-              L.ctx.fillRect(pad.l + (j / fine) * pwL, yT, Math.max(1.2, pwL / fine), sh);
-            }
-          }
-        }
-        L.ctx.strokeStyle = hot ? '#a78bfa' : 'rgba(16,185,129,0.35)';
-        L.ctx.lineWidth = hot ? 1.8 : 0.7;
-        L.ctx.beginPath(); L.ctx.moveTo(pad.l, yT); L.ctx.lineTo(pad.l + pwL, yT); L.ctx.stroke();
+    // BOTTOM CANVAS: CDF F(x)
+    const C = fit(cL2C, 190);
+    const pwC = C.w - pad.l - pad.r, phC = C.h - pad.t - pad.b;
+    C.ctx.clearRect(0, 0, C.w, C.h);
+    C.ctx.fillStyle = 'rgba(245,158,11,0.1)';
+    C.ctx.fillRect(pad.l + l2.ivA * pwC, pad.t, (l2.ivB - l2.ivA) * pwC, phC);
 
-        // Projection rays onto x-axis for hovered band!
-        if (hot && sl.segs.length) {
-          sl.segs.forEach(([a, b]) => {
-            const x1 = pad.l + a * pwL, x2 = pad.l + b * pwL;
-            L.ctx.fillStyle = 'rgba(56,189,248,0.16)';
-            L.ctx.fillRect(x1, yT, x2 - x1, pad.t + phL - yT);
-            L.ctx.strokeStyle = 'rgba(167,139,250,0.85)'; L.ctx.setLineDash([3, 3]); L.ctx.lineWidth = 1.2;
-            L.ctx.beginPath(); L.ctx.moveTo(x1, yT + sh / 2); L.ctx.lineTo(x1, pad.t + phL);
-            L.ctx.moveTo(x2, yT + sh / 2); L.ctx.lineTo(x2, pad.t + phL); L.ctx.stroke();
-            L.ctx.setLineDash([]);
-            // Highlight E_k on x-axis
-            L.ctx.fillStyle = '#10b981';
-            L.ctx.fillRect(x1, pad.t + phL - 3, Math.max(2, x2 - x1), 6);
-          });
-        }
-      });
-      drawFuncM1(L.ctx, pad, pwL, phL, maxY);
+    C.ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + phC * (1 - i / 4);
+      C.ctx.beginPath(); C.ctx.moveTo(pad.l, y); C.ctx.lineTo(pad.l + pwC, y); C.ctx.stroke();
+      C.ctx.fillStyle = '#64748b'; C.ctx.font = '10px monospace'; C.ctx.textAlign = 'right';
+      C.ctx.fillText((i / 4).toFixed(2), pad.l - 6, y + 3);
     }
 
-    const ex = exactM1(m1.fn);
-    document.getElementById('m1-v-r').textContent = m1.fn === 'dirichlet' ? 'Non défini' : rSum.toFixed(4);
-    document.getElementById('m1-s-r').textContent = `Écart Darboux : ${(dSup - dInf).toFixed(4)}`;
-    document.getElementById('m1-v-l').textContent = lSum.toFixed(4);
-    document.getElementById('m1-v-ex').textContent = ex.toFixed(4);
-    m1._slices = slices; m1._pad = pad; m1._maxY = maxY;
+    C.ctx.strokeStyle = '#a855f7'; C.ctx.lineWidth = 2.2; C.ctx.beginPath();
+    for (let i = 0; i <= 320; i++) {
+      const x = i / 320, y = totalCDF2(x, false);
+      const sx = pad.l + x * pwC, sy = pad.t + phC - y * phC;
+      if (i === 0) C.ctx.moveTo(sx, sy); else C.ctx.lineTo(sx, sy);
+    }
+    C.ctx.stroke();
 
-    // Mini convergence chart
-    const E = fit(c1E, 46);
-    E.ctx.clearRect(0, 0, E.w, E.h);
-    E.ctx.strokeStyle = '#38bdf8'; E.ctx.lineWidth = 1.5; E.ctx.beginPath();
-    for (let k = 2; k <= 32; k++) {
-      const err = m1.fn === 'dirichlet' ? 0.92 : Math.min(1, 1 / (k * 0.9));
-      const x = ((k - 2) / 30) * E.w, y = E.h - 4 - err * (E.h - 8);
-      if (k === 2) E.ctx.moveTo(x, y); else E.ctx.lineTo(x, y);
-    }
-    E.ctx.stroke();
-    E.ctx.strokeStyle = '#10b981'; E.ctx.beginPath();
-    for (let k = 2; k <= 32; k++) {
-      const err = m1.fn === 'dirichlet' ? 0.02 : Math.min(1, 0.7 / (k * 1.05));
-      const x = ((k - 2) / 30) * E.w, y = E.h - 4 - err * (E.h - 8);
-      if (k === 2) E.ctx.moveTo(x, y); else E.ctx.lineTo(x, y);
-    }
-    E.ctx.stroke();
+    // Metrics
+    const pClosed = Math.max(0, totalCDF2(l2.ivB, false) - totalCDF2(l2.ivA, true));
+    const pOpen = Math.max(0, totalCDF2(l2.ivB, true) - totalCDF2(l2.ivA, false));
+    const pAtA = Math.max(0, totalCDF2(l2.ivA, false) - totalCDF2(l2.ivA, true));
+    document.getElementById('l2-ab').textContent = `[${l2.ivA.toFixed(2)}, ${l2.ivB.toFixed(2)}]`;
+    document.getElementById('l2-p-closed').textContent = pClosed.toFixed(4);
+    document.getElementById('l2-p-open').textContent = pOpen.toFixed(4);
+    document.getElementById('l2-p-at-a').textContent = pAtA.toFixed(4);
   }
 
-  function drawFuncM1(ctx, pad, pw, ph, maxY) {
-    if (m1.fn === 'dirichlet') {
-      ctx.fillStyle = '#fb7185';
-      for (let i = 0; i <= 120; i += 2) {
-        ctx.beginPath(); ctx.arc(pad.l + (i / 120) * pw, pad.t + ph - (0.92 / maxY) * ph, 1.8, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.fillStyle = '#10b981'; ctx.fillRect(pad.l, pad.t + ph - 2, pw, 3);
-      return;
+  cL2T.addEventListener('pointerdown', e => {
+    const r = cL2T.getBoundingClientRect(), pw = r.width - 58;
+    const nx = Math.min(1, Math.max(0, (e.clientX - r.left - 42) / pw));
+    if (Math.abs(nx - l2.ivA) < 0.045) l2.dragHandle = 'a';
+    else if (Math.abs(nx - l2.ivB) < 0.045) l2.dragHandle = 'b';
+    else if (l2.b > 0.01) {
+      // Move nearest Dirac spike
+      let best = 0, bd = 9;
+      l2.diracs.forEach((d, i) => { if (Math.abs(d.x - nx) < bd) { bd = Math.abs(d.x - nx); best = i; } });
+      l2.diracs[best].x = Math.round(nx * 20) / 20;
+      drawL2();
     }
-    if (m1.fn === 'thomae') {
-      ctx.fillStyle = '#10b981'; ctx.fillRect(pad.l, pad.t + ph - 2, pw, 2.5);
-      ctx.fillStyle = '#f59e0b';
-      for (let q = 2; q <= 14; q++) {
-        for (let p = 1; p < q; p++) {
-          ctx.beginPath(); ctx.arc(pad.l + (p / q) * pw, pad.t + ph - (1 / q / maxY) * ph, 2.2, 0, Math.PI * 2); ctx.fill();
-        }
+  });
+  window.addEventListener('pointermove', e => {
+    if (!l2.dragHandle) return;
+    const r = cL2T.getBoundingClientRect(), pw = r.width - 58;
+    const nx = Math.min(1, Math.max(0, (e.clientX - r.left - 42) / pw));
+    if (l2.dragHandle === 'a') l2.ivA = Math.min(l2.ivB - 0.02, Math.round(nx * 100) / 100);
+    if (l2.dragHandle === 'b') l2.ivB = Math.max(l2.ivA + 0.02, Math.round(nx * 100) / 100);
+    drawL2();
+  });
+  window.addEventListener('pointerup', () => { l2.dragHandle = null; });
+
+  ['a', 'b', 'g'].forEach(k => document.getElementById('l2-' + k).addEventListener('input', e => { l2[k] = +e.target.value; drawL2(); }));
+  document.querySelectorAll('#l2-presets .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l2-presets .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const p = b.dataset.p;
+    if (p === 'cont') { l2.a = 1; l2.b = 0; l2.g = 0; }
+    else if (p === 'dirac') { l2.a = 0; l2.b = 1; l2.g = 0; }
+    else if (p === 'cantor') { l2.a = 0; l2.b = 0; l2.g = 1; }
+    else { l2.a = 0.6; l2.b = 0.4; l2.g = 0; }
+    document.getElementById('l2-a').value = l2.a;
+    document.getElementById('l2-b').value = l2.b;
+    document.getElementById('l2-g').value = l2.g;
+    drawL2();
+  }));
+
+  // ==========================================================
+  // LABO 3: VARIABLE ALÉATOIRE & MESURE IMAGE (LOI P_X)
+  // ==========================================================
+  const l3 = {
+    fn: 'sq', y1: 0.25, y2: 0.65, dragB: null, drawing: false,
+    custom: Array.from({ length: 121 }, (_, i) => 0.1 + 0.8 * Math.pow(i / 120, 1.5)),
+    mcOn: false, particles: [], bins: new Array(28).fill(0), mcTotal: 0, mcInB: 0
+  };
+  const cL3 = document.getElementById('c-l3');
+
+  function invNorm(p) {
+    // Acklam/Beasley-Springer rational approx mapped to [0.05, 0.95]
+    p = Math.min(0.995, Math.max(0.005, p));
+    const t = Math.sqrt(-2 * Math.log(p < 0.5 ? p : 1 - p));
+    const z = (p < 0.5 ? -1 : 1) * (t - (2.515517 + 0.802853 * t + 0.010328 * t * t) / (1 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t));
+    return Math.min(0.98, Math.max(0.02, 0.5 + z * 0.17));
+  }
+  function evalL3(w) {
+    w = Math.min(1, Math.max(0, w));
+    if (l3.fn === 'sq') return w * w;
+    if (l3.fn === 'gauss') return invNorm(w);
+    if (l3.fn === 'arcsin') return 0.5 + 0.44 * Math.sin(2 * Math.PI * w);
+    if (l3.fn === 'step') return w < 0.25 ? 0.2 : w < 0.65 ? 0.55 : 0.85;
+    const f = w * 120, i = Math.min(119, Math.floor(f)), t = f - i;
+    return l3.custom[i] * (1 - t) + l3.custom[i + 1] * t;
+  }
+
+  function drawL3() {
+    const { ctx, w, h } = fit(cL3, 370);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 38, r: 18, t: 18, b: 28 };
+    const splitX = pad.l + (w - pad.l - pad.r) * 0.68;
+    const pw = splitX - pad.l, ph = h - pad.t - pad.b, histW = w - pad.r - splitX - 14;
+    const toY = y => pad.t + ph * (1 - y);
+
+    // Axes
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(splitX, pad.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(splitX + 14, pad.t); ctx.lineTo(splitX + 14, pad.t + ph); ctx.stroke();
+
+    // Target band B = [y1, y2]
+    const sy1 = toY(l3.y2), sy2 = toY(l3.y1);
+    ctx.fillStyle = 'rgba(168,85,247,0.16)';
+    ctx.fillRect(pad.l, sy1, w - pad.l - pad.r, sy2 - sy1);
+    ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, sy1); ctx.lineTo(splitX + 14, sy1); ctx.moveTo(pad.l, sy2); ctx.lineTo(splitX + 14, sy2); ctx.stroke();
+
+    // Preimage X^-1(B) & theoretical histogram
+    const S = 360, thBins = new Array(28).fill(0);
+    let inBCount = 0;
+    for (let i = 0; i < S; i++) {
+      const om = (i + 0.5) / S, y = evalL3(om);
+      const bi = Math.min(27, Math.max(0, Math.floor(y * 28)));
+      thBins[bi]++;
+      if (y >= l3.y1 && y <= l3.y2) {
+        inBCount++;
+        const sx = pad.l + om * pw;
+        ctx.fillStyle = 'rgba(168,85,247,0.12)';
+        ctx.fillRect(sx, toY(y), Math.max(1.2, pw / S), pad.t + ph - toY(y));
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(sx, pad.t + ph - 3, Math.max(1.5, pw / S), 6);
       }
-      return;
     }
-    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath();
-    for (let i = 0; i <= 300; i++) {
-      const x = i / 300, y = evalM1(x, m1.fn);
-      const sx = pad.l + x * pw, sy = pad.t + ph - (y / maxY) * ph;
+
+    // Curve X(omega)
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const om = i / 240, sx = pad.l + om * pw, sy = toY(evalL3(om));
       if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
     }
     ctx.stroke();
-  }
 
-  // Hover rays on Lebesgue
-  c1L.addEventListener('mousemove', e => {
-    const r = c1L.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    const pad = m1._pad; if (!pad || !m1._slices) return;
-    const pw = r.width - pad.l - pad.r, ph = r.height - pad.t - pad.b;
-    if (mx < pad.l || mx > pad.l + pw || my < pad.t || my > pad.t + ph) { m1.hoverL = -1; hideTip(); drawM1(); return; }
-    const k = Math.min(m1.n - 1, Math.max(0, Math.floor((1 - (my - pad.t) / ph) * m1.n)));
-    m1.hoverL = k;
-    const sl = m1._slices[k], dy = m1._maxY / m1.n;
-    showTip(e.clientX, e.clientY, `<span class="c-violet">Bande y<sub>${k}</sub> ∈ [${sl.yL.toFixed(2)}, ${sl.yH.toFixed(2)}[</span><br>μ(E<sub>k</sub>) = <span class="c-emerald">${sl.meas.toFixed(4)}</span><br>Contribution = ${(sl.meas * dy).toFixed(5)}`);
-    drawM1();
-  });
-  c1L.addEventListener('mouseleave', () => { m1.hoverL = -1; hideTip(); drawM1(); });
-
-  // Freehand draw on c1R when fn === 'draw'
-  function paintCustom(e, canvas) {
-    const r = canvas.getBoundingClientRect(), pad = m1._pad || { l: 40, r: 14, t: 16, b: 26 };
-    const pw = r.width - pad.l - pad.r, ph = r.height - pad.t - pad.b;
-    const nx = Math.min(1, Math.max(0, (e.clientX - r.left - pad.l) / pw));
-    const ny = Math.min(1.05, Math.max(0.02, (1 - (e.clientY - r.top - pad.t) / ph) * 1.1));
-    const idx = Math.round(nx * 200);
-    for (let d = -6; d <= 6; d++) {
-      const k = idx + d;
-      if (k >= 0 && k <= 200) {
-        const w = Math.exp(-(d * d) / 14);
-        m1.custom[k] = m1.custom[k] * (1 - w) + ny * w;
+    // Right Zone: Theoretical Pushforward P_X + Empirical Monte-Carlo
+    const maxTh = Math.max(...thBins, 1);
+    const bh = ph / 28;
+    for (let b = 0; b < 28; b++) {
+      const by = pad.t + ph - (b + 1) * bh;
+      const tw = (thBins[b] / maxTh) * histW * 0.92;
+      ctx.fillStyle = 'rgba(168,85,247,0.32)';
+      ctx.fillRect(splitX + 14, by + 1, tw, bh - 2);
+      if (l3.mcTotal > 0) {
+        const maxMc = Math.max(...l3.bins, 1);
+        const mw = (l3.bins[b] / maxMc) * histW * 0.92;
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(splitX + 14, by + 2, mw, bh - 4);
       }
     }
-    drawM1();
-  }
-  c1R.addEventListener('pointerdown', e => { if (m1.fn === 'draw') { m1.drawing = true; paintCustom(e, c1R); } });
-  window.addEventListener('pointermove', e => { if (m1.drawing && m1.fn === 'draw') paintCustom(e, c1R); });
-  window.addEventListener('pointerup', () => { m1.drawing = false; });
 
-  function setM1Fn(fn) {
-    m1.fn = fn;
-    document.querySelectorAll('#m1-fn-grp .btn').forEach(b => b.classList.toggle('active', b.dataset.fn === fn));
-    const txt = document.getElementById('m1-eureka-txt');
-    if (fn === 'dirichlet') txt.innerHTML = '<strong>Choc de Dirichlet :</strong> Les sommes de Darboux supérieures valent 0.92 et inférieures 0 (écart constant). Lebesgue regroupe les rationnels ℚ (mesure nulle) et donne proprement <strong>0</strong> !';
-    else if (fn === 'thomae') txt.innerHTML = '<strong>Fonction de Thomae (Popcorn) :</strong> Discontinue en chaque rationnel mais continue en chaque irrationnel ! Son intégrale vaut 0 car les points non nuls sont dénombrables.';
-    else if (fn === 'draw') txt.innerHTML = '<strong>Mode Dessin Libre :</strong> Cliquez et glissez sur le graphe de gauche pour sculpter votre propre fonction f(x) et voir Riemann & Lebesgue s\'adapter en direct !';
-    else txt.innerHTML = '<strong>Scénario Eurêka :</strong> Sur une onde douce, Riemann et Lebesgue convergent vers la même aire. Survolez le graphe de droite pour projeter les rayons sur E<sub>k</sub>.';
-    drawM1();
-  }
-  document.querySelectorAll('#m1-fn-grp .btn').forEach(b => b.addEventListener('click', () => setM1Fn(b.dataset.fn)));
-  document.querySelectorAll('[data-m1-preset]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-m1-preset]').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    if (b.dataset.m1Preset === 'dirichlet') { m1.darboux = true; document.getElementById('m1-darboux').checked = true; }
-    setM1Fn(b.dataset.m1Preset);
-  }));
-  document.querySelectorAll('#m1-view-grp .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m1-view-grp .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m1.view = b.dataset.view; drawM1();
-  }));
-  document.getElementById('m1-darboux').addEventListener('change', e => { m1.darboux = e.target.checked; drawM1(); });
-  document.getElementById('m1-n').addEventListener('input', e => { m1.n = +e.target.value; document.getElementById('m1-n-lbl').textContent = m1.n; drawM1(); });
-  document.getElementById('m1-play').addEventListener('click', () => {
-    m1.playing = !m1.playing;
-    document.getElementById('m1-play').textContent = m1.playing ? '⏸ Pause' : '▶ Lecture';
-  });
-
-  // ==========================================================
-  // LABO 2: CANTOR + ESCALIER DU DIABLE, Q-COVER, VITALI
-  // ==========================================================
-  const m2 = {
-    sub: 'm2-cantor', n: 4, zoom: 1, pan: 0, x: 0.25, drag: false, lx: 0, playing: false, lastT: 0,
-    eps: 0.25, qCount: 0, qRun: false, qLast: 0,
-    vitK: 6, vitHyp: 'zero', vitPlay: false, vitAng: 0
-  };
-  const c2C = document.getElementById('c-m2-cantor');
-  const c2Q = document.getElementById('c-m2-q');
-  const c2V = document.getElementById('c-m2-vit');
-
-  // Generate rationals in (0,1)
-  const rationals = [];
-  for (let q = 2; q <= 26; q++) {
-    for (let p = 1; p < q; p++) {
-      let a = p, b = q; while (b) { const t = a % b; a = b; b = t; }
-      if (a === 1) rationals.push({ p, q, val: p / q });
-    }
-  }
-
-  function cantorFunc(x, depth) {
-    let lo = 0, hi = 1, yLo = 0, yHi = 1;
-    for (let i = 0; i < depth; i++) {
-      const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3, ym = (yLo + yHi) / 2;
-      if (x < m1) { hi = m1; yHi = ym; }
-      else if (x > m2) { lo = m2; yLo = ym; }
-      else return ym;
-    }
-    return yLo + ((x - lo) / (hi - lo || 1)) * (yHi - yLo);
-  }
-
-  function toBase3(x, d = 10) {
-    let v = Math.min(0.9999999, Math.max(0, x)), s = '', has1 = false;
-    for (let i = 0; i < d; i++) {
-      v *= 3; const dig = Math.floor(v); v -= dig;
-      if (dig === 1) has1 = true;
-      s += dig;
-    }
-    return { s, has1 };
-  }
-
-  function drawM2() {
-    if (m2.sub === 'm2-cantor') {
-      const { ctx, w, h } = fit(c2C, 390);
-      ctx.clearRect(0, 0, w, h);
-      const padL = 46, padR = 18, pw = w - padL - padR;
-      const toX = x => padL + ((x - m2.pan) * m2.zoom) * pw;
-
-      // Top half: Devil's Staircase
-      const topH = 155, topY = 16;
-      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.strokeRect(padL, topY, pw, topH);
-      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2; ctx.beginPath();
-      for (let i = 0; i <= 360; i++) {
-        const sx = padL + (i / 360) * pw;
-        const x = m2.pan + (i / 360) / m2.zoom;
-        if (x < 0 || x > 1) continue;
-        const y = cantorFunc(x, m2.n);
-        const sy = topY + topH - y * topH;
-        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-      }
-      ctx.stroke();
-      ctx.fillStyle = '#a78bfa'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
-      ctx.fillText('Escalier du Diable F_n(x)', padL + 8, topY + 15);
-
-      // Bottom half: Cantor Tree
-      const botY = 190, botH = h - botY - 22;
-      const rows = m2.n + 1, rh = Math.min(26, botH / rows), bh = Math.max(7, rh * 0.55);
-      let ivs = [[0, 1]];
-      for (let lvl = 0; lvl <= m2.n; lvl++) {
-        const y = botY + lvl * rh;
-        ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
-        ctx.fillText(`n=${lvl}`, padL - 8, y + bh * 0.8);
-        const x0 = Math.max(padL, toX(0)), x1 = Math.min(padL + pw, toX(1));
-        if (x1 > x0) { ctx.fillStyle = 'rgba(251,113,133,0.14)'; ctx.fillRect(x0, y, x1 - x0, bh); }
-        ctx.fillStyle = '#10b981';
-        for (const [a, b] of ivs) {
-          const sx = toX(a), ex = toX(b);
-          if (ex < padL || sx > padL + pw) continue;
-          const cx = Math.max(padL, sx), cw = Math.min(padL + pw, ex) - cx;
-          if (cw > 0) ctx.fillRect(cx, y, Math.max(1, cw), bh);
-        }
-        const nxt = [];
-        for (const [a, b] of ivs) { const l = (b - a) / 3; nxt.push([a, a + l], [b - l, b]); }
-        ivs = nxt;
-      }
-
-      // Marker x
-      const xx = toX(m2.x);
-      if (xx >= padL && xx <= padL + pw) {
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.moveTo(xx, topY); ctx.lineTo(xx, h - 18); ctx.stroke(); ctx.setLineDash([]);
-      }
-
-      // Metrics & Ternary
-      const rem = Math.pow(2 / 3, m2.n);
-      document.getElementById('m2-v-cnt').textContent = Math.pow(2, m2.n);
-      document.getElementById('m2-v-rem').textContent = rem.toFixed(4);
-      document.getElementById('m2-v-out').textContent = (1 - rem).toFixed(4);
-      document.getElementById('m2-z-lbl').textContent = m2.zoom.toFixed(1) + '×';
-      const t = toBase3(m2.x, 12);
-      document.getElementById('m2-tern').innerHTML = '0.' + t.s.split('').map(c => c === '1'
-        ? '<span class="c-coral" style="text-decoration:underline;">1</span>' : `<span class="c-emerald">${c}</span>`).join('') + '…';
-      const st = document.getElementById('m2-tern-st');
-      st.className = t.has1 ? 'pill pill-coral' : 'pill pill-emerald';
-      st.textContent = t.has1 ? '✗ Exclu (contient un « 1 » en base 3)' : '✓ Dans Cantor (aucun « 1 »)';
-    } else if (m2.sub === 'm2-q') {
-      const { ctx, w, h } = fit(c2Q, 290);
-      ctx.clearRect(0, 0, w, h);
-      const padL = 24, padR = 24, pw = w - padL - padR, cy = h * 0.58;
-      // Number line [0,1]
-      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + pw, cy); ctx.stroke();
-      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
-      [0, 0.25, 0.5, 0.75, 1].forEach(v => ctx.fillText(v.toFixed(2), padL + v * pw, cy + 22));
-
-      let sum = 0;
-      const limit = Math.min(m2.qCount, rationals.length);
-      for (let i = 0; i < limit; i++) {
-        const r = rationals[i];
-        const len = m2.eps / Math.pow(2, i + 1);
-        sum += len;
-        const cx = padL + r.val * pw;
-        const rw = Math.max(2, len * pw);
-        const yOff = (i % 6) * 14 + 14;
-        ctx.fillStyle = 'rgba(56,189,248,0.28)';
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2;
-        ctx.fillRect(cx - rw / 2, cy - yOff - 8, rw, 10);
-        ctx.strokeRect(cx - rw / 2, cy - yOff - 8, rw, 10);
-        ctx.fillStyle = '#10b981';
-        ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
-      document.getElementById('m2-q-n').textContent = limit;
-      document.getElementById('m2-q-sum').textContent = sum.toFixed(5);
-      document.getElementById('m2-q-bound').textContent = m2.eps.toFixed(4);
-      document.getElementById('m2-q-info').textContent = `${limit} rationnels recouverts`;
-    } else if (m2.sub === 'm2-vitali') {
-      const { ctx, w, h } = fit(c2V, 320);
-      ctx.clearRect(0, 0, w, h);
-      const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.36;
-      ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
-
-      const cols = ['#38bdf8', '#10b981', '#f59e0b', '#fb7185', '#a78bfa'];
-      for (let i = 0; i < m2.vitK; i++) {
-        const base = (i * 0.6180339887 * Math.PI * 2 + m2.vitAng) % (Math.PI * 2);
-        const arc = m2.vitHyp === 'pos' ? 0.16 : 0.03;
-        ctx.strokeStyle = cols[i % cols.length]; ctx.lineWidth = 10;
-        ctx.beginPath(); ctx.arc(cx, cy, rad, base, base + arc); ctx.stroke();
-      }
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
-      ctx.fillText('ℝ / ℤ (circonférence = 1)', cx, cy + 5);
-
-      const v = document.getElementById('m2-vit-verdict');
-      if (m2.vitHyp === 'zero') {
-        v.innerHTML = '<strong>Contradiction !</strong> Si μ(V) = 0, alors ∑ μ(V + q<sub>n</sub>) = 0 + 0 + … = <strong>0 ≠ 1</strong>.';
-      } else {
-        v.innerHTML = '<strong>Contradiction !</strong> Si μ(V) &gt; 0, alors ∑ μ(V + q<sub>n</sub>) = <strong>+∞ ≠ 1</strong> (les copies débordent !).';
-      }
-    }
-  }
-
-  document.querySelectorAll('#m2-tabs .subtab-btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m2-tabs .subtab-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m2.sub = b.dataset.sub;
-    document.querySelectorAll('#m2 .subpanel').forEach(p => p.classList.remove('active'));
-    document.getElementById(m2.sub).classList.add('active');
-    drawM2();
-  }));
-  document.getElementById('m2-n').addEventListener('input', e => { m2.n = +e.target.value; document.getElementById('m2-n-lbl').textContent = m2.n; drawM2(); });
-  document.getElementById('m2-play').addEventListener('click', () => { m2.playing = !m2.playing; document.getElementById('m2-play').textContent = m2.playing ? '⏸ Pause' : '▶ Animer'; });
-  document.getElementById('m2-zi').addEventListener('click', () => { m2.zoom = Math.min(27, m2.zoom * 1.7); drawM2(); });
-  document.getElementById('m2-zo').addEventListener('click', () => { m2.zoom = Math.max(1, m2.zoom / 1.7); m2.pan = Math.min(1 - 1 / m2.zoom, m2.pan); drawM2(); });
-  document.getElementById('m2-zr').addEventListener('click', () => { m2.zoom = 1; m2.pan = 0; drawM2(); });
-  const setM2X = v => { m2.x = Math.min(1, Math.max(0, +v || 0)); document.getElementById('m2-x').value = m2.x; document.getElementById('m2-x-num').value = m2.x; drawM2(); };
-  document.getElementById('m2-x').addEventListener('input', e => setM2X(e.target.value));
-  document.getElementById('m2-x-num').addEventListener('input', e => setM2X(e.target.value));
-  document.querySelectorAll('[data-m2-x]').forEach(b => b.addEventListener('click', () => setM2X(b.dataset.m2X)));
-  c2C.addEventListener('mousedown', e => { m2.drag = true; m2.lx = e.clientX; });
-  window.addEventListener('mouseup', () => { m2.drag = false; });
-  window.addEventListener('mousemove', e => {
-    if (!m2.drag) return;
-    const dx = e.clientX - m2.lx; m2.lx = e.clientX;
-    m2.pan = Math.max(0, Math.min(1 - 1 / m2.zoom, m2.pan - dx / (c2C.clientWidth * m2.zoom)));
-    drawM2();
-  });
-  document.getElementById('m2-eps').addEventListener('input', e => { m2.eps = +e.target.value; document.getElementById('m2-eps-lbl').textContent = m2.eps.toFixed(2); drawM2(); });
-  document.getElementById('m2-q-start').addEventListener('click', () => { m2.qRun = !m2.qRun; document.getElementById('m2-q-start').textContent = m2.qRun ? '⏸ Pause' : '▶ Lancer le recouvrement'; });
-  document.getElementById('m2-q-reset').addEventListener('click', () => { m2.qRun = false; m2.qCount = 0; document.getElementById('m2-q-start').textContent = '▶ Lancer le recouvrement'; drawM2(); });
-  document.getElementById('m2-vit-k').addEventListener('input', e => { m2.vitK = +e.target.value; document.getElementById('m2-vit-k-lbl').textContent = m2.vitK; drawM2(); });
-  document.querySelectorAll('#m2-vit-hyp .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m2-vit-hyp .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m2.vitHyp = b.dataset.hyp; drawM2();
-  }));
-  document.getElementById('m2-vit-play').addEventListener('click', () => { m2.vitPlay = !m2.vitPlay; document.getElementById('m2-vit-play').textContent = m2.vitPlay ? '⏸ Pause' : '▶ Animer rotations'; });
-
-  // ==========================================================
-  // LABO 3: TRIBUS, ATOMES & FONCTIONS MESURABLES
-  // ==========================================================
-  const els3 = ['a', 'b', 'c', 'd'];
-  const gens3 = new Set([3]); // Default {a,b}
-  const fVals3 = [0.75, 0.75, 0.35, 0.35];
-  let dragBar3 = -1, score3 = 0, curCh3 = null;
-  const c3F = document.getElementById('c-m3-f');
-
-  function lbl3(m) { return m === 0 ? '∅' : m === 15 ? 'Ω' : '{' + els3.filter((_, i) => m & (1 << i)).join(',') + '}'; }
-
-  function computeSigma3(gSet) {
-    const map = new Map([[0, 'req'], [15, 'req']]);
-    gSet.forEach(g => { if (g !== 0 && g !== 15) map.set(g, 'gen'); });
-    let ch = true;
-    while (ch) {
-      ch = false;
-      for (const x of Array.from(map.keys())) {
-        const c = (~x) & 15;
-        if (!map.has(c)) { map.set(c, 'comp'); ch = true; }
-      }
-      const ks = Array.from(map.keys());
-      for (const x of ks) for (const y of ks) {
-        const u = x | y;
-        if (!map.has(u)) { map.set(u, 'union'); ch = true; }
-      }
-    }
-    return map;
-  }
-
-  function getAtoms3(sigmaMap) {
-    const keys = Array.from(sigmaMap.keys()).filter(m => m !== 0);
-    const atoms = [];
-    for (const m of keys) {
-      const hasProperSub = keys.some(k => k !== m && (k & m) === k);
-      if (!hasProperSub) atoms.push(m);
-    }
-    return atoms.sort((a, b) => a - b);
-  }
-
-  function renderM3() {
-    const sigma = computeSigma3(gens3);
-    const atoms = getAtoms3(sigma);
-    document.getElementById('m3-cnt').textContent = sigma.size;
-    document.getElementById('m3-atom-cnt').textContent = `${atoms.length} atome${atoms.length > 1 ? 's' : ''}`;
-
-    const grid = document.getElementById('m3-grid'); grid.innerHTML = '';
-    for (let m = 0; m < 16; m++) {
-      const role = sigma.get(m);
-      const b = document.createElement('button');
-      b.className = 'sub-card' + (role ? ' is-' + role : '');
-      const cells = els3.map((ch, i) => `<div class="mc ${(m & (1 << i)) ? 'on-' + i : ''}">${ch}</div>`).join('');
-      const bText = role === 'gen' ? 'Gén.' : role === 'comp' ? 'Comp.' : role === 'union' ? 'Union' : role === 'req' ? 'Base' : '—';
-      const bCol = role === 'gen' ? 'color:var(--emerald)' : role === 'comp' ? 'color:var(--amber)' : role === 'union' ? 'color:var(--cyan)' : 'color:var(--muted)';
-      b.innerHTML = `<div class="mini-2x2">${cells}</div><div style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#f8fafc;">${lbl3(m)}</div><span class="s-badge" style="${bCol}">${bText}</span>`;
-      b.addEventListener('click', () => {
-        if (m === 0 || m === 15) return;
-        if (gens3.has(m)) gens3.delete(m); else gens3.add(m);
-        renderM3();
-      });
-      grid.appendChild(b);
-    }
-
-    const aBox = document.getElementById('m3-atoms');
-    aBox.innerHTML = atoms.map(a => `<span class="pill pill-amber" style="font-family:var(--font-mono);font-size:12.5px;">${lbl3(a)}</span>`).join('');
-    drawM3Func(atoms);
-  }
-
-  function drawM3Func(atomsArg) {
-    const atoms = atomsArg || getAtoms3(computeSigma3(gens3));
-    const { ctx, w, h } = fit(c3F, 220);
-    ctx.clearRect(0, 0, w, h);
-    const pad = { l: 30, r: 20, t: 20, b: 30 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-    const bw = pw / 4, cols = ['#38bdf8', '#10b981', '#f59e0b', '#fb7185'];
-
-    // Check measurability: f must be constant on each atom
-    let badAtom = null;
-    for (const a of atoms) {
-      const idxs = [0, 1, 2, 3].filter(i => (a & (1 << i)) !== 0);
-      const v0 = Math.round(fVals3[idxs[0]] * 10);
-      if (idxs.some(i => Math.abs(Math.round(fVals3[i] * 10) - v0) > 0)) { badAtom = a; break; }
-    }
-
-    for (let i = 0; i < 4; i++) {
-      const x = pad.l + i * bw + bw * 0.18, width = bw * 0.64;
-      const barH = fVals3[i] * ph, y = pad.t + ph - barH;
-      ctx.fillStyle = cols[i] + '44'; ctx.strokeStyle = cols[i]; ctx.lineWidth = 2;
-      ctx.fillRect(x, y, width, barH); ctx.strokeRect(x, y, width, barH);
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(els3[i], x + width / 2, h - 10);
-      ctx.fillText((fVals3[i] * 10).toFixed(0), x + width / 2, y - 6);
-    }
-
-    const badge = document.getElementById('m3-f-badge'), msg = document.getElementById('m3-f-msg');
-    if (!badAtom) {
-      badge.className = 'pill pill-emerald'; badge.textContent = '✓ f est σ(C)-mesurable !';
-      msg.innerHTML = 'Toutes les images réciproques f⁻¹({y}) appartiennent bien à la tribu σ(C).';
-    } else {
-      badge.className = 'pill pill-coral'; badge.textContent = '✗ Non mesurable';
-      msg.innerHTML = `<span class="c-coral"><strong>Conflit sur l'atome ${lbl3(badAtom)} :</strong></span> les barres de cet atome ont des hauteurs différentes, donc f⁻¹({y}) découpe l'atome et n'appartient pas à σ(C). Égalisez-les !`;
-    }
-  }
-
-  function updateBar3(e) {
-    const r = c3F.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    const i = dragBar3 >= 0 ? dragBar3 : Math.min(3, Math.max(0, Math.floor(((mx - 30) / (r.width - 50)) * 4)));
-    dragBar3 = i;
-    const raw = Math.min(1, Math.max(0.1, 1 - (my - 20) / (r.height - 50)));
-    fVals3[i] = Math.round(raw * 10) / 10;
-    drawM3Func();
-  }
-  c3F.addEventListener('pointerdown', e => { dragBar3 = -1; updateBar3(e); });
-  window.addEventListener('pointermove', e => { if (dragBar3 >= 0) updateBar3(e); });
-  window.addEventListener('pointerup', () => { dragBar3 = -1; });
-
-  document.querySelectorAll('[data-m3-p]').forEach(b => b.addEventListener('click', () => {
-    gens3.clear();
-    if (b.dataset.m3P === 'ab') gens3.add(3);
-    if (b.dataset.m3P === 'a') gens3.add(1);
-    if (b.dataset.m3P === 'all') { gens3.add(1); gens3.add(2); gens3.add(4); }
-    renderM3();
-  }));
-  document.getElementById('m3-clear').addEventListener('click', () => { gens3.clear(); renderM3(); });
-
-  const chs3 = [
-    { f: [0, 15, 3, 12], ok: true, exp: 'Oui : {a,b}ᶜ = {c,d} est présent et toutes les unions restent dans la famille.' },
-    { f: [0, 15, 1, 2], ok: false, exp: 'Non : il manque {a}ᶜ = {b,c,d} ainsi que l\'union {a} ∪ {b} = {a,b}.' },
-    { f: [0, 3, 12], ok: false, exp: 'Non : l\'univers Ω = {a,b,c,d} est absent de la famille.' },
-    { f: [0, 15, 1, 14], ok: true, exp: 'Oui : c\'est exactement la tribu engendrée par {a}.' }
-  ];
-  function nextCh3() {
-    curCh3 = chs3[Math.floor(Math.random() * chs3.length)];
-    document.getElementById('m3-ch-box').style.display = 'block';
-    document.getElementById('m3-score-pill').style.display = 'inline-flex';
-    document.getElementById('m3-ch-fam').textContent = '{ ' + curCh3.f.map(lbl3).join(', ') + ' }';
-    document.getElementById('m3-ch-fb').textContent = '';
-  }
-  document.getElementById('m3-ch-btn').addEventListener('click', nextCh3);
-  document.getElementById('m3-next').addEventListener('click', nextCh3);
-  const ansCh3 = yn => {
-    if (!curCh3) return;
-    const good = (curCh3.ok === yn);
-    if (good) { score3++; document.getElementById('m3-score').textContent = score3; }
-    document.getElementById('m3-ch-fb').innerHTML = `<strong class="${good ? 'c-emerald' : 'c-coral'}">${good ? '✓ Bravo !' : '✗ Raté.'}</strong> ${curCh3.exp}`;
-  };
-  document.getElementById('m3-yes').addEventListener('click', () => ansCh3(true));
-  document.getElementById('m3-no').addEventListener('click', () => ansCh3(false));
-
-  // ==========================================================
-  // LABO 4: THÉORÈMES DE CONVERGENCE & MACHINE À ÉCRIRE
-  // ==========================================================
-  const m4 = { seq: 'tower', n: 5, showG: true, play: false, lastT: 0 };
-  const c4F = document.getElementById('c-m4-fn');
-  const c4H = document.getElementById('c-m4-hist');
-
-  function typewriterInterval(n) {
-    let k = 0, rem = n - 1;
-    while (rem >= (1 << k)) { rem -= (1 << k); k++; }
-    const len = 1 / (1 << k);
-    return [rem * len, (rem + 1) * len];
-  }
-
-  function evalM4(x, n, seq) {
-    if (seq === 'tower') return x <= 1 / n ? n : 0;
-    if (seq === 'bump') { const t = x * 10; return (t >= (n - 1) * 0.3 && t <= (n - 1) * 0.3 + 1) ? 1 : 0; }
-    if (seq === 'typewriter') { const [a, b] = typewriterInterval(n); return (x >= a && x <= b) ? 1 : 0; }
-    if (seq === 'mono') return (1 - 1 / (n + 1)) * Math.sin(Math.PI * x);
-    return Math.sin(n * x * 6) / (n + 1) + Math.exp(-x);
-  }
-  function intM4(n, seq) {
-    if (seq === 'tower') return 1.0;
-    if (seq === 'bump') return n <= 30 ? 0.1 : 0.1;
-    if (seq === 'typewriter') { const [a, b] = typewriterInterval(n); return b - a; }
-    if (seq === 'mono') return (1 - 1 / (n + 1)) * (2 / Math.PI);
-    return (1 - Math.exp(-1));
-  }
-
-  function drawM4() {
-    const pad = { l: 40, r: 14, t: 16, b: 26 };
-    const F = fit(c4F, 285);
-    const pw = F.w - pad.l - pad.r, ph = F.h - pad.t - pad.b;
-    const maxY = m4.seq === 'tower' ? Math.max(4, m4.n * 1.15) : m4.seq === 'dom' ? 2.1 : 1.25;
-    F.ctx.clearRect(0, 0, F.w, F.h);
-    drawAxes(F.ctx, pad, pw, ph, maxY);
-
-    // Dominant g(x)
-    if (m4.showG && (m4.seq === 'mono' || m4.seq === 'dom' || m4.seq === 'typewriter')) {
-      F.ctx.strokeStyle = '#f59e0b'; F.ctx.lineWidth = 1.8; F.ctx.setLineDash([5, 4]); F.ctx.beginPath();
-      for (let i = 0; i <= 150; i++) {
-        const x = i / 150;
-        const g = m4.seq === 'dom' ? 1 + Math.exp(-x) : 1.05;
-        const sx = pad.l + x * pw, sy = pad.t + ph - (g / maxY) * ph;
-        if (i === 0) F.ctx.moveTo(sx, sy); else F.ctx.lineTo(sx, sy);
-      }
-      F.ctx.stroke(); F.ctx.setLineDash([]);
-    }
-
-    // Area + Curve
-    const S = 300;
-    F.ctx.beginPath(); F.ctx.moveTo(pad.l, pad.t + ph);
-    for (let i = 0; i <= S; i++) {
-      const x = i / S, y = evalM4(x, m4.n, m4.seq);
-      F.ctx.lineTo(pad.l + x * pw, pad.t + ph - (y / maxY) * ph);
-    }
-    F.ctx.lineTo(pad.l + pw, pad.t + ph); F.ctx.closePath();
-    F.ctx.fillStyle = 'rgba(56,189,248,0.22)'; F.ctx.fill();
-
-    F.ctx.strokeStyle = '#38bdf8'; F.ctx.lineWidth = 2; F.ctx.beginPath();
-    for (let i = 0; i <= S; i++) {
-      const x = i / S, y = evalM4(x, m4.n, m4.seq);
-      const sx = pad.l + x * pw, sy = pad.t + ph - (y / maxY) * ph;
-      if (i === 0) F.ctx.moveTo(sx, sy); else F.ctx.lineTo(sx, sy);
-    }
-    F.ctx.stroke();
-
-    // History chart
-    const H = fit(c4H, 285);
-    const pwH = H.w - pad.l - pad.r, phH = H.h - pad.t - pad.b;
-    H.ctx.clearRect(0, 0, H.w, H.h);
-    drawAxes(H.ctx, pad, pwH, phH, 1.2);
-    H.ctx.strokeStyle = '#10b981'; H.ctx.lineWidth = 2; H.ctx.beginPath();
-    for (let k = 1; k <= 32; k++) {
-      const x = pad.l + ((k - 1) / 31) * pwH, y = pad.t + phH - (intM4(k, m4.seq) / 1.2) * phH;
-      if (k === 1) H.ctx.moveTo(x, y); else H.ctx.lineTo(x, y);
-    }
-    H.ctx.stroke();
-    const cx = pad.l + ((m4.n - 1) / 31) * pwH, cy = pad.t + phH - (intM4(m4.n, m4.seq) / 1.2) * phH;
-    H.ctx.fillStyle = '#38bdf8'; H.ctx.beginPath(); H.ctx.arc(cx, cy, 5, 0, Math.PI * 2); H.ctx.fill();
-
-    document.getElementById('m4-int-lbl').textContent = `∫ f_${m4.n} = ${intM4(m4.n, m4.seq).toFixed(4)}`;
-
-    // 3 Diagnostics
-    const dM = document.getElementById('m4-d-mono'), dF = document.getElementById('m4-d-fatou'), dT = document.getElementById('m4-d-tcd');
-    if (m4.seq === 'tower') {
-      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Suite non croissante.';
-      dF.className = 'diag-card diag-warn'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Strict (0 &lt; 1).';
-      dT.className = 'diag-card diag-ko'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✗ Aucune dominante g ∈ L¹.';
-    } else if (m4.seq === 'bump') {
-      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Non croissante.';
-      dF.className = 'diag-card diag-warn'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Strict (0 &lt; 0.1).';
-      dT.className = 'diag-card diag-ko'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✗ Fuite à l\'infini (g = 1 ∉ L¹(ℝ)).';
-    } else if (m4.seq === 'typewriter') {
-      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Oscille entre 0 et 1.';
-      dF.className = 'diag-card diag-ok'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ 0 ≤ 0 (converge en L¹ !).';
-      dT.className = 'diag-card diag-warn'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✗ Pas de limite ponctuelle !';
-    } else if (m4.seq === 'mono') {
-      dM.className = 'diag-card diag-ok'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✓ S\'applique (0 ≤ f<sub>n</sub> ↑ f).';
-      dF.className = 'diag-card diag-ok'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Égalité (0.6366).';
-      dT.className = 'diag-card diag-ok'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✓ Dominée par g(x) = 1.';
-    } else {
-      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Non monotone.';
-      dF.className = 'diag-card diag-ok'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Égalité (0.6321).';
-      dT.className = 'diag-card diag-ok'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✓ Dominée par 1 + e⁻ˣ ∈ L¹.';
-    }
-  }
-
-  document.querySelectorAll('[data-m4-s]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-m4-s]').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m4.seq = b.dataset.m4S;
-    const t = document.getElementById('m4-eureka-txt');
-    if (m4.seq === 'typewriter') t.innerHTML = '<strong>La Machine à écrire :</strong> Le bloc rétrécit (son aire tend vers 0) mais balaie [0,1] indéfiniment : la suite converge vers 0 en L¹ mais ne converge ponctuellement en <strong>aucun point</strong> !';
-    else if (m4.seq === 'mono') t.innerHTML = '<strong>Convergence Monotone (Beppo Levi) :</strong> La suite est positive et croissante ; son intégrale converge nécessairement vers l\'intégrale de sa limite.';
-    else if (m4.seq === 'dom') t.innerHTML = '<strong>Convergence Dominée :</strong> Bien que f<sub>n</sub> oscille, elle reste coincée sous la courbe ambre g(x) = 1 + e⁻ˣ, ce qui garantit lim ∫f<sub>n</sub> = ∫f.';
-    else if (m4.seq === 'bump') t.innerHTML = '<strong>La Bosse qui fuit :</strong> La masse s\'échappe vers l\'infini sans changer d\'aire : limite ponctuelle 0, mais intégrale constante.';
-    else t.innerHTML = '<strong>La Tour qui s\'affine :</strong> f<sub>n</sub>(x) = n·1<sub>[0,1/n]</sub> tend vers 0 partout sur ]0,1], mais son aire reste égale à 1.';
-    drawM4();
-  }));
-  document.getElementById('m4-n').addEventListener('input', e => { m4.n = +e.target.value; document.getElementById('m4-n-lbl').textContent = m4.n; drawM4(); });
-  document.getElementById('m4-g-chk').addEventListener('change', e => { m4.showG = e.target.checked; drawM4(); });
-  document.getElementById('m4-play').addEventListener('click', () => { m4.play = !m4.play; document.getElementById('m4-play').textContent = m4.play ? '⏸ Pause' : '▶ Lecture'; });
-
-  // ==========================================================
-  // LABO 5: CARATHÉODORY & QUADTREE ADAPTATIF (2D)
-  // ==========================================================
-  const MASK_RES = 128;
-  const mask5 = new Uint8Array(MASK_RES * MASK_RES);
-  const m5 = { depth: 5, tool: 'brush', drawing: false };
-  const c5Q = document.getElementById('c-m5-qt');
-  const c5C = document.getElementById('c-m5-conv');
-
-  function loadShape5(type) {
-    for (let y = 0; y < MASK_RES; y++) {
-      for (let x = 0; x < MASK_RES; x++) {
-        const nx = (x + 0.5) / MASK_RES, ny = (y + 0.5) / MASK_RES;
-        const dx = nx - 0.5, dy = ny - 0.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-        let inside = false;
-        if (type === 'disk') inside = r <= 0.3;
-        else if (type === 'ring') inside = r <= 0.36 && r >= 0.18;
-        else if (type === 'star') inside = r <= 0.24 + 0.13 * Math.cos(5 * a);
-        else if (type === 'snowflake') inside = r <= 0.26 + 0.08 * Math.cos(6 * a) + 0.035 * Math.cos(18 * a);
-        mask5[y * MASK_RES + x] = inside ? 1 : 0;
-      }
-    }
-    drawM5();
-  }
-
-  function paintMask5(e) {
-    const r = c5Q.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
-    const cx = Math.floor(nx * MASK_RES), cy = Math.floor(ny * MASK_RES), rad = 7;
-    const val = m5.tool === 'brush' ? 1 : 0;
-    for (let dy = -rad; dy <= rad; dy++) {
-      for (let dx = -rad; dx <= rad; dx++) {
-        if (dx * dx + dy * dy <= rad * rad) {
-          const px = cx + dx, py = cy + dy;
-          if (px >= 0 && px < MASK_RES && py >= 0 && py < MASK_RES) mask5[py * MASK_RES + px] = val;
-        }
-      }
-    }
-    drawM5();
-  }
-
-  function evalQuadtree(maxDepth, drawCtx, W, H) {
-    let innerA = 0, borderA = 0, leaves = 0;
-    function walk(x0, y0, size, d) {
-      const ix0 = Math.floor(x0 * MASK_RES), iy0 = Math.floor(y0 * MASK_RES);
-      const ix1 = Math.max(ix0 + 1, Math.floor((x0 + size) * MASK_RES));
-      const iy1 = Math.max(iy0 + 1, Math.floor((y0 + size) * MASK_RES));
-      let has1 = false, has0 = false;
-      for (let y = iy0; y < iy1; y++) {
-        for (let x = ix0; x < ix1; x++) {
-          if (mask5[y * MASK_RES + x]) has1 = true; else has0 = true;
-          if (has1 && has0) break;
-        }
-        if (has1 && has0) break;
-      }
-      if (!has1) { leaves++; return; }
-      if (!has0) {
-        innerA += size * size; leaves++;
-        if (drawCtx) {
-          drawCtx.fillStyle = 'rgba(16,185,129,0.44)';
-          drawCtx.strokeStyle = 'rgba(16,185,129,0.28)'; drawCtx.lineWidth = 0.6;
-          drawCtx.fillRect(x0 * W, y0 * H, size * W, size * H);
-          drawCtx.strokeRect(x0 * W, y0 * H, size * W, size * H);
-        }
-        return;
-      }
-      if (d < maxDepth) {
-        const hs = size / 2;
-        walk(x0, y0, hs, d + 1); walk(x0 + hs, y0, hs, d + 1);
-        walk(x0, y0 + hs, hs, d + 1); walk(x0 + hs, y0 + hs, hs, d + 1);
-      } else {
-        borderA += size * size; leaves++;
-        if (drawCtx) {
-          drawCtx.fillStyle = 'rgba(245,158,11,0.45)';
-          drawCtx.strokeStyle = 'rgba(245,158,11,0.4)'; drawCtx.lineWidth = 0.5;
-          drawCtx.fillRect(x0 * W, y0 * H, size * W, size * H);
-          drawCtx.strokeRect(x0 * W, y0 * H, size * W, size * H);
-        }
-      }
-    }
-    walk(0, 0, 1, 0);
-    return { innerA, outerA: innerA + borderA, gap: borderA, leaves };
-  }
-
-  function drawM5() {
-    const { ctx, w, h } = fit(c5Q, 390);
-    ctx.clearRect(0, 0, w, h);
-    const res = evalQuadtree(m5.depth, ctx, w, h);
-    document.getElementById('m5-v-in').textContent = res.innerA.toFixed(4);
-    document.getElementById('m5-v-out').textContent = res.outerA.toFixed(4);
-    document.getElementById('m5-v-gap').textContent = res.gap.toFixed(4);
-    document.getElementById('m5-v-cells').textContent = `${res.leaves} feuilles Quadtree (adaptatif)`;
-
-    // Convergence mini-chart
-    const C = fit(c5C, 145);
-    const pad = { l: 36, r: 12, t: 12, b: 22 }, pw = C.w - pad.l - pad.r, ph = C.h - pad.t - pad.b;
-    C.ctx.clearRect(0, 0, C.w, C.h);
-    drawAxes(C.ctx, pad, pw, ph, 1.0);
-    const ptsIn = [], ptsOut = [];
-    for (let d = 1; d <= 7; d++) {
-      const r = evalQuadtree(d, null, 0, 0);
-      ptsIn.push(r.innerA); ptsOut.push(r.outerA);
-    }
-    [ [ptsIn, '#10b981'], [ptsOut, '#f59e0b'] ].forEach(([arr, col]) => {
-      C.ctx.strokeStyle = col; C.ctx.lineWidth = 2; C.ctx.beginPath();
-      arr.forEach((v, i) => {
-        const x = pad.l + (i / 6) * pw, y = pad.t + ph - v * ph;
-        if (i === 0) C.ctx.moveTo(x, y); else C.ctx.lineTo(x, y);
-      });
-      C.ctx.stroke();
+    // Active particles
+    l3.particles.forEach(p => {
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill();
     });
+
+    // Handles on vertical axis
+    [sy1, sy2].forEach(hy => {
+      ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(splitX + 14, hy, 5.5, 0, Math.PI * 2); ctx.fill();
+    });
+
+    document.getElementById('l3-b').textContent = `[${l3.y1.toFixed(2)}, ${l3.y2.toFixed(2)}]`;
+    document.getElementById('l3-px').textContent = (inBCount / S).toFixed(4);
+    document.getElementById('l3-mc-n').textContent = l3.mcTotal;
+    document.getElementById('l3-mc-emp').textContent = l3.mcTotal > 0 ? `Fréquence dans B : ${(l3.mcInB / l3.mcTotal).toFixed(4)}` : 'Fréquence dans B : —';
+    l3._geom = { pad, splitX, pw, ph };
   }
 
-  c5Q.addEventListener('pointerdown', e => { m5.drawing = true; paintMask5(e); });
-  window.addEventListener('pointermove', e => { if (m5.drawing) paintMask5(e); });
-  window.addEventListener('pointerup', () => { m5.drawing = false; });
-  document.querySelectorAll('#m5-tool-grp .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m5-tool-grp .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m5.tool = b.dataset.tool;
-  }));
-  document.querySelectorAll('[data-m5-p]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-m5-p]').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); loadShape5(b.dataset.m5P);
-  }));
-  document.getElementById('m5-depth').addEventListener('input', e => { m5.depth = +e.target.value; document.getElementById('m5-d-lbl').textContent = m5.depth; drawM5(); });
-  document.getElementById('m5-clear').addEventListener('click', () => { mask5.fill(0); drawM5(); });
-
-  // ==========================================================
-  // LABO 6: FUBINI-TONELLI (3D ROTATIF EN CANVAS 2D)
-  // ==========================================================
-  const m6 = { surf: 'gauss', axis: 'x', t: 0.5, yaw: 0.65, pitch: 0.55, drag: false, lx: 0, ly: 0, play: false };
-  const c63 = document.getElementById('c-m6-3d');
-  const c62 = document.getElementById('c-m6-2d');
-
-  function evalM6(x, y, s) {
-    if (s === 'gauss') return 0.9 * Math.exp(-((x - 0.5) ** 2 + (y - 0.5) ** 2) * 8);
-    if (s === 'saddle') return 0.65 * Math.sin(Math.PI * x * 2) * Math.cos(Math.PI * y);
-    // Counter-example (x^2 - y^2) / (x^2 + y^2)^2 clamped for visual clarity
-    const d = (x * x + y * y + 0.012);
-    return Math.max(-1.1, Math.min(1.1, (x * x - y * y) / (d * d) * 0.035));
-  }
-
-  function proj3D(x, y, z, w, h) {
-    const cx = x - 0.5, cy = y - 0.5, cz = z * 0.55;
-    const cosY = Math.cos(m6.yaw), sinY = Math.sin(m6.yaw);
-    const cosP = Math.cos(m6.pitch), sinP = Math.sin(m6.pitch);
-    const rx = cx * cosY - cy * sinY;
-    const ry = cx * sinY + cy * cosY;
-    const py = ry * cosP - cz * sinP;
-    const pz = ry * sinP + cz * cosP;
-    const scale = Math.min(w, h) * 0.68;
-    return { sx: w / 2 + rx * scale, sy: h * 0.56 + py * scale, depth: pz };
-  }
-
-  function drawM6() {
-    const { ctx, w, h } = fit(c63, 390);
-    ctx.clearRect(0, 0, w, h);
-    const N = 22, quads = [];
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        const x0 = i / N, x1 = (i + 1) / N, y0 = j / N, y1 = (j + 1) / N;
-        const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
-        const z00 = evalM6(x0, y0, m6.surf), z10 = evalM6(x1, y0, m6.surf);
-        const z11 = evalM6(x1, y1, m6.surf), z01 = evalM6(x0, y1, m6.surf);
-        const zm = (z00 + z10 + z11 + z01) / 4;
-        const p0 = proj3D(x0, y0, z00, w, h), p1 = proj3D(x1, y0, z10, w, h);
-        const p2 = proj3D(x1, y1, z11, w, h), p3 = proj3D(x0, y1, z01, w, h);
-        const onSlice = m6.axis === 'x' ? Math.abs(xm - m6.t) < 0.032 : Math.abs(ym - m6.t) < 0.032;
-        quads.push({ p0, p1, p2, p3, depth: (p0.depth + p1.depth + p2.depth + p3.depth) / 4, zm, onSlice });
-      }
+  cL3.addEventListener('pointerdown', e => {
+    const r = cL3.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const g = l3._geom; if (!g) return;
+    const ny = Math.min(1, Math.max(0, 1 - (my - g.pad.t) / g.ph));
+    if (Math.abs(mx - (g.splitX + 14)) < 24) {
+      l3.dragB = Math.abs(ny - l3.y2) < Math.abs(ny - l3.y1) ? 'y2' : 'y1';
+    } else if (l3.fn === 'draw' && mx >= g.pad.l && mx <= g.splitX) {
+      l3.drawing = true; paintL3(mx, ny);
     }
-    quads.sort((a, b) => a.depth - b.depth);
-
-    for (const q of quads) {
-      ctx.beginPath();
-      ctx.moveTo(q.p0.sx, q.p0.sy); ctx.lineTo(q.p1.sx, q.p1.sy);
-      ctx.lineTo(q.p2.sx, q.p2.sy); ctx.lineTo(q.p3.sx, q.p3.sy); ctx.closePath();
-      if (q.onSlice) {
-        ctx.fillStyle = 'rgba(245,158,11,0.88)';
-        ctx.strokeStyle = '#fef3c7';
-      } else if (q.zm >= 0) {
-        const a = Math.min(0.85, 0.2 + q.zm * 0.65);
-        ctx.fillStyle = `rgba(56,189,248,${a.toFixed(2)})`;
-        ctx.strokeStyle = 'rgba(15,23,42,0.45)';
-      } else {
-        const a = Math.min(0.85, 0.2 + Math.abs(q.zm) * 0.65);
-        ctx.fillStyle = `rgba(251,113,133,${a.toFixed(2)})`;
-        ctx.strokeStyle = 'rgba(15,23,42,0.45)';
-      }
-      ctx.lineWidth = 0.7; ctx.fill(); ctx.stroke();
-    }
-
-    // 2D Cross-section inset
-    const C2 = fit(c62, 190);
-    const pad = { l: 38, r: 14, t: 16, b: 24 }, pw = C2.w - pad.l - pad.r, ph = C2.h - pad.t - pad.b;
-    C2.ctx.clearRect(0, 0, C2.w, C2.h);
-    const minY = m6.surf === 'gauss' ? 0 : -1.1, maxY = 1.1;
-    drawAxes(C2.ctx, pad, pw, ph, maxY, minY);
-    const yZero = pad.t + ph - ((0 - minY) / (maxY - minY)) * ph;
-
-    let area = 0, S = 120;
-    C2.ctx.beginPath(); C2.ctx.moveTo(pad.l, yZero);
-    for (let i = 0; i <= S; i++) {
-      const u = i / S;
-      const v = m6.axis === 'x' ? evalM6(m6.t, u, m6.surf) : evalM6(u, m6.t, m6.surf);
-      if (i < S) area += v / S;
-      const sy = pad.t + ph - ((v - minY) / (maxY - minY)) * ph;
-      C2.ctx.lineTo(pad.l + u * pw, sy);
-    }
-    C2.ctx.lineTo(pad.l + pw, yZero); C2.ctx.closePath();
-    C2.ctx.fillStyle = 'rgba(245,158,11,0.28)'; C2.ctx.fill();
-    C2.ctx.strokeStyle = '#f59e0b'; C2.ctx.lineWidth = 2; C2.ctx.stroke();
-
-    document.getElementById('m6-cut-t').textContent = m6.t.toFixed(2);
-    document.getElementById('m6-cut-area').textContent = area.toFixed(4);
-
-    // Analytic iterated values
-    const vxy = document.getElementById('m6-v-xy'), vyx = document.getElementById('m6-v-yx'), verd = document.getElementById('m6-verdict');
-    if (m6.surf === 'gauss') {
-      vxy.textContent = '0.3127'; vyx.textContent = '0.3127';
-      verd.className = 'diag-card diag-ok'; verd.innerHTML = '<strong>✓ Tonelli vérifié :</strong> f ≥ 0, les deux intégrales itérées donnent le même volume.';
-    } else if (m6.surf === 'saddle') {
-      vxy.textContent = '0.0000'; vyx.textContent = '0.0000';
-      verd.className = 'diag-card diag-ok'; verd.innerHTML = '<strong>✓ Fubini vérifié :</strong> ∫∫|f| &lt; ∞, les parties positives et négatives se compensent dans les deux sens.';
-    } else {
-      vxy.textContent = '+0.7854 (+π/4)'; vyx.textContent = '-0.7854 (-π/4)';
-      verd.className = 'diag-card diag-ko'; verd.innerHTML = '<strong>✗ Contre-exemple de Fubini :</strong> ∫∫|f| = +∞ près de (0,0) ! L\'ordre d\'intégration change le signe du résultat (+π/4 ≠ −π/4).';
-    }
-  }
-
-  c63.addEventListener('pointerdown', e => { m6.drag = true; m6.lx = e.clientX; m6.ly = e.clientY; c63.style.cursor = 'grabbing'; });
-  window.addEventListener('pointerup', () => { m6.drag = false; c63.style.cursor = 'grab'; });
-  window.addEventListener('pointermove', e => {
-    if (!m6.drag) return;
-    m6.yaw += (e.clientX - m6.lx) * 0.01;
-    m6.pitch = Math.max(0.15, Math.min(1.4, m6.pitch + (e.clientY - m6.ly) * 0.01));
-    m6.lx = e.clientX; m6.ly = e.clientY;
-    drawM6();
   });
-  document.querySelectorAll('[data-m6-s]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('[data-m6-s]').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m6.surf = b.dataset.m6S;
-    const t = document.getElementById('m6-eureka-txt');
-    if (m6.surf === 'counter') t.innerHTML = '<strong>Contre-exemple de Fubini :</strong> Près de l\'origine (0,0), deux pics opposés rendent ∫∫|f| = +∞. Résultat : <strong>+π/4</strong> dans un ordre, <strong>−π/4</strong> dans l\'autre !';
-    else if (m6.surf === 'saddle') t.innerHTML = '<strong>Théorème de Fubini :</strong> La fonction change de signe (cyan/corail), mais comme ∫∫|f| &lt; ∞, l\'intégrale ne dépend pas de l\'ordre.';
-    else t.innerHTML = '<strong>Théorème de Tonelli :</strong> Pour une fonction positive, l\'ordre d\'intégration n\'a aucune importance.';
-    drawM6();
+  function paintL3(mx, ny) {
+    const g = l3._geom, idx = Math.round(((mx - g.pad.l) / g.pw) * 120);
+    for (let d = -5; d <= 5; d++) {
+      const k = idx + d;
+      if (k >= 0 && k <= 120) { const wt = Math.exp(-(d * d) / 10); l3.custom[k] = l3.custom[k] * (1 - wt) + ny * wt; }
+    }
+    drawL3();
+  }
+  window.addEventListener('pointermove', e => {
+    const r = cL3.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, g = l3._geom;
+    if (!g) return;
+    const ny = Math.min(1, Math.max(0, 1 - (my - g.pad.t) / g.ph));
+    if (l3.dragB === 'y1') { l3.y1 = Math.min(l3.y2 - 0.04, ny); drawL3(); }
+    else if (l3.dragB === 'y2') { l3.y2 = Math.max(l3.y1 + 0.04, ny); drawL3(); }
+    else if (l3.drawing) paintL3(mx, ny);
+  });
+  window.addEventListener('pointerup', () => { l3.dragB = null; l3.drawing = false; });
+
+  document.querySelectorAll('#l3-fns .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l3-fns .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); l3.fn = b.dataset.fn;
+    l3.bins.fill(0); l3.mcTotal = 0; l3.mcInB = 0; l3.particles = [];
+    drawL3();
   }));
-  document.querySelectorAll('#m6-axis-grp .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m6-axis-grp .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m6.axis = b.dataset.axis; drawM6();
+  document.getElementById('l3-mc').onclick = () => {
+    l3.mcOn = !l3.mcOn;
+    document.getElementById('l3-mc').textContent = l3.mcOn ? '⏸ Pause Monte-Carlo' : '▶ Simulation Monte-Carlo';
+  };
+  document.getElementById('l3-mc-rst').onclick = () => { l3.bins.fill(0); l3.mcTotal = 0; l3.mcInB = 0; l3.particles = []; drawL3(); };
+
+  // ==========================================================
+  // LABO 4: INTÉGRALE DE LEBESGUE = ESPÉRANCE E[X] & LAYER-CAKE
+  // ==========================================================
+  const l4 = { mode: 'rl', fn: 'asym', n: 12, t: 0.45, hoverK: -1 };
+  const cL41 = document.getElementById('c-l4-1'), cL42 = document.getElementById('c-l4-2');
+
+  function evalL4(w) {
+    if (l4.fn === 'asym') return 0.15 + 0.75 * Math.pow(Math.sin(Math.PI * w), 1.6) + 0.1 * w;
+    if (l4.fn === 'bimod') return 0.1 + 0.8 * Math.exp(-Math.pow((w - 0.28) / 0.14, 2)) + 0.65 * Math.exp(-Math.pow((w - 0.75) / 0.12, 2));
+    if (l4.fn === 'disc') return w < 0.3 ? 0.25 : w < 0.7 ? 0.82 : 0.48;
+    const q = Math.round(w * 100);
+    return (Math.abs(w * 100 - q) < 0.09 && q % 2 === 0) ? 0.9 : 0;
+  }
+
+  function drawL4() {
+    const pad = { l: 38, r: 14, t: 16, b: 26 }, maxY = 1.05;
+    const A = fit(cL41, 320), B = fit(cL42, 320);
+    const pw = A.w - pad.l - pad.r, ph = A.h - pad.t - pad.b;
+    const pwB = B.w - pad.l - pad.r, phB = B.h - pad.t - pad.b;
+    A.ctx.clearRect(0, 0, A.w, A.h); B.ctx.clearRect(0, 0, B.w, B.h);
+
+    // Exact E[X]
+    let exact = 0;
+    if (l4.fn !== 'dir') { for (let i = 0; i < 600; i++) exact += evalL4((i + 0.5) / 600) / 600; }
+
+    if (l4.mode === 'rl') {
+      document.getElementById('l4-t1').innerHTML = '<span class="dot" style="background:var(--cyan);"></span> Découpage Riemann (abscisses Ω)';
+      document.getElementById('l4-t2').innerHTML = '<span class="dot" style="background:var(--emerald);"></span> Découpage Lebesgue (valeurs de X)';
+      document.getElementById('l4-mk1').textContent = 'Somme de Riemann';
+      document.getElementById('l4-mk2').textContent = 'Somme de Lebesgue';
+
+      // Riemann
+      let rSum = 0, dx = 1 / l4.n;
+      for (let i = 0; i < l4.n; i++) {
+        const y = l4.fn === 'dir' ? (i % 2 === 0 ? 0.9 : 0) : evalL4((i + 0.5) * dx);
+        rSum += y * dx;
+        const sh = (y / maxY) * ph;
+        A.ctx.fillStyle = 'rgba(56,189,248,0.24)'; A.ctx.strokeStyle = 'rgba(56,189,248,0.75)';
+        A.ctx.fillRect(pad.l + i * dx * pw, pad.t + ph - sh, dx * pw, sh);
+        A.ctx.strokeRect(pad.l + i * dx * pw, pad.t + ph - sh, dx * pw, sh);
+      }
+      // Lebesgue
+      let lSum = 0, dy = maxY / l4.n;
+      for (let k = 0; k < l4.n; k++) {
+        const yL = k * dy, yT = pad.t + phB - ((k + 1) * dy / maxY) * phB, sh = (dy / maxY) * phB;
+        let cnt = 0;
+        if (l4.fn !== 'dir') {
+          for (let j = 0; j < 260; j++) {
+            if (evalL4((j + 0.5) / 260) >= yL) {
+              cnt++;
+              B.ctx.fillStyle = l4.hoverK === k ? 'rgba(245,158,11,0.65)' : 'rgba(16,185,129,0.26)';
+              B.ctx.fillRect(pad.l + (j / 260) * pwB, yT, Math.max(1.3, pwB / 260), sh);
+            }
+          }
+        }
+        lSum += (cnt / 260) * dy;
+        B.ctx.strokeStyle = l4.hoverK === k ? '#f59e0b' : 'rgba(16,185,129,0.35)';
+        B.ctx.beginPath(); B.ctx.moveTo(pad.l, yT); B.ctx.lineTo(pad.l + pwB, yT); B.ctx.stroke();
+      }
+      document.getElementById('l4-mv1').textContent = l4.fn === 'dir' ? 'Non défini' : rSum.toFixed(4);
+      document.getElementById('l4-mv2').textContent = lSum.toFixed(4);
+      document.getElementById('l4-s1').textContent = `Riemann ≈ ${l4.fn === 'dir' ? '—' : rSum.toFixed(4)}`;
+      document.getElementById('l4-s2').textContent = `Lebesgue ≈ ${lSum.toFixed(4)}`;
+    } else {
+      // LAYER-CAKE MODE
+      document.getElementById('l4-t1').innerHTML = '<span class="dot" style="background:var(--cyan);"></span> Graphe X(ω) &amp; ensemble {X &gt; t}';
+      document.getElementById('l4-t2').innerHTML = '<span class="dot" style="background:var(--emerald);"></span> Fonction de survie S(t) = P(X &gt; t)';
+      document.getElementById('l4-mk1').textContent = `Survie P(X > ${l4.t.toFixed(2)})`;
+      document.getElementById('l4-mk2').textContent = 'Aire ∫₀^∞ P(X > t) dt';
+
+      // Left: highlight {X > t}
+      const yt = pad.t + ph - (l4.t / maxY) * ph;
+      let pGt = 0;
+      for (let j = 0; j < 260; j++) {
+        const w = (j + 0.5) / 260, y = l4.fn === 'dir' ? 0 : evalL4(w);
+        if (y > l4.t) {
+          pGt++;
+          A.ctx.fillStyle = 'rgba(245,158,11,0.28)';
+          A.ctx.fillRect(pad.l + (j / 260) * pw, pad.t + ph - (y / maxY) * ph, Math.max(1.4, pw / 260), (y - l4.t) / maxY * ph);
+          A.ctx.fillStyle = '#f59e0b';
+          A.ctx.fillRect(pad.l + (j / 260) * pw, pad.t + ph - 3, Math.max(1.5, pw / 260), 6);
+        }
+      }
+      A.ctx.strokeStyle = '#f59e0b'; A.ctx.lineWidth = 1.8; A.ctx.setLineDash([4, 3]);
+      A.ctx.beginPath(); A.ctx.moveTo(pad.l, yt); A.ctx.lineTo(pad.l + pw, yt); A.ctx.stroke(); A.ctx.setLineDash([]);
+
+      // Right: Survival S(t) = P(X > t)
+      let areaS = 0;
+      B.ctx.beginPath(); B.ctx.moveTo(pad.l, pad.t + phB);
+      for (let i = 0; i <= 100; i++) {
+        const tv = (i / 100) * maxY;
+        let c = 0;
+        if (l4.fn !== 'dir') { for (let j = 0; j < 150; j++) if (evalL4((j + 0.5) / 150) > tv) c++; }
+        const sv = c / 150;
+        if (i < 100) areaS += sv * (maxY / 100);
+        B.ctx.lineTo(pad.l + (tv / maxY) * pwB, pad.t + phB - sv * phB);
+      }
+      B.ctx.lineTo(pad.l + pwB, pad.t + phB); B.ctx.closePath();
+      B.ctx.fillStyle = 'rgba(16,185,129,0.25)'; B.ctx.fill();
+      B.ctx.strokeStyle = '#10b981'; B.ctx.lineWidth = 2; B.ctx.stroke();
+
+      // Current t bar on S(t)
+      const stX = pad.l + (l4.t / maxY) * pwB, stY = pad.t + phB - (pGt / 260) * phB;
+      B.ctx.strokeStyle = '#f59e0b'; B.ctx.lineWidth = 2.5;
+      B.ctx.beginPath(); B.ctx.moveTo(stX, pad.t + phB); B.ctx.lineTo(stX, stY); B.ctx.stroke();
+      B.ctx.fillStyle = '#f59e0b'; B.ctx.beginPath(); B.ctx.arc(stX, stY, 4.5, 0, Math.PI * 2); B.ctx.fill();
+
+      document.getElementById('l4-mv1').textContent = (pGt / 260).toFixed(4);
+      document.getElementById('l4-mv2').textContent = areaS.toFixed(4);
+      document.getElementById('l4-s1').textContent = `Largeur {X > t} = ${(pGt / 260).toFixed(3)}`;
+      document.getElementById('l4-s2').textContent = `S(${l4.t.toFixed(2)}) = ${(pGt / 260).toFixed(3)}`;
+    }
+
+    // Draw function curve on A (and B if rl)
+    [A, ...(l4.mode === 'rl' ? [B] : [])].forEach(C => {
+      const wP = C.w - pad.l - pad.r, hP = C.h - pad.t - pad.b;
+      C.ctx.strokeStyle = '#f8fafc'; C.ctx.lineWidth = 2; C.ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const w = i / 200, y = evalL4(w);
+        if (l4.fn === 'dir') { C.ctx.fillStyle = '#f43f5e'; if (y > 0) C.ctx.fillRect(pad.l + w * wP, pad.t + hP - (y / maxY) * hP, 2, 2); }
+        else { const sx = pad.l + w * wP, sy = pad.t + hP - (y / maxY) * hP; if (i === 0) C.ctx.moveTo(sx, sy); else C.ctx.lineTo(sx, sy); }
+      }
+      if (l4.fn !== 'dir') C.ctx.stroke();
+    });
+    document.getElementById('l4-mv3').textContent = exact.toFixed(4);
+  }
+
+  cL42.addEventListener('mousemove', e => {
+    if (l4.mode !== 'rl') return;
+    const r = cL42.getBoundingClientRect(), my = e.clientY - r.top, ph = r.height - 42;
+    const k = Math.min(l4.n - 1, Math.max(0, Math.floor((1 - (my - 16) / ph) * l4.n)));
+    l4.hoverK = k;
+    showTip(e.clientX, e.clientY, `Tranche k=${k} : y<sub>k</sub> ≈ ${(k * 1.05 / l4.n).toFixed(2)}`);
+    drawL4();
+  });
+  cL42.addEventListener('mouseleave', () => { l4.hoverK = -1; hideTip(); drawL4(); });
+  document.querySelectorAll('#l4-modes .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l4-modes .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); l4.mode = b.dataset.m;
+    document.getElementById('l4-n-box').style.display = l4.mode === 'rl' ? 'inline-flex' : 'none';
+    document.getElementById('l4-t-box').style.display = l4.mode === 'cake' ? 'inline-flex' : 'none';
+    drawL4();
   }));
-  document.getElementById('m6-t').addEventListener('input', e => { m6.t = +e.target.value; document.getElementById('m6-t-lbl').textContent = m6.t.toFixed(2); drawM6(); });
-  document.getElementById('m6-play').addEventListener('click', () => { m6.play = !m6.play; document.getElementById('m6-play').textContent = m6.play ? '⏸ Pause' : '▶ Balayer'; });
+  document.querySelectorAll('#l4-fns .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l4-fns .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); l4.fn = b.dataset.fn; drawL4();
+  }));
+  document.getElementById('l4-n').oninput = e => { l4.n = +e.target.value; document.getElementById('l4-n-v').textContent = l4.n; drawL4(); };
+  document.getElementById('l4-t').oninput = e => { l4.t = +e.target.value; document.getElementById('l4-t-v').textContent = l4.t.toFixed(2); drawL4(); };
+
+  // ==========================================================
+  // LABO 5: CONVERGENCES (p.s., PROBA, L¹) & TCD
+  // ==========================================================
+  const l5 = { s: 'tw', n: 8, eps: 0.2, w0: 0.37, play: false, lastT: 0 };
+  const cL5M = document.getElementById('c-l5-main'), cL5T = document.getElementById('c-l5-traj');
+
+  function twInterval(n) {
+    let k = 0, r = n - 1;
+    while (r >= (1 << k)) { r -= (1 << k); k++; }
+    const l = 1 / (1 << k);
+    return [r * l, (r + 1) * l];
+  }
+  function evalL5(w, n, s) {
+    if (s === 'tw') { const [a, b] = twInterval(n); return (w >= a && w <= b) ? 1 : 0; }
+    if (s === 'peak') return w <= 1 / n ? n : 0;
+    if (s === 'tcd') return Math.exp(-w) + 0.5 * Math.sin(n * w * 4) / (1 + n * 0.25);
+    // Fatou: oscillating mass on [0, 0.5] vs [0.5, 1]
+    return (n % 2 === 0) ? (w < 0.5 ? 1 : 0) : (w >= 0.5 ? 1 : 0);
+  }
+  function limL5(w, s) { return s === 'tcd' ? Math.exp(-w) : 0; }
+
+  function drawL5() {
+    const pad = { l: 38, r: 14, t: 16, b: 26 };
+    const M = fit(cL5M, 290), pw = M.w - pad.l - pad.r, ph = M.h - pad.t - pad.b;
+    const maxY = l5.s === 'peak' ? Math.max(4, l5.n * 1.1) : 1.65;
+    M.ctx.clearRect(0, 0, M.w, M.h);
+
+    // Epsilon band around limit X(w)
+    M.ctx.fillStyle = 'rgba(16,185,129,0.1)';
+    M.ctx.beginPath();
+    for (let i = 0; i <= 150; i++) {
+      const w = i / 150, y = Math.min(maxY, limL5(w, l5.s) + l5.eps);
+      const sx = pad.l + w * pw, sy = pad.t + ph - (y / maxY) * ph;
+      if (i === 0) M.ctx.moveTo(sx, sy); else M.ctx.lineTo(sx, sy);
+    }
+    for (let i = 150; i >= 0; i--) {
+      const w = i / 150, y = Math.max(0, limL5(w, l5.s) - l5.eps);
+      M.ctx.lineTo(pad.l + w * pw, pad.t + ph - (y / maxY) * ph);
+    }
+    M.ctx.closePath(); M.ctx.fill();
+
+    // Dominant Y(w) if exists
+    if (l5.s === 'tcd' || l5.s === 'tw' || l5.s === 'fatou') {
+      M.ctx.strokeStyle = '#a855f7'; M.ctx.lineWidth = 1.6; M.ctx.setLineDash([5, 4]); M.ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const w = i / 120, y = l5.s === 'tcd' ? Math.exp(-w) + 0.52 : 1.05;
+        const sx = pad.l + w * pw, sy = pad.t + ph - (y / maxY) * ph;
+        if (i === 0) M.ctx.moveTo(sx, sy); else M.ctx.lineTo(sx, sy);
+      }
+      M.ctx.stroke(); M.ctx.setLineDash([]);
+    }
+
+    // X_n curve + bad set A_n(eps)
+    let bad = 0, l1Err = 0, eXn = 0, eX = 0, S = 300;
+    M.ctx.strokeStyle = '#38bdf8'; M.ctx.lineWidth = 2; M.ctx.beginPath();
+    for (let i = 0; i <= S; i++) {
+      const w = i / S, v = evalL5(w, l5.n, l5.s), lv = limL5(w, l5.s);
+      if (i < S) {
+        eXn += v / S; eX += lv / S; l1Err += Math.abs(v - lv) / S;
+        if (Math.abs(v - lv) > l5.eps) {
+          bad++;
+          M.ctx.fillStyle = '#f43f5e';
+          M.ctx.fillRect(pad.l + w * pw, pad.t + ph - 3, Math.max(1.5, pw / S), 6);
+        }
+      }
+      const sx = pad.l + w * pw, sy = pad.t + ph - (Math.min(maxY, v) / maxY) * ph;
+      if (i === 0) M.ctx.moveTo(sx, sy); else M.ctx.lineTo(sx, sy);
+    }
+    M.ctx.stroke();
+
+    // Marker omega_0
+    const wx = pad.l + l5.w0 * pw;
+    M.ctx.strokeStyle = '#f59e0b'; M.ctx.lineWidth = 1.6; M.ctx.setLineDash([3, 3]);
+    M.ctx.beginPath(); M.ctx.moveTo(wx, pad.t); M.ctx.lineTo(wx, pad.t + ph); M.ctx.stroke(); M.ctx.setLineDash([]);
+
+    // Trajectory canvas n -> X_n(w0)
+    const T = fit(cL5T, 290), pwT = T.w - pad.l - pad.r, phT = T.h - pad.t - pad.b;
+    T.ctx.clearRect(0, 0, T.w, T.h);
+    T.ctx.strokeStyle = '#f59e0b'; T.ctx.lineWidth = 1.8; T.ctx.beginPath();
+    const maxYT = l5.s === 'peak' ? 12 : 1.65;
+    for (let k = 1; k <= 60; k++) {
+      const v = Math.min(maxYT, evalL5(l5.w0, k, l5.s));
+      const sx = pad.l + ((k - 1) / 59) * pwT, sy = pad.t + phT - (v / maxYT) * phT;
+      if (k === 1) T.ctx.moveTo(sx, sy); else T.ctx.lineTo(sx, sy);
+    }
+    T.ctx.stroke();
+    // Current n dot
+    const curV = Math.min(maxYT, evalL5(l5.w0, l5.n, l5.s));
+    T.ctx.fillStyle = '#38bdf8'; T.ctx.beginPath();
+    T.ctx.arc(pad.l + ((l5.n - 1) / 59) * pwT, pad.t + phT - (curV / maxYT) * phT, 4.5, 0, Math.PI * 2); T.ctx.fill();
+
+    // Dashboard indicators
+    const pBad = bad / S;
+    const psEl = document.getElementById('l5-i-ps');
+    const isPS = (l5.s === 'peak' || l5.s === 'tcd');
+    psEl.textContent = isPS ? '✓ OUI' : '✗ NON';
+    psEl.className = 'mv ' + (isPS ? 'c-emerald' : 'c-coral');
+
+    const prEl = document.getElementById('l5-i-pr');
+    prEl.textContent = pBad.toFixed(3);
+    prEl.className = 'mv ' + (l5.s === 'fatou' ? 'c-coral' : 'c-emerald');
+
+    const l1El = document.getElementById('l5-i-l1');
+    l1El.textContent = (l5.s === 'peak' ? 1.0 : l1Err).toFixed(3);
+    l1El.className = 'mv ' + (l5.s === 'tw' || l5.s === 'tcd' ? 'c-emerald' : 'c-coral');
+
+    document.getElementById('l5-i-ex').textContent = `${(l5.s === 'peak' ? 1.0 : eXn).toFixed(2)} vs ${eX.toFixed(2)}`;
+    document.getElementById('l5-w0-v').textContent = l5.w0.toFixed(2);
+  }
+
+  cL5M.addEventListener('pointerdown', e => {
+    const r = cL5M.getBoundingClientRect();
+    l5.w0 = Math.min(0.99, Math.max(0.01, (e.clientX - r.left - 38) / (r.width - 52)));
+    drawL5();
+  });
+  document.querySelectorAll('#l5-scens .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l5-scens .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); l5.s = b.dataset.s; drawL5();
+  }));
+  document.getElementById('l5-n').oninput = e => { l5.n = +e.target.value; document.getElementById('l5-n-v').textContent = l5.n; drawL5(); };
+  document.getElementById('l5-e').oninput = e => { l5.eps = +e.target.value; document.getElementById('l5-e-v').textContent = l5.eps.toFixed(2); drawL5(); };
+  document.getElementById('l5-play').onclick = () => { l5.play = !l5.play; document.getElementById('l5-play').textContent = l5.play ? '⏸ Pause' : '▶ Lecture'; };
+
+  // ==========================================================
+  // LABO 6: MESURE PRODUIT, FUBINI & INDÉPENDANCE
+  // ==========================================================
+  const l6 = { law: 'gauss', rho: 0.65, x0: 0.6, locked: false, fubOn: false, fubPhase: 0, cmp: false };
+  const cL6H = document.getElementById('c-l6-heat'), cL6C = document.getElementById('c-l6-cond');
+
+  function jointDens6(x, y) {
+    if (l6.law === 'gauss') {
+      const r = l6.rho, d = 1 - r * r;
+      return Math.exp(-(x * x - 2 * r * x * y + y * y) / (2 * d)) / (2 * Math.PI * Math.sqrt(d));
+    }
+    if (l6.law === 'disk') return (x * x + y * y <= 4) ? 1 / (4 * Math.PI) : 0;
+    if (l6.law === 'square') return (Math.abs(x) <= 2 && Math.abs(y) <= 2) ? 1 / 16 : 0;
+    // 2 islands
+    const g1 = Math.exp(-((x - 1.2) ** 2 + (y - 1.2) ** 2) / 0.7);
+    const g2 = Math.exp(-((x + 1.2) ** 2 + (y + 1.2) ** 2) / 0.7);
+    return (g1 + g2) / (2 * Math.PI * 0.7);
+  }
+
+  function drawL6() {
+    const H = fit(cL6H, 390);
+    const ctx = H.ctx, W = H.w, Ht = H.h;
+    ctx.clearRect(0, 0, W, Ht);
+    const topM = 58, rightM = 62, padL = 24, padB = 20;
+    const hmW = W - padL - rightM - 8, hmH = Ht - topM - padB - 8;
+    const hmX = padL, hmY = topM + 8;
+
+    const G = 48, step = 6 / G;
+    const fGrid = [], fX = new Array(G).fill(0), fY = new Array(G).fill(0);
+    let maxF = 0;
+    for (let ix = 0; ix < G; ix++) {
+      fGrid[ix] = [];
+      const x = -3 + (ix + 0.5) * step;
+      for (let iy = 0; iy < G; iy++) {
+        const y = -3 + (iy + 0.5) * step;
+        const v = jointDens6(x, y);
+        fGrid[ix][iy] = v;
+        if (v > maxF) maxF = v;
+        fX[ix] += v * step; fY[iy] += v * step;
+      }
+    }
+
+    // Total Variation Distance vs f_X * f_Y
+    let tv = 0;
+    const cw = hmW / G, ch = hmH / G;
+    for (let ix = 0; ix < G; ix++) {
+      for (let iy = 0; iy < G; iy++) {
+        const prod = fX[ix] * fY[iy];
+        tv += 0.5 * Math.abs(fGrid[ix][iy] - prod) * step * step;
+        const val = l6.cmp ? Math.abs(fGrid[ix][iy] - prod) / (maxF || 1) : fGrid[ix][iy] / (maxF || 1);
+        ctx.fillStyle = l6.cmp
+          ? `rgba(168,85,247,${Math.min(1, val * 2.2).toFixed(2)})`
+          : `rgba(56,189,248,${Math.min(0.95, val * 1.15).toFixed(2)})`;
+        ctx.fillRect(hmX + ix * cw, hmY + hmH - (iy + 1) * ch, cw + 0.5, ch + 0.5);
+      }
+    }
+
+    // Top Marginal f_X(x)
+    const maxFX = Math.max(...fX, 0.01);
+    ctx.beginPath(); ctx.moveTo(hmX, topM);
+    fX.forEach((v, i) => ctx.lineTo(hmX + (i + 0.5) * cw, topM - (v / maxFX) * (topM - 10)));
+    ctx.lineTo(hmX + hmW, topM); ctx.closePath();
+    ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Right Marginal f_Y(y)
+    const maxFY = Math.max(...fY, 0.01), rx0 = hmX + hmW + 8;
+    ctx.beginPath(); ctx.moveTo(rx0, hmY + hmH);
+    fY.forEach((v, i) => ctx.lineTo(rx0 + (v / maxFY) * (rightM - 10), hmY + hmH - (i + 0.5) * ch));
+    ctx.lineTo(rx0, hmY); ctx.closePath();
+    ctx.fillStyle = 'rgba(16,185,129,0.22)'; ctx.fill();
+    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Vertical slice x = x0 (or Fubini sweep)
+    const sx0 = hmX + ((l6.x0 + 3) / 6) * hmW;
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx0, hmY); ctx.lineTo(sx0, hmY + hmH); ctx.stroke();
+
+    if (l6.fubOn && l6.fubPhase >= 1) {
+      const sy = hmY + (2 - l6.fubPhase) * hmH;
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(hmX, sy); ctx.lineTo(hmX + hmW, sy); ctx.stroke();
+    }
+
+    // Conditional Slice Canvas f_{Y|X=x0}(y) vs f_Y(y)
+    const C = fit(cL6C, 220), pC = { l: 34, r: 12, t: 14, b: 22 }, pwC = C.w - pC.l - pC.r, phC = C.h - pC.t - pC.b;
+    C.ctx.clearRect(0, 0, C.w, C.h);
+    const ix0 = Math.min(G - 1, Math.max(0, Math.floor(((l6.x0 + 3) / 6) * G)));
+    const normX = fX[ix0] || 1e-6;
+    const condY = fGrid[ix0].map(v => v / normX);
+    const maxC = Math.max(...condY, ...fY, 0.3);
+
+    // Marginal f_Y (emerald dashed)
+    C.ctx.strokeStyle = '#10b981'; C.ctx.lineWidth = 1.8; C.ctx.setLineDash([4, 3]); C.ctx.beginPath();
+    fY.forEach((v, i) => {
+      const x = pC.l + (i / (G - 1)) * pwC, y = pC.t + phC - (v / maxC) * phC;
+      if (i === 0) C.ctx.moveTo(x, y); else C.ctx.lineTo(x, y);
+    });
+    C.ctx.stroke(); C.ctx.setLineDash([]);
+
+    // Conditional f_{Y|X=x0} (amber solid)
+    C.ctx.beginPath(); C.ctx.moveTo(pC.l, pC.t + phC);
+    condY.forEach((v, i) => C.ctx.lineTo(pC.l + (i / (G - 1)) * pwC, pC.t + phC - (v / maxC) * phC));
+    C.ctx.lineTo(pC.l + pwC, pC.t + phC); C.ctx.closePath();
+    C.ctx.fillStyle = 'rgba(245,158,11,0.26)'; C.ctx.fill();
+    C.ctx.strokeStyle = '#f59e0b'; C.ctx.lineWidth = 2; C.ctx.stroke();
+
+    document.getElementById('l6-x0-v').textContent = l6.x0.toFixed(2);
+    document.getElementById('l6-tv').textContent = tv.toFixed(3);
+    const ind = tv < 0.02;
+    const iv = document.getElementById('l6-ind-v');
+    iv.textContent = ind ? '✓ Indépendantes' : '✗ Dépendantes';
+    iv.className = 'mv ' + (ind ? 'c-emerald' : 'c-coral');
+    document.getElementById('l6-cov-v').textContent = l6.law === 'gauss' ? `Cov = ${l6.rho.toFixed(2)}` : l6.law === 'disk' ? 'Cov = 0.00 (mais dép.!)' : l6.law === 'square' ? 'Cov = 0.00' : 'Cov > 0 (bimodale)';
+    l6._hm = { hmX, hmW };
+  }
+
+  cL6H.addEventListener('mousemove', e => {
+    if (l6.locked || !l6._hm) return;
+    const r = cL6H.getBoundingClientRect(), mx = e.clientX - r.left;
+    const nx = (mx - l6._hm.hmX) / l6._hm.hmW;
+    if (nx >= 0 && nx <= 1) { l6.x0 = -3 + nx * 6; drawL6(); }
+  });
+  cL6H.addEventListener('click', () => { l6.locked = !l6.locked; });
+  document.querySelectorAll('#l6-laws .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#l6-laws .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); l6.law = b.dataset.l;
+    document.getElementById('l6-rho-box').style.display = l6.law === 'gauss' ? 'inline-flex' : 'none';
+    drawL6();
+  }));
+  document.getElementById('l6-rho').oninput = e => { l6.rho = +e.target.value; document.getElementById('l6-rho-v').textContent = l6.rho.toFixed(2); drawL6(); };
+  document.getElementById('l6-cmp').onclick = () => { l6.cmp = !l6.cmp; document.getElementById('l6-cmp').textContent = l6.cmp ? 'Voir f(x,y)' : 'Comparer f vs f_X·f_Y'; drawL6(); };
+  document.getElementById('l6-fub').onclick = () => { l6.fubOn = !l6.fubOn; l6.fubPhase = 0; document.getElementById('l6-fub').textContent = l6.fubOn ? '⏸ Pause Fubini' : '▶ Animer Fubini (dx dy ↔ dy dx)'; };
 
   // ==========================================================
   // GLOBAL 60FPS ANIMATION LOOP
   // ==========================================================
   function loop(ts) {
-    if (m1.playing && activeMod === 'm1' && ts - m1.lastT > 110) {
-      m1.lastT = ts; m1.n = m1.n < 64 ? m1.n + 1 : 2;
-      document.getElementById('m1-n').value = m1.n;
-      document.getElementById('m1-n-lbl').textContent = m1.n;
-      drawM1();
+    // Labo 1 smooth projection
+    if (l1.targetX) {
+      let done = true;
+      for (let i = 0; i < 6; i++) {
+        const d = l1.targetX[i] - l1.X[i];
+        if (Math.abs(d) > 0.01) { l1.X[i] += d * 0.14; done = false; }
+        else l1.X[i] = l1.targetX[i];
+      }
+      if (done) l1.targetX = null;
+      if (curLab === 'l1') drawL1();
     }
-    if (m2.playing && activeMod === 'm2' && m2.sub === 'm2-cantor' && ts - m2.lastT > 650) {
-      m2.lastT = ts; m2.n = m2.n < 7 ? m2.n + 1 : 0;
-      document.getElementById('m2-n').value = m2.n;
-      document.getElementById('m2-n-lbl').textContent = m2.n;
-      drawM2();
+    // Labo 3 Monte-Carlo particle flux
+    if (l3.mcOn && curLab === 'l3' && l3._geom) {
+      const g = l3._geom;
+      if (l3.particles.length < 28) {
+        const om = Math.random(), y = evalL3(om);
+        l3.particles.push({ om, y, sx: g.pad.l + om * g.pw, sy: g.pad.t + g.ph * (1 - y), x: g.pad.l + om * g.pw, yPos: g.pad.t + g.ph, stage: 0 });
+      }
+      for (let i = l3.particles.length - 1; i >= 0; i--) {
+        const p = l3.particles[i];
+        if (p.stage === 0) {
+          p.yPos -= 7;
+          if (p.yPos <= p.sy) { p.yPos = p.sy; p.stage = 1; }
+        } else {
+          p.x += 9;
+          if (p.x >= g.splitX + 14) {
+            const bi = Math.min(27, Math.max(0, Math.floor(p.y * 28)));
+            l3.bins[bi]++; l3.mcTotal++;
+            if (p.y >= l3.y1 && p.y <= l3.y2) l3.mcInB++;
+            l3.particles.splice(i, 1);
+            continue;
+          }
+        }
+        p.y = p.yPos;
+      }
+      drawL3();
     }
-    if (m2.qRun && activeMod === 'm2' && m2.sub === 'm2-q' && ts - m2.qLast > 80) {
-      m2.qLast = ts;
-      if (m2.qCount < rationals.length) { m2.qCount++; drawM2(); }
-      else { m2.qRun = false; document.getElementById('m2-q-start').textContent = '▶ Lancer le recouvrement'; }
+    // Labo 5 sequence play
+    if (l5.play && curLab === 'l5' && ts - l5.lastT > 160) {
+      l5.lastT = ts; l5.n = l5.n < 60 ? l5.n + 1 : 1;
+      document.getElementById('l5-n').value = l5.n;
+      document.getElementById('l5-n-v').textContent = l5.n;
+      drawL5();
     }
-    if (m2.vitPlay && activeMod === 'm2' && m2.sub === 'm2-vitali') {
-      m2.vitAng += 0.015; drawM2();
-    }
-    if (m4.play && activeMod === 'm4' && ts - m4.lastT > 180) {
-      m4.lastT = ts; m4.n = m4.n < 32 ? m4.n + 1 : 1;
-      document.getElementById('m4-n').value = m4.n;
-      document.getElementById('m4-n-lbl').textContent = m4.n;
-      drawM4();
-    }
-    if (m6.play && activeMod === 'm6') {
-      m6.t += 0.008; if (m6.t > 0.98) m6.t = 0.02;
-      document.getElementById('m6-t').value = m6.t;
-      document.getElementById('m6-t-lbl').textContent = m6.t.toFixed(2);
-      drawM6();
+    // Labo 6 Fubini sweep
+    if (l6.fubOn && curLab === 'l6') {
+      l6.fubPhase = (l6.fubPhase + 0.012) % 2;
+      if (l6.fubPhase < 1) l6.x0 = -2.8 + l6.fubPhase * 5.6;
+      drawL6();
     }
     requestAnimationFrame(loop);
   }
 
-  // Initial render
-  renderM3();
-  loadShape5('disk');
-  drawM1();
-  drawM2();
-  drawM4();
-  drawM6();
+  // Init
+  renderL1UI();
+  drawL1(); drawL2(); drawL3(); drawL4(); drawL5(); drawL6();
   requestAnimationFrame(loop);
 })();
 </script>
