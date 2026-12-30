@@ -1,1107 +1,1678 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Théorie de la Mesure — Laboratoire Visuel</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        bgDeep: '#0b1020',
-                        cardDark: '#131b31',
-                        cardBorder: '#1f2b4d',
-                        cyanAccent: '#38bdf8',
-                        emeraldAccent: '#34d399',
-                        amberAccent: '#fbbf24',
-                        coralAccent: '#fb7185',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #0b1020;
-            color: #e2e8f0;
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-        }
-        /* Custom Range Slider */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: #1f2b4d;
-            height: 6px;
-            border-radius: 9999px;
-            outline: none;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #38bdf8;
-            cursor: pointer;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
-            transition: transform 0.15s ease;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-        .tab-btn {
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .tab-btn.active {
-            background: rgba(56, 189, 248, 0.14);
-            color: #38bdf8;
-            border-color: rgba(56, 189, 248, 0.5);
-            box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
-        }
-        .glass-card {
-            background: #131b31;
-            border: 1px solid #1f2b4d;
-            border-radius: 1rem;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-        }
-        .glow-cyan { text-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
-        .glow-emerald { text-shadow: 0 0 12px rgba(52, 211, 153, 0.45); }
-        .glow-amber { text-shadow: 0 0 12px rgba(251, 191, 36, 0.45); }
-        .glow-coral { text-shadow: 0 0 12px rgba(251, 113, 133, 0.45); }
-        /* Smooth fade for tab switching */
-        .module-panel {
-            animation: fadeIn 0.3s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            border-radius: 0.75rem;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Théorie de la Mesure — Atelier Visuel</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --surface: #11182c;
+    --surface-2: #0d1426;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --coral: #fb7185;
+    --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-math: Georgia, 'Cambria', 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); overflow-x: hidden; }
+  body { display: flex; min-height: 100vh; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.38); }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0b1121 0%, #080d1a 100%);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    z-index: 40;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar-header {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-badge {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(52,211,153,0.22));
+    border: 1px solid rgba(56,189,248,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-math); font-size: 22px; font-weight: 700; color: var(--cyan);
+    box-shadow: 0 0 18px rgba(56,189,248,0.16);
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: #f8fafc; line-height: 1.2; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .nav-list { padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 11px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+  .nav-btn:hover { background: rgba(148,163,184,0.06); color: var(--text); }
+  .nav-btn.active {
+    background: rgba(56,189,248,0.1);
+    border-color: rgba(56,189,248,0.32);
+    color: #f8fafc;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .nav-num {
+    width: 24px; height: 24px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    background: rgba(148,163,184,0.1); color: var(--muted);
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .nav-btn.active .nav-num.c-cyan { background: rgba(56,189,248,0.2); color: var(--cyan); }
+  .nav-btn.active .nav-num.c-amber { background: rgba(251,191,36,0.2); color: var(--amber); }
+  .nav-btn.active .nav-num.c-emerald { background: rgba(52,211,153,0.2); color: var(--emerald); }
+  .nav-btn.active .nav-num.c-coral { background: rgba(251,113,133,0.2); color: var(--coral); }
+  .nav-label { font-size: 13px; font-weight: 600; display: block; line-height: 1.25; }
+  .nav-desc { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.3; }
+
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Mobile Topbar */
+  .mobile-bar {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    background: rgba(11,17,33,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    z-index: 35;
+    padding: 0 14px;
+    align-items: center; justify-content: space-between;
+  }
+  .mobile-toggle {
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 7px 11px; border-radius: 9px;
+    font-size: 13px; cursor: pointer;
+  }
+  .sidebar-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 38;
+  }
+
+  /* Main Area */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 26px 28px 40px;
+    min-width: 0;
+    max-width: 1440px;
+  }
+  .module-panel { display: none; animation: fadeUp 0.28s ease-out; }
+  .module-panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .module-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+    margin-bottom: 8px; border: 1px solid transparent;
+  }
+  .pill-cyan { background: rgba(56,189,248,0.12); color: var(--cyan); border-color: rgba(56,189,248,0.3); }
+  .pill-amber { background: rgba(251,191,36,0.12); color: var(--amber); border-color: rgba(251,191,36,0.3); }
+  .pill-emerald { background: rgba(52,211,153,0.12); color: var(--emerald); border-color: rgba(52,211,153,0.3); }
+  .pill-coral { background: rgba(251,113,133,0.12); color: var(--coral); border-color: rgba(251,113,133,0.3); }
+
+  h1.mod-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; }
+  .mod-sub { font-size: 14px; color: var(--muted); margin-top: 5px; max-width: 720px; line-height: 1.5; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    box-shadow: 0 10px 30px -12px rgba(0,0,0,0.45);
+  }
+  .formula-card {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    margin-bottom: 18px;
+    border-left: 3px solid var(--cyan);
+  }
+  .formula-math {
+    font-family: var(--font-math); font-size: 17px; color: #f8fafc; font-style: italic;
+  }
+  .formula-note { font-size: 13px; color: var(--muted); max-width: 560px; line-height: 1.45; }
+
+  /* Controls */
+  .controls-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .btn-group {
+    display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap;
+  }
+  .btn {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: var(--font-ui);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { color: var(--text); background: rgba(148,163,184,0.08); }
+  .btn.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
+  .btn-solid {
+    background: var(--cyan); color: #06101f; border: none;
+    padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: opacity 0.15s ease;
+  }
+  .btn-solid:hover { opacity: 0.9; }
+  .btn-emerald { background: var(--emerald); color: #052218; }
+  .btn-amber { background: var(--amber); color: #241902; }
+  .btn-outline {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-coral {
+    background: rgba(251,113,133,0.14); color: var(--coral); border: 1px solid rgba(251,113,133,0.35);
+    padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn-coral:hover { background: rgba(251,113,133,0.24); }
+
+  .slider-wrap {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 10px;
+  }
+  .slider-label { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .slider-val { color: var(--cyan); font-weight: 700; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 140px; height: 5px;
+    background: rgba(148,163,184,0.25); border-radius: 99px; outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px rgba(56,189,248,0.55);
+  }
+  input[type="number"], input[type="text"] {
+    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 6px 10px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px; outline: none;
+  }
+  input[type="number"]:focus, input[type="text"]:focus { border-color: var(--amber); }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+  /* Metrics */
+  .metric-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px;
+  }
+  .metric-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  .metric-v { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-family: var(--font-mono); }
+  .t-cyan { color: var(--cyan); }
+  .t-emerald { color: var(--emerald); }
+  .t-amber { color: var(--amber); }
+  .t-coral { color: var(--coral); }
+
+  /* Canvas box */
+  .canvas-box {
+    position: relative; background: #070b16; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .canvas-box canvas { display: block; width: 100%; }
+  .canvas-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .canvas-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+  /* Tooltip */
+  .canvas-tooltip {
+    position: fixed; pointer-events: none; z-index: 100;
+    background: rgba(11,17,33,0.95); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 8px 11px; font-size: 12px; color: var(--text);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.55); font-family: var(--font-mono);
+    line-height: 1.45; display: none; white-space: nowrap;
+  }
+
+  /* Tribu Grid */
+  .tribu-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  .subset-card {
+    background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px; cursor: pointer; transition: all 0.18s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    position: relative;
+  }
+  .subset-card:hover { border-color: rgba(148,163,184,0.45); transform: translateY(-1px); }
+  .subset-card.in-sigma { background: rgba(56,189,248,0.06); border-color: rgba(56,189,248,0.35); }
+  .subset-card.is-gen { background: rgba(52,211,153,0.12); border-color: var(--emerald); box-shadow: 0 0 16px rgba(52,211,153,0.16); }
+  .subset-card.is-comp { border-color: rgba(251,191,36,0.55); background: rgba(251,191,36,0.06); }
+  .subset-card.is-union { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.08); }
+  .subset-card.is-req { border-color: rgba(148,163,184,0.45); background: rgba(148,163,184,0.08); }
+
+  .mini-omega { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .mini-cell {
+    width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(148,163,184,0.16);
+    display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.22);
+  }
+  .mini-cell.on-a { background: rgba(56,189,248,0.28); border-color: var(--cyan); color: #e0f2fe; }
+  .mini-cell.on-b { background: rgba(52,211,153,0.28); border-color: var(--emerald); color: #d1fae5; }
+  .mini-cell.on-c { background: rgba(251,191,36,0.28); border-color: var(--amber); color: #fef3c7; }
+  .mini-cell.on-d { background: rgba(251,113,133,0.28); border-color: var(--coral); color: #ffe4e6; }
+  .subset-name { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: #f8fafc; }
+  .subset-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 99px;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .b-gen { background: rgba(52,211,153,0.2); color: var(--emerald); }
+  .b-comp { background: rgba(251,191,36,0.2); color: var(--amber); }
+  .b-union { background: rgba(56,189,248,0.2); color: var(--cyan); }
+  .b-req { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+  .b-out { background: transparent; color: #475569; }
+
+  .progress-bar { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-overlay.open { display: block; }
+    .mobile-bar { display: flex; }
+    .main { margin-left: 0; padding: 72px 16px 32px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .tribu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-cyanAccent/30 selection:text-cyanAccent">
+<body>
 
-    <!-- Header & Navigation -->
-    <header class="sticky top-0 z-50 backdrop-blur-md bg-bgDeep/85 border-b border-cardBorder">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyanAccent via-emeraldAccent to-amberAccent p-[1.5px] shadow-lg">
-                    <div class="w-full h-full bg-bgDeep rounded-[10px] flex items-center justify-center font-mono font-bold text-lg text-cyanAccent">
-                        μ
-                    </div>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
-                        Théorie de la <span class="text-cyanAccent glow-cyan">Mesure</span>
-                    </h1>
-                    <p class="text-xs text-slate-400">Laboratoire visuel & intuitif • Intégrale, Cantor, Tribus & Additivité</p>
-                </div>
-            </div>
+  <!-- Mobile Top Bar -->
+  <div class="mobile-bar">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="logo-badge" style="width:32px;height:32px;font-size:18px;border-radius:9px;">μ</div>
+      <span style="font-size:14px;font-weight:700;">Théorie de la Mesure</span>
+    </div>
+    <button class="mobile-toggle" id="mobileMenuBtn">☰ Modules</button>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-            <!-- Tabs -->
-            <nav class="flex flex-wrap justify-center gap-2" aria-label="Modules">
-                <button data-tab="riemann-lebesgue" class="tab-btn active px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-cyanAccent"></span>
-                    Riemann vs Lebesgue
-                </button>
-                <button data-tab="cantor" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
-                    Ensemble de Cantor
-                </button>
-                <button data-tab="tribu" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
-                    Tribu (σ-algèbre)
-                </button>
-                <button data-tab="geometrie" class="tab-btn px-3.5 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-coralAccent"></span>
-                    Géométrie & Additivité
-                </button>
-            </nav>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-badge">μ</div>
+      <div>
+        <div class="brand-title">Théorie de la Mesure</div>
+        <div class="brand-sub">Atelier Visuel Interactif</div>
+      </div>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <button class="nav-btn active" data-module="m1">
+        <span class="nav-num c-cyan">01</span>
+        <span>
+          <span class="nav-label">Riemann vs Lebesgue</span>
+          <span class="nav-desc">Domaine vs codomaine, Dirichlet</span>
+        </span>
+      </button>
+      <button class="nav-btn" data-module="m2">
+        <span class="nav-num c-amber">02</span>
+        <span>
+          <span class="nav-label">Ensemble de Cantor</span>
+          <span class="nav-desc">Arbre ternaire, zoom, mesure 0</span>
+        </span>
+      </button>
+      <button class="nav-btn" data-module="m3">
+        <span class="nav-num c-emerald">03</span>
+        <span>
+          <span class="nav-label">Tribu (σ-algèbre)</span>
+          <span class="nav-desc">Générateurs, clôture & défi</span>
+        </span>
+      </button>
+      <button class="nav-btn" data-module="m4">
+        <span class="nav-num c-cyan">04</span>
+        <span>
+          <span class="nav-label">Convergence Dominée</span>
+          <span class="nav-desc">TCD, pic fuyant & Fatou</span>
+        </span>
+      </button>
+      <button class="nav-btn" data-module="m5">
+        <span class="nav-num c-coral">05</span>
+        <span>
+          <span class="nav-label">Géométrie & Mesure</span>
+          <span class="nav-desc">Dessin libre, pavage dyadique</span>
+        </span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      Conçu pour une intuition visuelle immédiate des fondements de l'analyse moderne.<br>
+      <span style="color:#64748b;">100% autonome • HTML5 Canvas HiDPI</span>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ===========================================================
+         MODULE 1 : RIEMANN VS LEBESGUE
+    ============================================================ -->
+    <section id="m1" class="module-panel active">
+      <div class="module-header">
+        <div>
+          <span class="pill pill-cyan">Module 01 • Intégration</span>
+          <h1 class="mod-title">Riemann vs Lebesgue</h1>
+          <p class="mod-sub">Comparez visuellement le découpage du <strong>domaine (axe x)</strong> par Riemann et le découpage du <strong>codomaine (axe y)</strong> par Lebesgue. Survolez les graphiques pour inspecter chaque tranche.</p>
         </div>
-    </header>
+      </div>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="card formula-card" style="border-left-color: var(--cyan);">
+        <div class="formula-math">
+          ∫ f dμ ≈ ∑ y<sub>k</sub> · μ({ x : y<sub>k</sub> ≤ f(x) &lt; y<sub>k+1</sub> })
+        </div>
+        <div class="formula-note" id="m1-intuition">
+          Pour une fonction continue, les deux intégrales convergent vers la même valeur. Pour la fonction de Dirichlet <strong>1<sub>ℚ</sub>(x)</strong>, Riemann échoue tandis que Lebesgue donne immédiatement <strong>0</strong>.
+        </div>
+      </div>
 
-        <!-- =========================================================
-             MODULE 1 : RIEMANN VS LEBESGUE
-        ========================================================== -->
-        <section id="tab-riemann-lebesgue" class="module-panel space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanAccent/10 border border-cyanAccent/30 text-cyanAccent text-xs font-medium mb-2">
-                        Module 1 • Le cœur visuel
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Riemann vs Lebesgue</h2>
-                    <p class="text-sm text-slate-400 mt-1 max-w-2xl">
-                        Riemann découpe le <span class="text-cyanAccent font-medium">domaine (axe x)</span> en tranches verticales.
-                        Lebesgue découpe l'<span class="text-emeraldAccent font-medium">image (axe y)</span> et mesure où la fonction atteint chaque niveau.
-                    </p>
-                </div>
+      <div class="controls-bar">
+        <div class="btn-group" id="m1-func-group">
+          <button class="btn active" data-fn="sq">x²</button>
+          <button class="btn" data-fn="sin">sin(πx) + 0.6</button>
+          <button class="btn" data-fn="abs">|x - 0.5| + 0.3</button>
+          <button class="btn" data-fn="osc">sin(1/x) régul.</button>
+          <button class="btn" data-fn="dirichlet">Dirichlet 1<sub>ℚ</sub></button>
+        </div>
 
-                <!-- Controls -->
-                <div class="glass-card p-3 sm:p-4 flex flex-wrap items-center gap-4">
-                    <div class="flex items-center gap-1.5 bg-bgDeep p-1 rounded-xl border border-cardBorder">
-                        <button data-func="smooth" class="func-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-cyanAccent/20 text-cyanAccent transition">Lisse</button>
-                        <button data-func="step" class="func-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Escalier</button>
-                        <button data-func="dirichlet" class="func-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Type Dirichlet</button>
-                    </div>
+        <div class="btn-group" id="m1-mode-group">
+          <button class="btn active" data-mode="split">Côte à côte</button>
+          <button class="btn" data-mode="overlay">Superposé</button>
+        </div>
 
-                    <div class="flex items-center gap-3 min-w-[180px]">
-                        <label for="rl-slider" class="text-xs font-mono text-slate-300">N = <span id="rl-n-val" class="text-cyanAccent font-bold">8</span></label>
-                        <input id="rl-slider" type="range" min="2" max="40" value="8" class="flex-1">
-                    </div>
+        <div class="slider-wrap">
+          <span class="slider-label">n = <span class="slider-val" id="m1-n-val">10</span></span>
+          <input type="range" id="m1-n" min="2" max="60" value="10" />
+        </div>
 
-                    <button id="rl-animate-btn" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyanAccent to-emeraldAccent text-bgDeep font-semibold text-xs hover:opacity-90 transition flex items-center gap-1.5 shadow-lg shadow-cyanAccent/20">
-                        <span id="rl-animate-icon">▶</span> Animer
-                    </button>
-                </div>
+        <button class="btn-solid" id="m1-play">▶ Lecture</button>
+      </div>
+
+      <!-- Canvas Area -->
+      <div id="m1-canvas-grid" class="grid-2" style="margin-bottom: 16px;">
+        <div class="card" id="m1-riemann-card">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Somme de Riemann (verticale)</div>
+            <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Δx = 1/n</span>
+          </div>
+          <div class="canvas-box"><canvas id="c-riemann" height="330"></canvas></div>
+        </div>
+        <div class="card" id="m1-lebesgue-card">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Somme de Lebesgue (horizontale)</div>
+            <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">μ(E<sub>k</sub>)</span>
+          </div>
+          <div class="canvas-box"><canvas id="c-lebesgue" height="330"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="grid-4">
+        <div class="metric-card">
+          <div class="metric-k">Somme de Riemann</div>
+          <div class="metric-v t-cyan" id="m1-r-sum">0.0000</div>
+          <div class="metric-sub">Tranches verticales sur [0,1]</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Somme de Lebesgue</div>
+          <div class="metric-v t-emerald" id="m1-l-sum">0.0000</div>
+          <div class="metric-sub">Mesure des niveaux E<sub>k</sub></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Valeur exacte</div>
+          <div class="metric-v t-amber" id="m1-exact">0.0000</div>
+          <div class="metric-sub" id="m1-exact-note">Référence analytique</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Erreur absolue (L / R)</div>
+          <div class="metric-v" id="m1-err" style="font-size:17px;">0.000 / 0.000</div>
+          <div class="metric-sub">|Approximation − Exact|</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         MODULE 2 : L'ENSEMBLE DE CANTOR
+    ============================================================ -->
+    <section id="m2" class="module-panel">
+      <div class="module-header">
+        <div>
+          <span class="pill pill-amber">Module 02 • Paradoxe géométrique</span>
+          <h1 class="mod-title">L'Ensemble de Cantor</h1>
+          <p class="mod-sub">À chaque étape, on retire le tiers central ouvert de chaque segment. La mesure totale tend vers <strong>0</strong>, mais il reste une infinité non dénombrable de points.</p>
+        </div>
+      </div>
+
+      <div class="card formula-card" style="border-left-color: var(--amber);">
+        <div class="formula-math">
+          μ(C) = lim<sub>n→∞</sub> (2/3)<sup>n</sup> = 0 &nbsp;&nbsp;|&nbsp;&nbsp; dim<sub>H</sub>(C) = ln(2)/ln(3) ≈ 0.6309
+        </div>
+        <div class="formula-note">
+          Un nombre <strong>x ∈ [0, 1]</strong> appartient à l'ensemble de Cantor si et seulement s'il admet un développement en <strong>base 3</strong> ne contenant aucun chiffre « <strong>1</strong> ».
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="slider-wrap">
+          <span class="slider-label">Itération n = <span class="slider-val t-amber" id="m2-n-val">4</span></span>
+          <input type="range" id="m2-n" min="0" max="7" value="4" />
+        </div>
+        <button class="btn-solid btn-amber" id="m2-play">▶ Animer</button>
+
+        <div class="btn-group">
+          <button class="btn" id="m2-zoom-in">🔍 Zoom +</button>
+          <button class="btn" id="m2-zoom-out">Zoom −</button>
+          <button class="btn" id="m2-zoom-reset">Réinitialiser</button>
+        </div>
+
+        <div class="slider-wrap" style="flex:1; min-width:250px;">
+          <span class="slider-label">x ∈ [0,1]</span>
+          <input type="range" id="m2-x-slider" min="0" max="1" step="0.0005" value="0.25" style="flex:1; min-width:90px;" />
+          <input type="number" id="m2-x-input" min="0" max="1" step="0.001" value="0.25" style="width:74px;" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="canvas-head">
+          <div class="canvas-title">
+            <span class="dot" style="background:var(--emerald);"></span>
+            Arbre de Cantor (glisser pour déplacer • zoom actuel : <span id="m2-zoom-label" class="t-amber" style="font-family:var(--font-mono);">1.0×</span>)
+          </div>
+          <div style="display:flex;gap:14px;font-size:12px;">
+            <span style="color:var(--emerald);">■ Conservé</span>
+            <span style="color:var(--coral);">■ Tiers central retiré</span>
+            <span style="color:var(--amber);">│ Point x</span>
+          </div>
+        </div>
+        <div class="canvas-box"><canvas id="c-cantor" height="330" style="cursor:grab;"></canvas></div>
+      </div>
+
+      <!-- Ternary Explorer -->
+      <div class="card" style="margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div>
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);font-weight:600;">Développement ternaire (base 3)</div>
+          <div id="m2-ternary" style="font-family:var(--font-mono);font-size:20px;font-weight:700;margin-top:4px;letter-spacing:0.04em;">0.0202020202...</div>
+        </div>
+        <div id="m2-cantor-status" class="pill pill-emerald" style="margin:0;font-size:13px;padding:7px 14px;">
+          ✓ Appartient à l'ensemble de Cantor (aucun « 1 »)
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="grid-5">
+        <div class="metric-card">
+          <div class="metric-k">Intervalles (2<sup>n</sup>)</div>
+          <div class="metric-v t-cyan" id="m2-count">16</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Longueur unit. (1/3<sup>n</sup>)</div>
+          <div class="metric-v" id="m2-unit" style="font-size:17px;">0.01235</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Mesure restante</div>
+          <div class="metric-v t-emerald" id="m2-rem">0.1975</div>
+          <div class="progress-bar"><div class="progress-fill" id="m2-bar-rem" style="background:var(--emerald);width:19.7%;"></div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Mesure retirée</div>
+          <div class="metric-v t-coral" id="m2-out">0.8025</div>
+          <div class="progress-bar"><div class="progress-fill" id="m2-bar-out" style="background:var(--coral);width:80.3%;"></div></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Dim. de Hausdorff</div>
+          <div class="metric-v t-amber">0.6309</div>
+          <div class="metric-sub">ln(2) / ln(3)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         MODULE 3 : TRIBU (σ-ALGÈBRE) & MESURABILITÉ
+    ============================================================ -->
+    <section id="m3" class="module-panel">
+      <div class="module-header">
+        <div>
+          <span class="pill pill-emerald">Module 03 • Axiomatique</span>
+          <h1 class="mod-title">Tribu (σ-algèbre) & Mesurabilité</h1>
+          <p class="mod-sub">Cliquez sur un ou plusieurs sous-ensembles de <strong>Ω = {a, b, c, d}</strong> pour les définir comme générateurs <strong>G</strong>. La plus petite tribu engendrée <strong>σ(G)</strong> est calculée instantanément.</p>
+        </div>
+      </div>
+
+      <div class="card formula-card" style="border-left-color: var(--emerald);">
+        <div class="formula-math">
+          ∅ ∈ 𝒯 &nbsp;&nbsp;|&nbsp;&nbsp; A ∈ 𝒯 ⇒ A<sup>c</sup> ∈ 𝒯 &nbsp;&nbsp;|&nbsp;&nbsp; A<sub>i</sub> ∈ 𝒯 ⇒ ⋃ A<sub>i</sub> ∈ 𝒯
+        </div>
+        <div class="formula-note">
+          Une tribu est une collection d'événements que l'on sait mesurer. Elle est stable par <strong>complémentaire</strong> et par <strong>union dénombrable</strong>.
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button class="btn" id="m3-p-trivial">Grossière {∅, Ω}</button>
+          <button class="btn" id="m3-p-part">Partition {a,b}|{c,d}</button>
+          <button class="btn" id="m3-p-single">Générateur {a}</button>
+          <button class="btn" id="m3-p-discrete">Discrète (16)</button>
+        </div>
+        <button class="btn-solid btn-emerald" id="m3-challenge-btn">⚡ Défi rapide : Est-ce une tribu ?</button>
+        <button class="btn-coral" id="m3-clear">Tout effacer</button>
+      </div>
+
+      <!-- Challenge Box (Hidden by default) -->
+      <div id="m3-challenge-box" class="card" style="display:none; margin-bottom:16px; border-color:rgba(251,191,36,0.45);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;">Mode Défi rapide</div>
+            <div style="font-size:15px;font-weight:600;margin-top:4px;">La famille <span id="m3-ch-family" style="font-family:var(--font-mono);color:var(--cyan);"></span> est-elle une tribu sur Ω ?</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-solid btn-emerald" id="m3-ans-yes">Oui, c'est une tribu</button>
+            <button class="btn-coral" id="m3-ans-no">Non, contre-exemple</button>
+          </div>
+        </div>
+        <div id="m3-ch-feedback" style="margin-top:10px;font-size:13px;color:var(--text);"></div>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <!-- 16 subsets grid -->
+        <div class="card">
+          <div class="canvas-head">
+            <div class="canvas-title">Les 16 sous-ensembles de Ω = {a, b, c, d}</div>
+            <span class="pill pill-emerald" style="margin:0;"><span id="m3-sigma-count">2</span> / 16 dans σ(G)</span>
+          </div>
+          <div class="tribu-grid" id="m3-grid"></div>
+        </div>
+
+        <!-- Legend & Inspector -->
+        <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Générateurs G sélectionnés</div>
+            <div id="m3-gen-list" style="display:flex;flex-wrap:wrap;gap:6px;min-height:28px;font-size:12px;color:var(--muted);">
+              Aucun générateur — tribu grossière {∅, Ω}.
             </div>
-
-            <!-- Dual Canvases -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Riemann -->
-                <div class="glass-card p-4 sm:p-5 flex flex-col gap-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="text-base font-semibold text-cyanAccent flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-sm bg-cyanAccent"></span>
-                                Intégrale de Riemann
-                            </h3>
-                            <p class="text-xs text-slate-400">Somme des aires des rectangles verticaux sur [0, 1]</p>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-[11px] uppercase tracking-wider text-slate-400">Aire approchée</div>
-                            <div id="riemann-area" class="font-mono text-lg font-bold text-cyanAccent glow-cyan">0.0000</div>
-                        </div>
-                    </div>
-                    <div class="relative bg-bgDeep rounded-xl border border-cardBorder overflow-hidden">
-                        <canvas id="canvas-riemann" height="320"></canvas>
-                    </div>
-                </div>
-
-                <!-- Lebesgue -->
-                <div class="glass-card p-4 sm:p-5 flex flex-col gap-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="text-base font-semibold text-emeraldAccent flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-sm bg-emeraldAccent"></span>
-                                Intégrale de Lebesgue
-                            </h3>
-                            <p class="text-xs text-slate-400">Mesure μ(Eₖ) des niveaux horizontaux yₖ</p>
-                        </div>
-                        <div class="text-right">
-                            <div class="text-[11px] uppercase tracking-wider text-slate-400">Aire approchée</div>
-                            <div id="lebesgue-area" class="font-mono text-lg font-bold text-emeraldAccent glow-emerald">0.0000</div>
-                        </div>
-                    </div>
-                    <div class="relative bg-bgDeep rounded-xl border border-cardBorder overflow-hidden">
-                        <canvas id="canvas-lebesgue" height="320"></canvas>
-                    </div>
-                </div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Origine de chaque élément de σ(G)</div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-gen">Générateur</span> Choisi directement par vous</div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-comp">Complémentaire</span> Ajouté automatiquement par A<sup>c</sup></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-union">Union</span> Ajouté automatiquement par A ∪ B</div>
+              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-req">Obligatoire</span> ∅ et Ω sont toujours présents</div>
             </div>
-
-            <!-- Insight Footer -->
-            <div class="glass-card p-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-l-4 border-l-amberAccent">
-                <div class="text-sm text-slate-300" id="rl-insight">
-                    <span class="font-semibold text-amberAccent">Intuition :</span>
-                    Pour une fonction continue, les deux méthodes convergent vers la même aire quand N augmente.
-                </div>
-                <div class="flex items-center gap-4 shrink-0 font-mono text-xs">
-                    <div class="px-3 py-1.5 rounded-lg bg-bgDeep border border-cardBorder">
-                        Référence exacte : <span id="rl-exact-area" class="text-amberAccent font-bold">0.0000</span>
-                    </div>
-                </div>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Vérification des axiomes</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:var(--font-mono);">
+              <div style="color:var(--emerald);">✓ ∅ ∈ σ(G) et Ω ∈ σ(G)</div>
+              <div style="color:var(--emerald);">✓ Fermeture par complémentaire vérifiée</div>
+              <div style="color:var(--emerald);">✓ Fermeture par union finie vérifiée</div>
             </div>
-        </section>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <!-- =========================================================
-             MODULE 2 : L'ENSEMBLE DE CANTOR
-        ========================================================== -->
-        <section id="tab-cantor" class="module-panel hidden space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amberAccent/10 border border-amberAccent/30 text-amberAccent text-xs font-medium mb-2">
-                        Module 2 • Paradoxe géométrique
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white">L'Ensemble de Cantor</h2>
-                    <p class="text-sm text-slate-400 mt-1 max-w-2xl">
-                        À chaque étape, on retire le <span class="text-coralAccent font-medium">tiers central</span> de chaque segment restant.
-                        Sa mesure de Lebesgue tend vers <span class="text-amberAccent font-medium">0</span>, bien qu'il contienne une infinité non dénombrable de points.
-                    </p>
-                </div>
+    <!-- ===========================================================
+         MODULE 4 : CONVERGENCE DOMINÉE & FATOU
+    ============================================================ -->
+    <section id="m4" class="module-panel">
+      <div class="module-header">
+        <div>
+          <span class="pill pill-cyan">Module 04 • Passages à la limite</span>
+          <h1 class="mod-title">Convergence Dominée & Lemme de Fatou</h1>
+          <p class="mod-sub">Peut-on toujours intervertir la limite et l'intégrale ? Observez comment l'absence d'une <strong>fonction dominante intégrable g(x)</strong> fait échouer l'égalité.</p>
+        </div>
+      </div>
 
-                <div class="glass-card p-3 sm:p-4 flex items-center gap-4">
-                    <label for="cantor-slider" class="text-xs font-mono text-slate-300">Itération n = <span id="cantor-n-val" class="text-amberAccent font-bold text-base">3</span></label>
-                    <input id="cantor-slider" type="range" min="0" max="8" value="3" class="w-40 sm:w-52">
-                    <button id="cantor-play-btn" class="px-3.5 py-1.5 rounded-xl bg-amberAccent text-bgDeep font-semibold text-xs hover:opacity-90 transition">
-                        ▶ Étape +1
-                    </button>
-                </div>
+      <div class="card formula-card" style="border-left-color: var(--cyan);">
+        <div class="formula-math">
+          |f<sub>n</sub>(x)| ≤ g(x) ∈ L¹ &nbsp;⇒&nbsp; lim ∫ f<sub>n</sub> dμ = ∫ (lim f<sub>n</sub>) dμ
+        </div>
+        <div class="formula-note" id="m4-note">
+          Le <strong>pic fuyant</strong> n·1<sub>[0,1/n]</sub> converge vers 0 partout sur (0,1], mais son aire reste égale à <strong>1</strong> car aucune fonction intégrable g(x) ne le domine.
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group" id="m4-seq-group">
+          <button class="btn active" data-seq="spike">Pic fuyant n·1<sub>[0,1/n]</sub></button>
+          <button class="btn" data-seq="osc">Oscillation (Fatou)</button>
+          <button class="btn" data-seq="dom">Dominée valide x<sup>n</sup></button>
+        </div>
+        <div class="slider-wrap">
+          <span class="slider-label">n = <span class="slider-val" id="m4-n-val">6</span></span>
+          <input type="range" id="m4-n" min="1" max="40" value="6" />
+        </div>
+        <button class="btn-solid" id="m4-play">▶ Lecture</button>
+        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer;background:var(--surface-2);border:1px solid var(--border);padding:6px 12px;border-radius:10px;">
+          <input type="checkbox" id="m4-show-g" checked style="accent-color:var(--amber);" />
+          Afficher la dominante g(x)
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Graphe de f<sub>n</sub>(x) sur [0, 1]</div>
+            <span id="m4-dom-badge" class="pill pill-coral" style="margin:0;">Pas de dominante L¹</span>
+          </div>
+          <div class="canvas-box"><canvas id="c-tcd" height="300"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Suite des intégrales ∫ f<sub>n</sub>(x) dx</div>
+            <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">n = 1 … 40</span>
+          </div>
+          <div class="canvas-box"><canvas id="c-tcd-int" height="300"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="metric-card">
+          <div class="metric-k">∫ f<sub>n</sub>(x) dx</div>
+          <div class="metric-v t-cyan" id="m4-int-val">1.0000</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">∫ (lim f<sub>n</sub>)(x) dx</div>
+          <div class="metric-v t-amber" id="m4-lim-val">0.0000</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-k">Statut du TCD</div>
+          <div class="metric-v t-coral" id="m4-status" style="font-size:17px;">✗ Échoue (1 ≠ 0)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         MODULE 5 : GÉOMÉTRIE DE LA MESURE
+    ============================================================ -->
+    <section id="m5" class="module-panel">
+      <div class="module-header">
+        <div>
+          <span class="pill pill-coral">Module 05 • Recouvrement dyadique</span>
+          <h1 class="mod-title">Géométrie de la Mesure</h1>
+          <p class="mod-sub"><strong>Dessinez à main levée</strong> une forme fermée sur le plan (ou choisissez un préréglage), puis affinez la grille dyadique pour encadrer la mesure entre <strong>μ<sub>*</sub>(E)</strong> et <strong>μ<sup>*</sup>(E)</strong>.</p>
+        </div>
+      </div>
+
+      <div class="card formula-card" style="border-left-color: var(--coral);">
+        <div class="formula-math">
+          μ<sub>*</sub>(E) ≤ μ(E) ≤ μ<sup>*</sup>(E) &nbsp;&nbsp;|&nbsp;&nbsp; Écart = μ(∂E) → 0
+        </div>
+        <div class="formula-note">
+          Les carrés strictement intérieurs (<strong>émeraude</strong>) donnent la mesure intérieure. En ajoutant les carrés qui touchent la frontière (<strong>ambre</strong>), on obtient la mesure extérieure.
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="btn-group">
+          <button class="btn" data-shape="circle">Cercle</button>
+          <button class="btn" data-shape="star">Étoile</button>
+          <button class="btn" data-shape="ring">Anneau</button>
+          <button class="btn" data-shape="blobs">Taches</button>
+        </div>
+        <div class="slider-wrap">
+          <span class="slider-label">Niveau dyadique k = <span class="slider-val t-amber" id="m5-level-val">4</span> (<span id="m5-grid-n">16×16</span>)</span>
+          <input type="range" id="m5-level" min="1" max="6" value="4" />
+        </div>
+        <button class="btn-coral" id="m5-clear">Effacer le dessin</button>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--coral);"></span> Plan de mesure [0, 1]² — Dessinez ici</div>
+            <div style="display:flex;gap:10px;font-size:11px;">
+              <span style="color:var(--emerald);">■ Intérieur μ<sub>*</sub></span>
+              <span style="color:var(--amber);">■ Bord ∂E</span>
             </div>
+          </div>
+          <div class="canvas-box"><canvas id="c-geo" height="390" style="cursor:crosshair;touch-action:none;"></canvas></div>
+        </div>
 
-            <!-- Main Cantor Canvas -->
-            <div class="glass-card p-4 sm:p-6">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-medium text-slate-400">Empilement des niveaux n = 0 à <span id="cantor-max-label" class="text-white">3</span> sur le segment [0, 1]</span>
-                    <div class="flex items-center gap-4 text-xs">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm bg-amberAccent inline-block"></span> Restant (Cantor)</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded-sm bg-coralAccent/40 border border-coralAccent/60 inline-block"></span> Retiré</span>
-                    </div>
-                </div>
-                <div class="bg-bgDeep rounded-xl border border-cardBorder overflow-hidden">
-                    <canvas id="canvas-cantor" height="310"></canvas>
-                </div>
-            </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="metric-card">
+            <div class="metric-k">Mesure intérieure μ<sub>*</sub>(E)</div>
+            <div class="metric-v t-emerald" id="m5-inner">0.0000</div>
+            <div class="metric-sub" id="m5-inner-cnt">0 carrés strictement inclus</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-k">Mesure extérieure μ<sup>*</sup>(E)</div>
+            <div class="metric-v t-amber" id="m5-outer">0.0000</div>
+            <div class="metric-sub" id="m5-outer-cnt">0 carrés recouvrants</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-k">Écart (Mesure du bord)</div>
+            <div class="metric-v t-coral" id="m5-gap">0.0000</div>
+            <div class="progress-bar"><div class="progress-fill" id="m5-gap-bar" style="background:var(--coral);width:0%;"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-k">Critère de Jordan / Lebesgue</div>
+            <div id="m5-status" class="metric-v t-emerald" style="font-size:16px;">Mesurable (écart faible)</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <!-- Animated Counters & Gauges -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-card p-4 space-y-2">
-                    <div class="text-xs text-slate-400 uppercase tracking-wider">Segments restants</div>
-                    <div id="cantor-segments" class="font-mono text-2xl font-bold text-cyanAccent glow-cyan">8</div>
-                    <div class="text-xs text-slate-500 font-mono">Formule : 2ⁿ</div>
-                </div>
+  </main>
 
-                <div class="glass-card p-4 space-y-2">
-                    <div class="text-xs text-slate-400 uppercase tracking-wider">Longueur retirée à l'étape n</div>
-                    <div id="cantor-removed-step" class="font-mono text-2xl font-bold text-coralAccent glow-coral">0.1481</div>
-                    <div class="text-xs text-slate-500 font-mono">Formule : (2ⁿ⁻¹) / 3ⁿ</div>
-                </div>
+  <!-- Global Tooltip -->
+  <div class="canvas-tooltip" id="tooltip"></div>
 
-                <div class="glass-card p-4 space-y-2">
-                    <div class="flex justify-between text-xs text-slate-400 uppercase tracking-wider">
-                        <span>Total retiré</span>
-                        <span id="cantor-removed-pct" class="text-coralAccent font-mono">70.4%</span>
-                    </div>
-                    <div id="cantor-removed-total" class="font-mono text-2xl font-bold text-white">0.7037</div>
-                    <div class="w-full h-2 bg-bgDeep rounded-full overflow-hidden">
-                        <div id="cantor-bar-removed" class="h-full bg-gradient-to-r from-coralAccent/70 to-coralAccent transition-all duration-300" style="width: 70.4%"></div>
-                    </div>
-                </div>
+<script>
+(() => {
+  // ==========================================================
+  // UTILITIES & NAVIGATION
+  // ==========================================================
+  const tooltip = document.getElementById('tooltip');
+  function showTip(x, y, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+    const rect = tooltip.getBoundingClientRect();
+    let left = x + 14, top = y - 14;
+    if (left + rect.width > window.innerWidth - 10) left = x - rect.width - 14;
+    if (top + rect.height > window.innerHeight - 10) top = window.innerHeight - rect.height - 10;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = Math.max(8, top) + 'px';
+  }
+  function hideTip() { tooltip.style.display = 'none'; }
 
-                <div class="glass-card p-4 space-y-2">
-                    <div class="flex justify-between text-xs text-slate-400 uppercase tracking-wider">
-                        <span>Mesure restante μ(Cₙ)</span>
-                        <span id="cantor-remain-pct" class="text-amberAccent font-mono">29.6%</span>
-                    </div>
-                    <div id="cantor-remain-val" class="font-mono text-2xl font-bold text-amberAccent glow-amber">0.2963</div>
-                    <div class="w-full h-2 bg-bgDeep rounded-full overflow-hidden">
-                        <div id="cantor-bar-remain" class="h-full bg-gradient-to-r from-amberAccent/70 to-amberAccent transition-all duration-300" style="width: 29.6%"></div>
-                    </div>
-                </div>
-            </div>
-        </section>
+  function fitCanvas(canvas, logicalH) {
+    const parent = canvas.parentElement;
+    const w = Math.max(260, Math.floor(parent.clientWidth));
+    const h = logicalH;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
 
-        <!-- =========================================================
-             MODULE 3 : TRIBU (σ-ALGÈBRE) INTERACTIVE
-        ========================================================== -->
-        <section id="tab-tribu" class="module-panel hidden space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldAccent/10 border border-emeraldAccent/30 text-emeraldAccent text-xs font-medium mb-2">
-                        Module 3 • Structure des événements mesurables
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Tribu (σ-algèbre) Interactive</h2>
-                    <p class="text-sm text-slate-400 mt-1 max-w-2xl">
-                        Sur l'univers fini <span class="font-mono text-white">Ω = {A, B, C, D}</span>, sélectionnez des sous-ensembles générateurs <span class="text-emeraldAccent font-medium">G</span>.
-                        L'application construit instantanément la plus petite tribu <span class="font-mono text-cyanAccent">σ(G)</span>.
-                    </p>
-                </div>
+  let activeModule = 'm1';
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('open');
+  });
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+  });
 
-                <div class="flex flex-wrap gap-2">
-                    <button id="tribu-preset-trivial" class="px-3 py-1.5 rounded-lg bg-cardDark border border-cardBorder text-xs text-slate-300 hover:border-cyanAccent transition">Triviale</button>
-                    <button id="tribu-preset-ab" class="px-3 py-1.5 rounded-lg bg-cardDark border border-cardBorder text-xs text-slate-300 hover:border-cyanAccent transition">G = {{A, B}}</button>
-                    <button id="tribu-preset-all" class="px-3 py-1.5 rounded-lg bg-cardDark border border-cardBorder text-xs text-slate-300 hover:border-cyanAccent transition">Discrète (16)</button>
-                    <button id="tribu-clear" class="px-3 py-1.5 rounded-lg bg-coralAccent/10 border border-coralAccent/30 text-xs text-coralAccent hover:bg-coralAccent/20 transition">Réinitialiser</button>
-                </div>
-            </div>
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeModule = btn.dataset.module;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(activeModule).classList.add('active');
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+      setTimeout(() => renderActive(), 20);
+    });
+  });
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left: Universe Builder -->
-                <div class="lg:col-span-5 glass-card p-5 space-y-5">
-                    <div>
-                        <h3 class="text-sm font-semibold text-white mb-1">1. Composez un sous-ensemble de Ω</h3>
-                        <p class="text-xs text-slate-400 mb-3">Cliquez sur les blocs pour les inclure, puis ajoutez-le aux générateurs.</p>
-                        <div class="grid grid-cols-4 gap-3" id="tribu-blocks">
-                            <button data-bit="1" class="omega-block h-20 rounded-xl border-2 border-cardBorder bg-bgDeep flex flex-col items-center justify-center gap-1 transition hover:scale-105">
-                                <span class="text-xl font-bold text-cyanAccent">A</span>
-                                <span class="text-[10px] text-slate-500">bit 0</span>
-                            </button>
-                            <button data-bit="2" class="omega-block h-20 rounded-xl border-2 border-cardBorder bg-bgDeep flex flex-col items-center justify-center gap-1 transition hover:scale-105">
-                                <span class="text-xl font-bold text-emeraldAccent">B</span>
-                                <span class="text-[10px] text-slate-500">bit 1</span>
-                            </button>
-                            <button data-bit="4" class="omega-block h-20 rounded-xl border-2 border-cardBorder bg-bgDeep flex flex-col items-center justify-center gap-1 transition hover:scale-105">
-                                <span class="text-xl font-bold text-amberAccent">C</span>
-                                <span class="text-[10px] text-slate-500">bit 2</span>
-                            </button>
-                            <button data-bit="8" class="omega-block h-20 rounded-xl border-2 border-cardBorder bg-bgDeep flex flex-col items-center justify-center gap-1 transition hover:scale-105">
-                                <span class="text-xl font-bold text-coralAccent">D</span>
-                                <span class="text-[10px] text-slate-500">bit 3</span>
-                            </button>
-                        </div>
-                        <button id="tribu-add-gen" class="mt-4 w-full py-2.5 rounded-xl bg-emeraldAccent text-bgDeep font-semibold text-sm hover:opacity-90 transition shadow-lg shadow-emeraldAccent/15">
-                            + Ajouter { <span id="tribu-current-label">∅</span> } aux générateurs G
-                        </button>
-                    </div>
+  function renderActive() {
+    if (activeModule === 'm1') drawM1();
+    if (activeModule === 'm2') drawM2();
+    if (activeModule === 'm4') drawM4();
+    if (activeModule === 'm5') drawM5();
+  }
+  window.addEventListener('resize', () => renderActive());
 
-                    <div class="pt-4 border-t border-cardBorder">
-                        <h3 class="text-sm font-semibold text-white mb-2">Générateurs G sélectionnés</h3>
-                        <div id="tribu-gen-list" class="flex flex-wrap gap-2 min-h-[36px]">
-                            <span class="text-xs text-slate-500 italic">Aucun générateur (tribu triviale {∅, Ω})</span>
-                        </div>
-                    </div>
+  // ==========================================================
+  // MODULE 1: RIEMANN VS LEBESGUE
+  // ==========================================================
+  const m1 = {
+    fn: 'sq', mode: 'split', n: 10, playing: false, lastTick: 0,
+    hoverR: -1, hoverL: -1
+  };
+  const cR = document.getElementById('c-riemann');
+  const cL = document.getElementById('c-lebesgue');
 
-                    <!-- Axioms Check -->
-                    <div class="pt-4 border-t border-cardBorder space-y-2">
-                        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Vérification des 3 axiomes</h3>
-                        <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-bgDeep border border-emeraldAccent/30">
-                            <span class="text-slate-200">1. ∅ et Ω présents</span>
-                            <span class="text-emeraldAccent font-bold">✓ Valide</span>
-                        </div>
-                        <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-bgDeep border border-emeraldAccent/30">
-                            <span class="text-slate-200">2. Stable par complémentaire (Eᶜ ∈ σ)</span>
-                            <span class="text-emeraldAccent font-bold">✓ Valide</span>
-                        </div>
-                        <div class="flex items-center justify-between text-xs p-2 rounded-lg bg-bgDeep border border-emeraldAccent/30">
-                            <span class="text-slate-200">3. Stable par union (E ∪ F ∈ σ)</span>
-                            <span class="text-emeraldAccent font-bold">✓ Valide</span>
-                        </div>
-                    </div>
-                </div>
+  function evalM1(x, fn) {
+    if (fn === 'sq') return x * x;
+    if (fn === 'sin') return Math.sin(Math.PI * x) + 0.6;
+    if (fn === 'abs') return Math.abs(x - 0.5) + 0.3;
+    if (fn === 'osc') return 0.75 + 0.45 * Math.sin(1 / (x + 0.06)) * (x + 0.25);
+    if (fn === 'dirichlet') {
+      // Visual representation: 1 on a dense set of rationals, 0 elsewhere
+      const q = Math.round(x * 120);
+      return (Math.abs(x * 120 - q) < 0.08 && q % 3 === 0) ? 1.0 : 0.0;
+    }
+    return x * x;
+  }
 
-                <!-- Right: Generated Sigma Algebra -->
-                <div class="lg:col-span-7 glass-card p-5 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="text-base font-semibold text-white">Plus petite tribu engendrée σ(G)</h3>
-                            <p class="text-xs text-slate-400">Chaque vignette représente un sous-ensemble mesurable de Ω</p>
-                        </div>
-                        <div class="px-3 py-1 rounded-full bg-cyanAccent/15 border border-cyanAccent/40 font-mono text-xs text-cyanAccent font-bold">
-                            <span id="tribu-count">2</span> / 16 sous-ensembles
-                        </div>
-                    </div>
+  function maxYFor(fn) {
+    if (fn === 'sin') return 1.8;
+    if (fn === 'osc') return 1.5;
+    if (fn === 'dirichlet') return 1.25;
+    return 1.15;
+  }
 
-                    <div id="tribu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 content-start">
-                        <!-- Mini-grids injected via JS -->
-                    </div>
-                </div>
-            </div>
-        </section>
+  function exactM1(fn) {
+    if (fn === 'sq') return 1 / 3;
+    if (fn === 'sin') return 2 / Math.PI + 0.6;
+    if (fn === 'abs') return 0.55;
+    if (fn === 'dirichlet') return 0.0;
+    // High-res midpoint rule for regularized sin(1/x)
+    const S = 4000; let s = 0;
+    for (let i = 0; i < S; i++) s += evalM1((i + 0.5) / S, fn);
+    return s / S;
+  }
 
-        <!-- =========================================================
-             MODULE 4 : GÉOMÉTRIE DE LA MESURE
-        ========================================================== -->
-        <section id="tab-geometrie" class="module-panel hidden space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coralAccent/10 border border-coralAccent/30 text-coralAccent text-xs font-medium mb-2">
-                        Module 4 • Additivité & inclusion-exclusion
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Géométrie de la Mesure</h2>
-                    <p class="text-sm text-slate-400 mt-1 max-w-2xl">
-                        Déplacez les rectangles <span class="text-cyanAccent font-medium">A</span> et <span class="text-coralAccent font-medium">B</span> directement sur le plan (ou utilisez les boutons) pour observer le passage de la <span class="text-amberAccent">sous-additivité</span> à l'<span class="text-emeraldAccent">additivité stricte</span>.
-                    </p>
-                </div>
+  function drawAxes1(ctx, pad, pw, ph, maxY) {
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph * (1 - i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(((maxY * i) / 4).toFixed(2), pad.l - 6, y + 3);
+    }
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+    ['0', '0.25', '0.5', '0.75', '1'].forEach((lbl, i) => {
+      ctx.fillText(lbl, pad.l + (pw * i) / 4, pad.t + ph + 16);
+    });
+  }
 
-                <div class="flex items-center gap-2">
-                    <button id="geo-disjoint-btn" class="px-3.5 py-2 rounded-xl bg-emeraldAccent/15 border border-emeraldAccent/40 text-emeraldAccent text-xs font-semibold hover:bg-emeraldAccent/25 transition">
-                        Rendre disjoints
-                    </button>
-                    <button id="geo-overlap-btn" class="px-3.5 py-2 rounded-xl bg-amberAccent/15 border border-amberAccent/40 text-amberAccent text-xs font-semibold hover:bg-amberAccent/25 transition">
-                        Chevauchement
-                    </button>
-                </div>
-            </div>
-
-            <!-- Interactive Formula Banner -->
-            <div class="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-center gap-3 sm:gap-5 font-mono text-base sm:text-xl">
-                <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white">
-                    μ(A ∪ B) = <span id="geo-union-val" class="font-bold text-amberAccent glow-amber">0</span>
-                </span>
-                <span class="text-slate-500">=</span>
-                <span class="px-3 py-1.5 rounded-lg bg-cyanAccent/10 border border-cyanAccent/30 text-cyanAccent">
-                    μ(A) <span id="geo-a-val" class="font-bold">0</span>
-                </span>
-                <span class="text-slate-500">+</span>
-                <span class="px-3 py-1.5 rounded-lg bg-coralAccent/10 border border-coralAccent/30 text-coralAccent">
-                    μ(B) <span id="geo-b-val" class="font-bold">0</span>
-                </span>
-                <span class="text-slate-500">−</span>
-                <span class="px-3 py-1.5 rounded-lg bg-emeraldAccent/10 border border-emeraldAccent/30 text-emeraldAccent">
-                    μ(A ∩ B) <span id="geo-inter-val" class="font-bold">0</span>
-                </span>
-            </div>
-
-            <!-- Interactive Plane Canvas -->
-            <div class="glass-card p-4 sm:p-5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="text-slate-400">Glissez-déposez les rectangles <strong class="text-cyanAccent">A</strong> ou <strong class="text-coralAccent">B</strong> dans le plan.</span>
-                    <span id="geo-status-badge" class="px-3 py-1 rounded-full font-semibold bg-amberAccent/15 text-amberAccent border border-amberAccent/30">
-                        Sous-additif : μ(A ∪ B) &lt; μ(A) + μ(B)
-                    </span>
-                </div>
-                <div class="bg-bgDeep rounded-xl border border-cardBorder overflow-hidden touch-none">
-                    <canvas id="canvas-geo" height="360" class="cursor-grab active:cursor-grabbing"></canvas>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-cardBorder py-4 text-center text-xs text-slate-500">
-        Théorie de la Mesure — Visualisation Interactive • Conçu pour une intuition immédiate
-    </footer>
-
-    <!-- =========================================================
-         JAVASCRIPT LOGIC
-    ========================================================== -->
-    <script>
-        // ==========================================
-        // 1. TAB NAVIGATION
-        // ==========================================
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const panels = document.querySelectorAll('.module-panel');
-        let activeTab = 'riemann-lebesgue';
-
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.dataset.tab;
-                activeTab = target;
-
-                tabBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                panels.forEach(p => p.classList.add('hidden'));
-                document.getElementById(`tab-${target}`).classList.remove('hidden');
-
-                // Resize/redraw canvas when switching tabs
-                setTimeout(() => {
-                    if (target === 'riemann-lebesgue') drawRL();
-                    if (target === 'cantor') drawCantor();
-                    if (target === 'geometrie') drawGeo();
-                }, 20);
-            });
-        });
-
-        // Utility: HiDPI Canvas Setup
-        function setupCanvas(canvas, logicalHeight) {
-            const rect = canvas.parentElement.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            const w = Math.max(300, rect.width);
-            const h = logicalHeight;
-            canvas.width = w * dpr;
-            canvas.height = h * dpr;
-            canvas.style.width = w + 'px';
-            canvas.style.height = h + 'px';
-            const ctx = canvas.getContext('2d');
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            return { ctx, w, h };
+  function drawCurve1(ctx, pad, pw, ph, maxY, fn) {
+    if (fn === 'dirichlet') {
+      // Draw dense baseline at 0 and spikes at rationals
+      ctx.fillStyle = '#fb7185';
+      for (let i = 0; i <= 120; i++) {
+        if (i % 3 === 0) {
+          const sx = pad.l + (i / 120) * pw;
+          const sy = pad.t + ph - (1 / maxY) * ph;
+          ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2); ctx.fill();
         }
+      }
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(pad.l, pad.t + ph - 2, pw, 3);
+      return;
+    }
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    const S = 500;
+    for (let i = 0; i <= S; i++) {
+      const x = i / S;
+      const y = evalM1(x, fn);
+      const sx = pad.l + x * pw;
+      const sy = pad.t + ph - (y / maxY) * ph;
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+  }
 
-        // ==========================================
-        // 2. MODULE 1: RIEMANN VS LEBESGUE
-        // ==========================================
-        const rlSlider = document.getElementById('rl-slider');
-        const rlNVal = document.getElementById('rl-n-val');
-        const rlFuncBtns = document.querySelectorAll('.func-btn');
-        const rlAnimateBtn = document.getElementById('rl-animate-btn');
-        const rlAnimateIcon = document.getElementById('rl-animate-icon');
-        const riemannAreaEl = document.getElementById('riemann-area');
-        const lebesgueAreaEl = document.getElementById('lebesgue-area');
-        const exactAreaEl = document.getElementById('rl-exact-area');
-        const rlInsightEl = document.getElementById('rl-insight');
+  function drawM1() {
+    const n = m1.n, fn = m1.fn, maxY = maxYFor(fn);
+    const pad = { l: 42, r: 16, t: 18, b: 28 };
+    const exact = exactM1(fn);
 
-        let currentFunc = 'smooth';
-        let rlAnimating = false;
-        let rlAnimTimer = null;
+    // Riemann
+    const rGrid = document.getElementById('m1-canvas-grid');
+    const lCard = document.getElementById('m1-lebesgue-card');
+    if (m1.mode === 'overlay') {
+      rGrid.className = '';
+      lCard.style.display = 'none';
+    } else {
+      rGrid.className = 'grid-2';
+      lCard.style.display = 'block';
+    }
 
-        function evalFunc(x, type) {
-            if (type === 'smooth') {
-                // Smooth bell + wave
-                return 0.15 + 0.72 * Math.pow(Math.sin(Math.PI * x), 1.4) + 0.1 * Math.sin(3 * Math.PI * x);
-            } else if (type === 'step') {
-                if (x < 0.25) return 0.22;
-                if (x < 0.55) return 0.85;
-                if (x < 0.78) return 0.42;
-                return 0.68;
-            } else {
-                // Dirichlet-like oscillating on fine grid
-                const idx = Math.floor(x * 120);
-                return (idx % 2 === 0) ? 0.85 : 0.20;
-            }
+    const R = fitCanvas(cR, 330);
+    const pwR = R.w - pad.l - pad.r, phR = R.h - pad.t - pad.b;
+    R.ctx.clearRect(0, 0, R.w, R.h);
+    drawAxes1(R.ctx, pad, pwR, phR, maxY);
+
+    let rSum = 0;
+    const dx = 1 / n;
+    for (let i = 0; i < n; i++) {
+      const xMid = (i + 0.5) * dx;
+      const yVal = fn === 'dirichlet' ? ((i % 2 === 0) ? 1 : 0) : evalM1(xMid, fn);
+      rSum += yVal * dx;
+      const sx = pad.l + i * dx * pwR;
+      const sw = dx * pwR;
+      const sh = (yVal / maxY) * phR;
+      const sy = pad.t + phR - sh;
+      const hot = (m1.hoverR === i);
+      R.ctx.fillStyle = hot ? 'rgba(56,189,248,0.52)' : 'rgba(56,189,248,0.22)';
+      R.ctx.strokeStyle = hot ? '#7dd3fc' : 'rgba(56,189,248,0.75)';
+      R.ctx.lineWidth = hot ? 2 : 0.9;
+      R.ctx.fillRect(sx, sy, sw, sh);
+      R.ctx.strokeRect(sx, sy, sw, sh);
+    }
+
+    // If overlay mode, draw Lebesgue on top of R canvas
+    let lSum = 0;
+    const fine = 500;
+    const dy = maxY / n;
+    const lebesgueData = [];
+    for (let k = 0; k < n; k++) {
+      const yLow = k * dy, yHigh = (k + 1) * dy;
+      let cnt = 0;
+      if (fn !== 'dirichlet') {
+        for (let j = 0; j < fine; j++) {
+          if (evalM1((j + 0.5) / fine, fn) >= yLow) cnt++;
         }
+      }
+      const meas = fn === 'dirichlet' ? (k === 0 ? 1 : 0) : cnt / fine;
+      if (fn !== 'dirichlet') lSum += meas * dy;
+      lebesgueData.push({ yLow, yHigh, meas });
+    }
+    if (fn === 'dirichlet') lSum = 0;
 
-        function getExactArea(type) {
-            if (type === 'step') {
-                return 0.25 * 0.22 + 0.30 * 0.85 + 0.23 * 0.42 + 0.22 * 0.68;
-            }
-            if (type === 'dirichlet') {
-                return 0.5 * 0.85 + 0.5 * 0.20; // 0.525
-            }
-            // High-res integral for smooth
-            const samples = 2000;
-            let sum = 0;
-            for (let i = 0; i < samples; i++) {
-                sum += evalFunc((i + 0.5) / samples, type);
-            }
-            return sum / samples;
+    if (m1.mode === 'overlay') {
+      lebesgueData.forEach((sl, k) => {
+        const yTop = pad.t + phR - (sl.yHigh / maxY) * phR;
+        const sh = (dy / maxY) * phR;
+        R.ctx.strokeStyle = 'rgba(52,211,153,0.45)';
+        R.ctx.lineWidth = 1;
+        R.ctx.beginPath(); R.ctx.moveTo(pad.l, yTop); R.ctx.lineTo(pad.l + pwR, yTop); R.ctx.stroke();
+        if (sl.meas > 0 && fn !== 'dirichlet') {
+          R.ctx.fillStyle = 'rgba(52,211,153,0.16)';
+          R.ctx.fillRect(pad.l, yTop, sl.meas * pwR, sh);
         }
+      });
+    }
+    drawCurve1(R.ctx, pad, pwR, phR, maxY, fn);
 
-        function drawRL() {
-            const N = parseInt(rlSlider.value, 10);
-            rlNVal.textContent = N;
+    // Separate Lebesgue canvas
+    if (m1.mode === 'split') {
+      const L = fitCanvas(cL, 330);
+      const pwL = L.w - pad.l - pad.r, phL = L.h - pad.t - pad.b;
+      L.ctx.clearRect(0, 0, L.w, L.h);
+      drawAxes1(L.ctx, pad, pwL, phL, maxY);
 
-            const pad = { l: 42, r: 18, t: 22, b: 32 };
-            const samples = 600;
-            const exact = getExactArea(currentFunc);
-            exactAreaEl.textContent = exact.toFixed(4);
-
-            // Insight text
-            if (currentFunc === 'smooth') {
-                rlInsightEl.innerHTML = `<span class="font-semibold text-amberAccent">Intuition :</span> Sur une fonction lisse, Riemann (tranches verticales) et Lebesgue (tranches horizontales) convergent vers la même aire exacte.`;
-            } else if (currentFunc === 'step') {
-                rlInsightEl.innerHTML = `<span class="font-semibold text-emeraldAccent">Avantage Lebesgue :</span> Une fonction en escalier n'a que 4 niveaux distincts ! Lebesgue la mesure exactement dès que les paliers sont isolés.`;
-            } else {
-                rlInsightEl.innerHTML = `<span class="font-semibold text-coralAccent">Là où Riemann échoue :</span> Sur une fonction très oscillante (type Dirichlet), Riemann est piégé par ses échantillons verticaux alors que Lebesgue regroupe simplement les valeurs hautes (0.85) et basses (0.20).`;
+      lebesgueData.forEach((sl, k) => {
+        const yTop = pad.t + phL - (sl.yHigh / maxY) * phL;
+        const sh = (dy / maxY) * phL;
+        const hot = (m1.hoverL === k);
+        L.ctx.fillStyle = hot ? 'rgba(52,211,153,0.14)' : (k % 2 === 0 ? 'rgba(52,211,153,0.03)' : 'transparent');
+        L.ctx.fillRect(pad.l, yTop, pwL, sh);
+        if (fn !== 'dirichlet') {
+          for (let j = 0; j < fine; j++) {
+            const x = (j + 0.5) / fine;
+            if (evalM1(x, fn) >= sl.yLow) {
+              L.ctx.fillStyle = hot ? 'rgba(52,211,153,0.58)' : 'rgba(52,211,153,0.26)';
+              L.ctx.fillRect(pad.l + j / fine * pwL, yTop, Math.max(1.2, pwL / fine), sh);
             }
-
-            // --- RIEMANN CANVAS ---
-            const cR = document.getElementById('canvas-riemann');
-            const { ctx: ctxR, w: wR, h: hR } = setupCanvas(cR, 320);
-            const plotWR = wR - pad.l - pad.r;
-            const plotHR = hR - pad.t - pad.b;
-
-            ctxR.clearRect(0, 0, wR, hR);
-            drawAxes(ctxR, pad, plotWR, plotHR);
-
-            // Riemann rectangles
-            let rSum = 0;
-            const dx = 1 / N;
-            for (let i = 0; i < N; i++) {
-                const xMid = (i + 0.5) * dx;
-                const yVal = evalFunc(xMid, currentFunc);
-                rSum += yVal * dx;
-
-                const rx = pad.l + i * dx * plotWR;
-                const rw = dx * plotWR;
-                const rh = yVal * plotHR;
-                const ry = pad.t + plotHR - rh;
-
-                ctxR.fillStyle = 'rgba(56, 189, 248, 0.25)';
-                ctxR.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-                ctxR.lineWidth = 1;
-                ctxR.fillRect(rx, ry, rw, rh);
-                ctxR.strokeRect(rx, ry, rw, rh);
-            }
-            riemannAreaEl.textContent = rSum.toFixed(4);
-            drawFunctionCurve(ctxR, pad, plotWR, plotHR, currentFunc, samples, '#e2e8f0');
-
-            // --- LEBESGUE CANVAS ---
-            const cL = document.getElementById('canvas-lebesgue');
-            const { ctx: ctxL, w: wL, h: hL } = setupCanvas(cL, 320);
-            const plotWL = wL - pad.l - pad.r;
-            const plotHL = hL - pad.t - pad.b;
-
-            ctxL.clearRect(0, 0, wL, hL);
-            drawAxes(ctxL, pad, plotWL, plotHL);
-
-            // Lebesgue horizontal slices on y in [0, 1]
-            const dy = 1 / N;
-            let lSum = 0;
-            const fine = 400;
-            const dxFine = 1 / fine;
-
-            for (let k = 0; k < N; k++) {
-                const yLow = k * dy;
-                const yHigh = (k + 1) * dy;
-                const yScreenTop = pad.t + plotHL - yHigh * plotHL;
-                const sliceH = dy * plotHL;
-
-                // Subtle horizontal grid band
-                ctxL.fillStyle = k % 2 === 0 ? 'rgba(52, 211, 153, 0.04)' : 'rgba(52, 211, 153, 0.01)';
-                ctxL.fillRect(pad.l, yScreenTop, plotWL, sliceH);
-
-                // Count measure of { x : f(x) >= yLow }
-                let count = 0;
-                for (let j = 0; j < fine; j++) {
-                    const x = (j + 0.5) * dxFine;
-                    if (evalFunc(x, currentFunc) >= yLow) {
-                        count++;
-                        const sx = pad.l + j * dxFine * plotWL;
-                        const sw = Math.max(1.2, dxFine * plotWL);
-                        ctxL.fillStyle = 'rgba(52, 211, 153, 0.28)';
-                        ctxL.fillRect(sx, yScreenTop, sw, sliceH);
-                    }
-                }
-                const measure = count / fine;
-                lSum += measure * dy;
-
-                // Horizontal level line
-                ctxL.strokeStyle = 'rgba(52, 211, 153, 0.45)';
-                ctxL.lineWidth = 0.8;
-                ctxL.beginPath();
-                ctxL.moveTo(pad.l, yScreenTop);
-                ctxL.lineTo(pad.l + plotWL, yScreenTop);
-                ctxL.stroke();
-            }
-            lebesgueAreaEl.textContent = lSum.toFixed(4);
-            drawFunctionCurve(ctxL, pad, plotWL, plotHL, currentFunc, samples, '#e2e8f0');
+          }
         }
+        L.ctx.strokeStyle = hot ? '#6ee7b7' : 'rgba(52,211,153,0.42)';
+        L.ctx.lineWidth = hot ? 1.8 : 0.7;
+        L.ctx.beginPath(); L.ctx.moveTo(pad.l, yTop); L.ctx.lineTo(pad.l + pwL, yTop); L.ctx.stroke();
+      });
+      drawCurve1(L.ctx, pad, pwL, phL, maxY, fn);
+    }
 
-        function drawAxes(ctx, pad, plotW, plotH) {
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(pad.l, pad.t);
-            ctx.lineTo(pad.l, pad.t + plotH);
-            ctx.lineTo(pad.l + plotW, pad.t + plotH);
-            ctx.stroke();
+    // Update metrics
+    document.getElementById('m1-r-sum').textContent = fn === 'dirichlet' ? 'Indéterminé' : rSum.toFixed(4);
+    document.getElementById('m1-l-sum').textContent = lSum.toFixed(4);
+    document.getElementById('m1-exact').textContent = exact.toFixed(4);
+    document.getElementById('m1-err').textContent = fn === 'dirichlet'
+      ? `0.000 / —`
+      : `${Math.abs(lSum - exact).toFixed(4)} / ${Math.abs(rSum - exact).toFixed(4)}`;
 
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '11px JetBrains Mono, monospace';
-            ctx.textAlign = 'right';
-            ctx.fillText('1.0', pad.l - 6, pad.t + 4);
-            ctx.fillText('0.5', pad.l - 6, pad.t + plotH / 2 + 4);
-            ctx.fillText('0.0', pad.l - 6, pad.t + plotH + 4);
+    const intuition = document.getElementById('m1-intuition');
+    if (fn === 'dirichlet') {
+      intuition.innerHTML = `<strong style="color:var(--coral);">Riemann échoue :</strong> les sommes supérieures valent 1 et inférieures 0. <strong style="color:var(--emerald);">Lebesgue réussit :</strong> les rationnels ℚ sont dénombrables donc de mesure nulle μ(ℚ)=0, d'où ∫1<sub>ℚ</sub>dμ = 0.`;
+    } else if (fn === 'osc') {
+      intuition.innerHTML = `Même avec des oscillations rapides près de 0, Lebesgue regroupe efficacement les points ayant la même hauteur f(x) ≈ y<sub>k</sub>.`;
+    } else {
+      intuition.innerHTML = `Pour une fonction continue, les deux intégrales convergent vers <strong>${exact.toFixed(4)}</strong> lorsque n augmente. Survolez les barres pour voir leur contribution.`;
+    }
 
-            ctx.textAlign = 'center';
-            ctx.fillText('0', pad.l, pad.t + plotH + 18);
-            ctx.fillText('0.5', pad.l + plotW / 2, pad.t + plotH + 18);
-            ctx.fillText('1', pad.l + plotW, pad.t + plotH + 18);
+    // Store for hover
+    m1._lebesgueData = lebesgueData;
+    m1._pad = pad; m1._maxY = maxY;
+  }
+
+  // Hover events M1
+  cR.addEventListener('mousemove', e => {
+    const rect = cR.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const pad = m1._pad; if (!pad) return;
+    const pw = rect.width - pad.l - pad.r, ph = rect.height - pad.t - pad.b;
+    if (mx < pad.l || mx > pad.l + pw || my < pad.t || my > pad.t + ph) { m1.hoverR = -1; hideTip(); drawM1(); return; }
+    const idx = Math.min(m1.n - 1, Math.max(0, Math.floor(((mx - pad.l) / pw) * m1.n)));
+    m1.hoverR = idx;
+    const dx = 1 / m1.n, xMid = (idx + 0.5) * dx;
+    const yVal = m1.fn === 'dirichlet' ? ((idx % 2 === 0) ? 1 : 0) : evalM1(xMid, m1.fn);
+    showTip(e.clientX, e.clientY, `<span style="color:var(--cyan);">Riemann tranche #${idx + 1}</span><br>Δx = ${dx.toFixed(4)}<br>f(x) = ${yVal.toFixed(4)}<br>Aire = ${(dx * yVal).toFixed(5)}`);
+    drawM1();
+  });
+  cR.addEventListener('mouseleave', () => { m1.hoverR = -1; hideTip(); drawM1(); });
+
+  cL.addEventListener('mousemove', e => {
+    const rect = cL.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const pad = m1._pad; if (!pad || !m1._lebesgueData) return;
+    const pw = rect.width - pad.l - pad.r, ph = rect.height - pad.t - pad.b;
+    if (mx < pad.l || mx > pad.l + pw || my < pad.t || my > pad.t + ph) { m1.hoverL = -1; hideTip(); drawM1(); return; }
+    const frac = 1 - (my - pad.t) / ph;
+    const k = Math.min(m1.n - 1, Math.max(0, Math.floor(frac * m1.n)));
+    m1.hoverL = k;
+    const sl = m1._lebesgueData[k];
+    const dy = m1._maxY / m1.n;
+    showTip(e.clientX, e.clientY, `<span style="color:var(--emerald);">Lebesgue niveau #${k + 1}</span><br>y<sub>k</sub> = ${sl.yLow.toFixed(3)}<br>μ(E<sub>k</sub>) = ${sl.meas.toFixed(4)}<br>Contrib. = ${(sl.meas * dy).toFixed(5)}`);
+    drawM1();
+  });
+  cL.addEventListener('mouseleave', () => { m1.hoverL = -1; hideTip(); drawM1(); });
+
+  document.querySelectorAll('#m1-func-group .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m1-func-group .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m1.fn = b.dataset.fn; drawM1();
+  }));
+  document.querySelectorAll('#m1-mode-group .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m1-mode-group .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m1.mode = b.dataset.mode; drawM1();
+  }));
+  document.getElementById('m1-n').addEventListener('input', e => {
+    m1.n = parseInt(e.target.value, 10);
+    document.getElementById('m1-n-val').textContent = m1.n;
+    drawM1();
+  });
+  document.getElementById('m1-play').addEventListener('click', () => {
+    m1.playing = !m1.playing;
+    document.getElementById('m1-play').textContent = m1.playing ? '⏸ Pause' : '▶ Lecture';
+    if (m1.playing && m1.n >= 60) { m1.n = 2; document.getElementById('m1-n').value = 2; }
+  });
+
+  // ==========================================================
+  // MODULE 2: ENSEMBLE DE CANTOR
+  // ==========================================================
+  const m2 = { n: 4, zoom: 1, panX: 0, x: 0.25, dragging: false, lastX: 0, playing: false, lastTick: 0 };
+  const cCantor = document.getElementById('c-cantor');
+
+  function toTernary(x, digits = 10) {
+    let val = Math.min(0.999999999, Math.max(0, x));
+    let str = '', hasOne = false;
+    for (let i = 0; i < digits; i++) {
+      val *= 3;
+      const d = Math.floor(val);
+      val -= d;
+      if (d === 1) hasOne = true;
+      str += d;
+    }
+    return { str, hasOne };
+  }
+
+  function drawM2() {
+    const { ctx, w, h } = fitCanvas(cCantor, 330);
+    ctx.clearRect(0, 0, w, h);
+    const padL = 52, padR = 20, padT = 22, padB = 28;
+    const pw = w - padL - padR;
+
+    const toScreenX = x => padL + ((x - m2.panX) * m2.zoom) * pw;
+
+    const rows = m2.n + 1;
+    const rowH = Math.min(38, (h - padT - padB) / rows);
+    const barH = Math.max(10, rowH * 0.56);
+
+    let intervals = [[0, 1]];
+    for (let lvl = 0; lvl <= m2.n; lvl++) {
+      const y = padT + lvl * rowH + (rowH - barH) / 2;
+      // Label
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(`n=${lvl}`, padL - 10, y + barH * 0.72);
+
+      // Removed track
+      const x0 = Math.max(padL, toScreenX(0)), x1 = Math.min(padL + pw, toScreenX(1));
+      if (x1 > x0) {
+        ctx.fillStyle = 'rgba(251,113,133,0.13)';
+        ctx.fillRect(x0, y, x1 - x0, barH);
+      }
+
+      // Kept intervals
+      ctx.fillStyle = '#34d399';
+      for (const [a, b] of intervals) {
+        const sx = toScreenX(a), ex = toScreenX(b);
+        if (ex < padL || sx > padL + pw) continue;
+        const cx = Math.max(padL, sx), cw = Math.min(padL + pw, ex) - cx;
+        if (cw > 0) ctx.fillRect(cx, y, Math.max(1, cw), barH);
+      }
+
+      const next = [];
+      for (const [a, b] of intervals) {
+        const len = (b - a) / 3;
+        next.push([a, a + len], [b - len, b]);
+      }
+      intervals = next;
+    }
+
+    // Vertical line for x
+    const xx = toScreenX(m2.x);
+    if (xx >= padL && xx <= padL + pw) {
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xx, padT - 6); ctx.lineTo(xx, h - padB + 4); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`x=${m2.x.toFixed(3)}`, xx, h - 8);
+    }
+
+    // Metrics
+    const cnt = Math.pow(2, m2.n);
+    const unit = 1 / Math.pow(3, m2.n);
+    const rem = Math.pow(2 / 3, m2.n);
+    document.getElementById('m2-count').textContent = cnt.toLocaleString('fr-FR');
+    document.getElementById('m2-unit').textContent = unit.toFixed(5);
+    document.getElementById('m2-rem').textContent = rem.toFixed(4);
+    document.getElementById('m2-out').textContent = (1 - rem).toFixed(4);
+    document.getElementById('m2-bar-rem').style.width = (rem * 100) + '%';
+    document.getElementById('m2-bar-out').style.width = ((1 - rem) * 100) + '%';
+    document.getElementById('m2-zoom-label').textContent = m2.zoom.toFixed(1) + '×';
+
+    // Ternary explorer
+    const t = toTernary(m2.x, 12);
+    const colored = t.str.split('').map(ch => ch === '1'
+      ? `<span style="color:var(--coral);text-decoration:underline;">1</span>`
+      : `<span style="color:var(--emerald);">${ch}</span>`).join('');
+    document.getElementById('m2-ternary').innerHTML = `0.${colored}…`;
+    const st = document.getElementById('m2-cantor-status');
+    if (t.hasOne) {
+      st.className = 'pill pill-coral'; st.textContent = '✗ Exclu (contient un « 1 » en base 3)';
+    } else {
+      st.className = 'pill pill-emerald'; st.textContent = '✓ Appartient à l\'ensemble de Cantor (aucun « 1 »)';
+    }
+  }
+
+  document.getElementById('m2-n').addEventListener('input', e => {
+    m2.n = parseInt(e.target.value, 10);
+    document.getElementById('m2-n-val').textContent = m2.n;
+    drawM2();
+  });
+  document.getElementById('m2-play').addEventListener('click', () => {
+    m2.playing = !m2.playing;
+    document.getElementById('m2-play').textContent = m2.playing ? '⏸ Pause' : '▶ Animer';
+  });
+  document.getElementById('m2-zoom-in').addEventListener('click', () => {
+    m2.zoom = Math.min(27, m2.zoom * 1.8); drawM2();
+  });
+  document.getElementById('m2-zoom-out').addEventListener('click', () => {
+    m2.zoom = Math.max(1, m2.zoom / 1.8); m2.panX = Math.max(0, Math.min(1 - 1 / m2.zoom, m2.panX)); drawM2();
+  });
+  document.getElementById('m2-zoom-reset').addEventListener('click', () => {
+    m2.zoom = 1; m2.panX = 0; drawM2();
+  });
+  const syncX = val => {
+    m2.x = Math.min(1, Math.max(0, parseFloat(val) || 0));
+    document.getElementById('m2-x-slider').value = m2.x;
+    document.getElementById('m2-x-input').value = m2.x;
+    drawM2();
+  };
+  document.getElementById('m2-x-slider').addEventListener('input', e => syncX(e.target.value));
+  document.getElementById('m2-x-input').addEventListener('input', e => syncX(e.target.value));
+  cCantor.addEventListener('mousedown', e => { m2.dragging = true; m2.lastX = e.clientX; cCantor.style.cursor = 'grabbing'; });
+  window.addEventListener('mouseup', () => { m2.dragging = false; cCantor.style.cursor = 'grab'; });
+  window.addEventListener('mousemove', e => {
+    if (!m2.dragging) return;
+    const dx = e.clientX - m2.lastX; m2.lastX = e.clientX;
+    m2.panX = Math.max(0, Math.min(1 - 1 / m2.zoom, m2.panX - dx / (cCantor.clientWidth * m2.zoom)));
+    drawM2();
+  });
+
+  // ==========================================================
+  // MODULE 3: TRIBU (σ-ALGÈBRE)
+  // ==========================================================
+  const elems = ['a', 'b', 'c', 'd'];
+  const gens = new Set();
+
+  function maskLabel(mask) {
+    if (mask === 0) return '∅';
+    if (mask === 15) return 'Ω';
+    return '{' + elems.filter((_, i) => mask & (1 << i)).join(',') + '}';
+  }
+
+  function computeSigma(genSet) {
+    const origin = new Map();
+    origin.set(0, 'req');
+    origin.set(15, 'req');
+    genSet.forEach(g => { if (g !== 0 && g !== 15) origin.set(g, 'gen'); });
+
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const keys = Array.from(origin.keys());
+      for (const x of keys) {
+        const comp = (~x) & 15;
+        if (!origin.has(comp)) { origin.set(comp, 'comp'); changed = true; }
+      }
+      const keys2 = Array.from(origin.keys());
+      for (const x of keys2) {
+        for (const y of keys2) {
+          const u = x | y;
+          if (!origin.has(u)) { origin.set(u, 'union'); changed = true; }
         }
+      }
+    }
+    return origin;
+  }
 
-        function drawFunctionCurve(ctx, pad, plotW, plotH, type, samples, color) {
-            ctx.strokeStyle = color;
-            ctx.lineWidth = type === 'dirichlet' ? 1 : 2;
-            ctx.beginPath();
-            for (let i = 0; i <= samples; i++) {
-                const x = i / samples;
-                const y = evalFunc(x, type);
-                const sx = pad.l + x * plotW;
-                const sy = pad.t + plotH - y * plotH;
-                if (type === 'dirichlet') {
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.fillRect(sx - 1, sy - 1, 2, 2);
-                } else {
-                    if (i === 0) ctx.moveTo(sx, sy);
-                    else ctx.lineTo(sx, sy);
-                }
-            }
-            if (type !== 'dirichlet') ctx.stroke();
+  function renderM3() {
+    const sigma = computeSigma(gens);
+    document.getElementById('m3-sigma-count').textContent = sigma.size;
+    const grid = document.getElementById('m3-grid');
+    grid.innerHTML = '';
+    for (let mask = 0; mask < 16; mask++) {
+      const card = document.createElement('button');
+      const role = sigma.get(mask);
+      let cls = 'subset-card';
+      let badge = '<span class="subset-badge b-out">—</span>';
+      if (role === 'gen') { cls += ' in-sigma is-gen'; badge = '<span class="subset-badge b-gen">Générateur</span>'; }
+      else if (role === 'comp') { cls += ' in-sigma is-comp'; badge = '<span class="subset-badge b-comp">Complémentaire</span>'; }
+      else if (role === 'union') { cls += ' in-sigma is-union'; badge = '<span class="subset-badge b-union">Union</span>'; }
+      else if (role === 'req') { cls += ' in-sigma is-req'; badge = '<span class="subset-badge b-req">Obligatoire</span>'; }
+      card.className = cls;
+
+      const cells = ['a', 'b', 'c', 'd'].map((ch, i) => {
+        const on = (mask & (1 << i)) !== 0;
+        return `<div class="mini-cell ${on ? 'on-' + ch : ''}">${ch}</div>`;
+      }).join('');
+      card.innerHTML = `<div class="mini-omega">${cells}</div><div class="subset-name">${maskLabel(mask)}</div>${badge}`;
+      card.addEventListener('click', () => {
+        if (mask === 0 || mask === 15) return;
+        if (gens.has(mask)) gens.delete(mask); else gens.add(mask);
+        renderM3();
+      });
+      grid.appendChild(card);
+    }
+
+    const genList = document.getElementById('m3-gen-list');
+    if (gens.size === 0) {
+      genList.innerHTML = 'Aucun générateur — tribu grossière {∅, Ω}.';
+    } else {
+      genList.innerHTML = Array.from(gens).sort((a, b) => a - b)
+        .map(g => `<span class="pill pill-emerald" style="margin:0;font-family:var(--font-mono);">${maskLabel(g)}</span>`).join('');
+    }
+  }
+
+  document.getElementById('m3-p-trivial').addEventListener('click', () => { gens.clear(); renderM3(); });
+  document.getElementById('m3-p-part').addEventListener('click', () => { gens.clear(); gens.add(3); renderM3(); });
+  document.getElementById('m3-p-single').addEventListener('click', () => { gens.clear(); gens.add(1); renderM3(); });
+  document.getElementById('m3-p-discrete').addEventListener('click', () => { gens.clear(); gens.add(1); gens.add(2); gens.add(4); renderM3(); });
+  document.getElementById('m3-clear').addEventListener('click', () => { gens.clear(); renderM3(); });
+
+  // Quick Challenge
+  const challenges = [
+    { fam: [0, 15, 3, 12], ok: true, reason: 'Oui ! ∅ et Ω sont présents, {a,b}ᶜ = {c,d} y est, et toute union donne Ω.' },
+    { fam: [0, 15, 1, 2], ok: false, reason: 'Non : il manque le complémentaire de {a} ({b,c,d}) et l\'union {a} ∪ {b} = {a,b}.' },
+    { fam: [0, 15, 1, 14], ok: true, reason: 'Oui ! C\'est la tribu engendrée par {a}, car {a}ᶜ = {b,c,d}.' },
+    { fam: [0, 3, 12], ok: false, reason: 'Non : l\'univers Ω = {a,b,c,d} n\'est pas présent dans la famille.' },
+    { fam: [0, 15, 1, 2, 3, 14, 13, 12], ok: true, reason: 'Oui ! C\'est exactement la tribu engendrée par {a} et {b}.' }
+  ];
+  let curCh = null;
+  document.getElementById('m3-challenge-btn').addEventListener('click', () => {
+    curCh = challenges[Math.floor(Math.random() * challenges.length)];
+    document.getElementById('m3-challenge-box').style.display = 'block';
+    document.getElementById('m3-ch-family').textContent = '{ ' + curCh.fam.map(maskLabel).join(', ') + ' }';
+    document.getElementById('m3-ch-feedback').innerHTML = '';
+  });
+  document.getElementById('m3-ans-yes').addEventListener('click', () => {
+    if (!curCh) return;
+    const good = curCh.ok === true;
+    document.getElementById('m3-ch-feedback').innerHTML = `<span style="color:${good ? 'var(--emerald)' : 'var(--coral)'};font-weight:700;">${good ? '✓ Exact !' : '✗ Incorrect.'}</span> ${curCh.reason}`;
+  });
+  document.getElementById('m3-ans-no').addEventListener('click', () => {
+    if (!curCh) return;
+    const good = curCh.ok === false;
+    document.getElementById('m3-ch-feedback').innerHTML = `<span style="color:${good ? 'var(--emerald)' : 'var(--coral)'};font-weight:700;">${good ? '✓ Exact !' : '✗ Incorrect.'}</span> ${curCh.reason}`;
+  });
+
+  // ==========================================================
+  // MODULE 4: CONVERGENCE DOMINÉE & FATOU
+  // ==========================================================
+  const m4 = { seq: 'spike', n: 6, showG: true, playing: false, lastTick: 0 };
+  const cTcd = document.getElementById('c-tcd');
+  const cTcdInt = document.getElementById('c-tcd-int');
+
+  function evalM4(x, n, seq) {
+    if (seq === 'spike') return x <= 1 / n ? n : 0;
+    if (seq === 'osc') return 0.5 * (1 + Math.sin(2 * Math.PI * n * x));
+    return Math.pow(x, n);
+  }
+  function integralM4(n, seq) {
+    if (seq === 'spike') return 1.0;
+    if (seq === 'osc') return 0.5;
+    return 1 / (n + 1);
+  }
+
+  function drawM4() {
+    const pad = { l: 42, r: 16, t: 18, b: 28 };
+    const { ctx, w, h } = fitCanvas(cTcd, 300);
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const maxY = m4.seq === 'spike' ? Math.max(4, m4.n * 1.1) : 1.25;
+    ctx.clearRect(0, 0, w, h);
+    drawAxes1(ctx, pad, pw, ph, maxY);
+
+    // Dominant g(x) = 1
+    if (m4.showG && m4.seq !== 'spike') {
+      const gy = pad.t + ph - (1 / maxY) * ph;
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('g(x) = 1', pad.l + 8, gy - 6);
+    }
+
+    // Area + Curve
+    const S = 400;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph);
+    for (let i = 0; i <= S; i++) {
+      const x = i / S;
+      const y = evalM4(x, m4.n, m4.seq);
+      ctx.lineTo(pad.l + x * pw, pad.t + ph - (y / maxY) * ph);
+    }
+    ctx.lineTo(pad.l + pw, pad.t + ph); ctx.closePath();
+    ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fill();
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i <= S; i++) {
+      const x = i / S;
+      const y = evalM4(x, m4.n, m4.seq);
+      const sx = pad.l + x * pw, sy = pad.t + ph - (y / maxY) * ph;
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    // Integral history canvas
+    const H = fitCanvas(cTcdInt, 300);
+    const pwH = H.w - pad.l - pad.r, phH = H.h - pad.t - pad.b;
+    H.ctx.clearRect(0, 0, H.w, H.h);
+    drawAxes1(H.ctx, pad, pwH, phH, 1.2);
+    H.ctx.strokeStyle = '#34d399'; H.ctx.lineWidth = 2; H.ctx.beginPath();
+    for (let k = 1; k <= 40; k++) {
+      const x = pad.l + ((k - 1) / 39) * pwH;
+      const y = pad.t + phH - (integralM4(k, m4.seq) / 1.2) * phH;
+      if (k === 1) H.ctx.moveTo(x, y); else H.ctx.lineTo(x, y);
+    }
+    H.ctx.stroke();
+    // Current n dot
+    const cx = pad.l + ((m4.n - 1) / 39) * pwH;
+    const cy = pad.t + phH - (integralM4(m4.n, m4.seq) / 1.2) * phH;
+    H.ctx.fillStyle = '#38bdf8';
+    H.ctx.beginPath(); H.ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); H.ctx.fill();
+
+    // Update metrics
+    const curInt = integralM4(m4.n, m4.seq);
+    document.getElementById('m4-int-val').textContent = curInt.toFixed(4);
+    const badge = document.getElementById('m4-dom-badge');
+    const st = document.getElementById('m4-status');
+    const note = document.getElementById('m4-note');
+    if (m4.seq === 'spike') {
+      document.getElementById('m4-lim-val').textContent = '0.0000';
+      badge.className = 'pill pill-coral'; badge.textContent = 'Pas de dominante L¹';
+      st.className = 'metric-v t-coral'; st.textContent = '✗ Échoue (1 ≠ 0)';
+      note.innerHTML = 'Le <strong>pic fuyant</strong> n·1<sub>[0,1/n]</sub> converge vers 0 partout sur (0,1], mais son aire reste égale à <strong>1</strong> car aucune fonction intégrable g(x) ne le domine.';
+    } else if (m4.seq === 'osc') {
+      document.getElementById('m4-lim-val').textContent = '0.0000 (lim inf)';
+      badge.className = 'pill pill-amber'; badge.textContent = 'Dominée g=1, mais pas de limite';
+      st.className = 'metric-v t-amber'; st.textContent = 'Fatou : 0 ≤ 0.5';
+      note.innerHTML = 'La suite oscille indéfiniment : <strong>lim inf f<sub>n</sub> = 0</strong>, donc le lemme de Fatou donne ∫(lim inf f<sub>n</sub>) = 0 ≤ 0.5 = lim inf ∫f<sub>n</sub>.';
+    } else {
+      document.getElementById('m4-lim-val').textContent = '0.0000';
+      badge.className = 'pill pill-emerald'; badge.textContent = 'Dominée par g(x) = 1';
+      st.className = 'metric-v t-emerald'; st.textContent = '✓ TCD valide (0 = 0)';
+      note.innerHTML = 'La suite <strong>x<sup>n</sup></strong> est dominée par g(x) = 1 ∈ L¹([0,1]) et converge vers 0 presque partout : son intégrale 1/(n+1) tend bien vers <strong>0</strong>.';
+    }
+  }
+
+  document.querySelectorAll('#m4-seq-group .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m4-seq-group .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m4.seq = b.dataset.seq; drawM4();
+  }));
+  document.getElementById('m4-n').addEventListener('input', e => {
+    m4.n = parseInt(e.target.value, 10);
+    document.getElementById('m4-n-val').textContent = m4.n;
+    drawM4();
+  });
+  document.getElementById('m4-show-g').addEventListener('change', e => { m4.showG = e.target.checked; drawM4(); });
+  document.getElementById('m4-play').addEventListener('click', () => {
+    m4.playing = !m4.playing;
+    document.getElementById('m4-play').textContent = m4.playing ? '⏸ Pause' : '▶ Lecture';
+    if (m4.playing && m4.n >= 40) { m4.n = 1; document.getElementById('m4-n').value = 1; }
+  });
+
+  // ==========================================================
+  // MODULE 5: GÉOMÉTRIE DE LA MESURE (PAVAGE DYADIQUE)
+  // ==========================================================
+  const m5 = { level: 4, shape: 'circle', drawing: false, points: [] };
+  const cGeo = document.getElementById('c-geo');
+
+  function pointInPoly(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+      const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function isInsideShape(nx, ny) {
+    if (m5.shape === 'custom' && m5.points.length > 2) return pointInPoly(nx, ny, m5.points);
+    if (m5.shape === 'circle') return (nx - 0.5) ** 2 + (ny - 0.5) ** 2 <= 0.28 ** 2;
+    if (m5.shape === 'ring') {
+      const d2 = (nx - 0.5) ** 2 + (ny - 0.5) ** 2;
+      return d2 <= 0.34 ** 2 && d2 >= 0.16 ** 2;
+    }
+    if (m5.shape === 'blobs') {
+      return (nx - 0.32) ** 2 + (ny - 0.38) ** 2 <= 0.16 ** 2 || (nx - 0.68) ** 2 + (ny - 0.62) ** 2 <= 0.19 ** 2;
+    }
+    if (m5.shape === 'star') {
+      const dx = nx - 0.5, dy = ny - 0.5;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      return r <= 0.24 + 0.12 * Math.cos(5 * ang);
+    }
+    return false;
+  }
+
+  function drawM5() {
+    const { ctx, w, h } = fitCanvas(cGeo, 390);
+    ctx.clearRect(0, 0, w, h);
+    const gridN = Math.pow(2, m5.level);
+    document.getElementById('m5-grid-n').textContent = `${gridN}×${gridN}`;
+    const cellW = w / gridN, cellH = h / gridN;
+    let inner = 0, border = 0;
+
+    for (let i = 0; i < gridN; i++) {
+      for (let j = 0; j < gridN; j++) {
+        const x0 = i / gridN, y0 = j / gridN;
+        const dx = 1 / gridN, dy = 1 / gridN;
+        // Sample 5 points per cell (4 corners + center)
+        const s = [
+          isInsideShape(x0 + dx * 0.05, y0 + dy * 0.05),
+          isInsideShape(x0 + dx * 0.95, y0 + dy * 0.05),
+          isInsideShape(x0 + dx * 0.05, y0 + dy * 0.95),
+          isInsideShape(x0 + dx * 0.95, y0 + dy * 0.95),
+          isInsideShape(x0 + dx * 0.5, y0 + dy * 0.5)
+        ];
+        const count = s.filter(Boolean).length;
+        if (count === 5) {
+          inner++;
+          ctx.fillStyle = 'rgba(52,211,153,0.42)';
+          ctx.fillRect(i * cellW, j * cellH, cellW, cellH);
+        } else if (count > 0) {
+          border++;
+          ctx.fillStyle = 'rgba(251,191,36,0.42)';
+          ctx.fillRect(i * cellW, j * cellH, cellW, cellH);
         }
+      }
+    }
 
-        rlSlider.addEventListener('input', drawRL);
-        rlFuncBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                currentFunc = btn.dataset.func;
-                rlFuncBtns.forEach(b => {
-                    b.classList.remove('bg-cyanAccent/20', 'text-cyanAccent');
-                    b.classList.add('text-slate-400');
-                });
-                btn.classList.add('bg-cyanAccent/20', 'text-cyanAccent');
-                btn.classList.remove('text-slate-400');
-                drawRL();
-            });
-        });
+    // Draw grid lines
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = gridN > 32 ? 0.4 : 0.8;
+    for (let i = 0; i <= gridN; i++) {
+      ctx.beginPath(); ctx.moveTo(i * cellW, 0); ctx.lineTo(i * cellW, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * cellH); ctx.lineTo(w, i * cellH); ctx.stroke();
+    }
 
-        rlAnimateBtn.addEventListener('click', () => {
-            if (rlAnimating) {
-                clearInterval(rlAnimTimer);
-                rlAnimating = false;
-                rlAnimateIcon.textContent = '▶';
-                return;
-            }
-            rlAnimating = true;
-            rlAnimateIcon.textContent = '⏸';
-            if (parseInt(rlSlider.value, 10) >= 40) rlSlider.value = 2;
-            rlAnimTimer = setInterval(() => {
-                let v = parseInt(rlSlider.value, 10);
-                if (v >= 40) {
-                    clearInterval(rlAnimTimer);
-                    rlAnimating = false;
-                    rlAnimateIcon.textContent = '▶';
-                    return;
-                }
-                rlSlider.value = v + 1;
-                drawRL();
-            }, 140);
-        });
+    // Draw custom stroke if any
+    if (m5.shape === 'custom' && m5.points.length > 1) {
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      m5.points.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x * w, p.y * h);
+        else ctx.lineTo(p.x * w, p.y * h);
+      });
+      if (!m5.drawing) ctx.closePath();
+      ctx.stroke();
+    }
 
-        // ==========================================
-        // 3. MODULE 2: ENSEMBLE DE CANTOR
-        // ==========================================
-        const cantorSlider = document.getElementById('cantor-slider');
-        const cantorNVal = document.getElementById('cantor-n-val');
-        const cantorMaxLabel = document.getElementById('cantor-max-label');
-        const cantorPlayBtn = document.getElementById('cantor-play-btn');
+    const total = gridN * gridN;
+    const muIn = inner / total;
+    const muOut = (inner + border) / total;
+    const gap = muOut - muIn;
+    document.getElementById('m5-inner').textContent = muIn.toFixed(4);
+    document.getElementById('m5-outer').textContent = muOut.toFixed(4);
+    document.getElementById('m5-gap').textContent = gap.toFixed(4);
+    document.getElementById('m5-inner-cnt').textContent = `${inner} carrés strictement inclus`;
+    document.getElementById('m5-outer-cnt').textContent = `${inner + border} carrés recouvrants`;
+    document.getElementById('m5-gap-bar').style.width = Math.min(100, gap * 250) + '%';
+    const st = document.getElementById('m5-status');
+    if (gap < 0.08) {
+      st.className = 'metric-v t-emerald'; st.textContent = '✓ Mesurable (bord négligeable)';
+    } else {
+      st.className = 'metric-v t-amber'; st.textContent = 'Affinez le niveau dyadique k';
+    }
+  }
 
-        function drawCantor() {
-            const maxN = parseInt(cantorSlider.value, 10);
-            cantorNVal.textContent = maxN;
-            cantorMaxLabel.textContent = maxN;
+  function geoPos(e) {
+    const rect = cGeo.getBoundingClientRect();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: Math.min(1, Math.max(0, (cx - rect.left) / rect.width)), y: Math.min(1, Math.max(0, (cy - rect.top) / rect.height)) };
+  }
+  cGeo.addEventListener('pointerdown', e => {
+    m5.drawing = true; m5.shape = 'custom'; m5.points = [geoPos(e)]; drawM5();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!m5.drawing) return;
+    m5.points.push(geoPos(e)); drawM5();
+  });
+  window.addEventListener('pointerup', () => {
+    if (!m5.drawing) return;
+    m5.drawing = false; drawM5();
+  });
 
-            // Update stats
-            const segmentsCount = Math.pow(2, maxN);
-            const remainMeasure = Math.pow(2 / 3, maxN);
-            const removedTotal = 1 - remainMeasure;
-            const removedStep = maxN === 0 ? 0 : Math.pow(2, maxN - 1) / Math.pow(3, maxN);
+  document.querySelectorAll('#m5 [data-shape]').forEach(b => b.addEventListener('click', () => {
+    m5.shape = b.dataset.shape; m5.points = []; drawM5();
+  }));
+  document.getElementById('m5-level').addEventListener('input', e => {
+    m5.level = parseInt(e.target.value, 10);
+    document.getElementById('m5-level-val').textContent = m5.level;
+    drawM5();
+  });
+  document.getElementById('m5-clear').addEventListener('click', () => {
+    m5.shape = 'custom'; m5.points = []; drawM5();
+  });
 
-            document.getElementById('cantor-segments').textContent = segmentsCount.toLocaleString('fr-FR');
-            document.getElementById('cantor-removed-step').textContent = removedStep.toFixed(4);
-            document.getElementById('cantor-removed-total').textContent = removedTotal.toFixed(4);
-            document.getElementById('cantor-removed-pct').textContent = (removedTotal * 100).toFixed(1) + '%';
-            document.getElementById('cantor-bar-removed').style.width = (removedTotal * 100) + '%';
-            document.getElementById('cantor-remain-val').textContent = remainMeasure.toFixed(4);
-            document.getElementById('cantor-remain-pct').textContent = (remainMeasure * 100).toFixed(1) + '%';
-            document.getElementById('cantor-bar-remain').style.width = (remainMeasure * 100) + '%';
+  // ==========================================================
+  // GLOBAL ANIMATION LOOP (requestAnimationFrame)
+  // ==========================================================
+  function loop(ts) {
+    if (m1.playing && activeModule === 'm1' && ts - m1.lastTick > 130) {
+      m1.lastTick = ts;
+      m1.n = m1.n < 60 ? m1.n + 1 : 2;
+      document.getElementById('m1-n').value = m1.n;
+      document.getElementById('m1-n-val').textContent = m1.n;
+      drawM1();
+    }
+    if (m2.playing && activeModule === 'm2' && ts - m2.lastTick > 650) {
+      m2.lastTick = ts;
+      m2.n = m2.n < 7 ? m2.n + 1 : 0;
+      document.getElementById('m2-n').value = m2.n;
+      document.getElementById('m2-n-val').textContent = m2.n;
+      drawM2();
+    }
+    if (m4.playing && activeModule === 'm4' && ts - m4.lastTick > 180) {
+      m4.lastTick = ts;
+      m4.n = m4.n < 40 ? m4.n + 1 : 1;
+      document.getElementById('m4-n').value = m4.n;
+      document.getElementById('m4-n-val').textContent = m4.n;
+      drawM4();
+    }
+    requestAnimationFrame(loop);
+  }
 
-            const canvas = document.getElementById('canvas-cantor');
-            const { ctx, w, h } = setupCanvas(canvas, 310);
-            ctx.clearRect(0, 0, w, h);
-
-            const padL = 56, padR = 24, padT = 20, padB = 20;
-            const plotW = w - padL - padR;
-            const rows = maxN + 1;
-            const rowSpacing = Math.min(34, (h - padT - padB) / Math.max(rows, 1));
-            const barH = Math.max(10, rowSpacing * 0.58);
-
-            let intervals = [[0, 1]];
-            for (let level = 0; level <= maxN; level++) {
-                const y = padT + level * rowSpacing + (rowSpacing - barH) / 2;
-
-                // Level label
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '12px JetBrains Mono, monospace';
-                ctx.textAlign = 'right';
-                ctx.fillText(`n = ${level}`, padL - 12, y + barH * 0.72);
-
-                // Background removed track
-                ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
-                ctx.fillRect(padL, y, plotW, barH);
-
-                // Active Cantor segments
-                ctx.fillStyle = '#fbbf24';
-                intervals.forEach(([a, b]) => {
-                    const x = padL + a * plotW;
-                    const segW = Math.max(1, (b - a) * plotW);
-                    ctx.fillRect(x, y, segW, barH);
-                });
-
-                // Subdivide for next level
-                const next = [];
-                intervals.forEach(([a, b]) => {
-                    const len = (b - a) / 3;
-                    next.push([a, a + len]);
-                    next.push([b - len, b]);
-                });
-                intervals = next;
-            }
-        }
-
-        cantorSlider.addEventListener('input', drawCantor);
-        cantorPlayBtn.addEventListener('click', () => {
-            let v = parseInt(cantorSlider.value, 10);
-            cantorSlider.value = v < 8 ? v + 1 : 0;
-            drawCantor();
-        });
-
-        // ==========================================
-        // 4. MODULE 3: TRIBU (σ-ALGÈBRE)
-        // ==========================================
-        const elements = ['A', 'B', 'C', 'D'];
-        const colors = ['#38bdf8', '#34d399', '#fbbf24', '#fb7185'];
-        let currentMask = 0;
-        let generators = new Set(); // bitmasks 0..15
-
-        function maskToLabel(mask) {
-            if (mask === 0) return '∅';
-            if (mask === 15) return 'Ω';
-            const res = [];
-            for (let i = 0; i < 4; i++) if (mask & (1 << i)) res.push(elements[i]);
-            return res.join(', ');
-        }
-
-        function computeSigmaAlgebra(gens) {
-            const sigma = new Set([0, 15]);
-            gens.forEach(g => sigma.add(g));
-            let changed = true;
-            while (changed) {
-                changed = false;
-                const arr = Array.from(sigma);
-                for (let x of arr) {
-                    const comp = (~x) & 15;
-                    if (!sigma.has(comp)) {
-                        sigma.add(comp);
-                        changed = true;
-                    }
-                    for (let y of arr) {
-                        const u = x | y;
-                        if (!sigma.has(u)) {
-                            sigma.add(u);
-                            changed = true;
-                        }
-                    }
-                }
-            }
-            return Array.from(sigma).sort((a, b) => a - b);
-        }
-
-        function renderTribu() {
-            // Update current label
-            document.getElementById('tribu-current-label').textContent = maskToLabel(currentMask);
-
-            // Render generators list
-            const genList = document.getElementById('tribu-gen-list');
-            genList.innerHTML = '';
-            if (generators.size === 0) {
-                genList.innerHTML = `<span class="text-xs text-slate-500 italic">Aucun générateur (tribu triviale {∅, Ω})</span>`;
-            } else {
-                generators.forEach(g => {
-                    const chip = document.createElement('button');
-                    chip.className = 'px-2.5 py-1 rounded-lg bg-emeraldAccent/15 border border-emeraldAccent/40 text-emeraldAccent text-xs font-mono flex items-center gap-1.5 hover:bg-coralAccent/20 hover:border-coralAccent/40 hover:text-coralAccent transition';
-                    chip.innerHTML = `{${maskToLabel(g)}} <span>×</span>`;
-                    chip.onclick = () => {
-                        generators.delete(g);
-                        renderTribu();
-                    };
-                    genList.appendChild(chip);
-                });
-            }
-
-            // Compute & render sigma algebra
-            const sigma = computeSigmaAlgebra(generators);
-            document.getElementById('tribu-count').textContent = sigma.length;
-            const grid = document.getElementById('tribu-grid');
-            grid.innerHTML = '';
-
-            sigma.forEach(mask => {
-                const card = document.createElement('div');
-                card.className = 'p-2.5 rounded-xl bg-bgDeep border border-cardBorder flex flex-col items-center gap-2 transition hover:border-cyanAccent/50';
-                const squares = [0, 1, 2, 3].map(i => {
-                    const active = (mask & (1 << i)) !== 0;
-                    return `<div class="w-5 h-5 rounded-md border ${active ? '' : 'border-slate-700 bg-slate-900/50'}" style="${active ? `background:${colors[i]}; border-color:${colors[i]};` : ''}"></div>`;
-                }).join('');
-
-                card.innerHTML = `
-                    <div class="grid grid-cols-2 gap-1">${squares}</div>
-                    <span class="font-mono text-[11px] text-slate-300">{${maskToLabel(mask)}}</span>
-                `;
-                grid.appendChild(card);
-            });
-        }
-
-        document.querySelectorAll('.omega-block').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const bit = parseInt(btn.dataset.bit, 10);
-                currentMask ^= bit;
-                btn.classList.toggle('border-emeraldAccent');
-                btn.classList.toggle('bg-emeraldAccent/15');
-                btn.classList.toggle('border-cardBorder');
-                btn.classList.toggle('bg-bgDeep');
-                renderTribu();
-            });
-        });
-
-        document.getElementById('tribu-add-gen').addEventListener('click', () => {
-            generators.add(currentMask);
-            renderTribu();
-        });
-        document.getElementById('tribu-preset-trivial').addEventListener('click', () => {
-            generators.clear();
-            renderTribu();
-        });
-        document.getElementById('tribu-preset-ab').addEventListener('click', () => {
-            generators = new Set([3]); // {A, B}
-            renderTribu();
-        });
-        document.getElementById('tribu-preset-all').addEventListener('click', () => {
-            generators = new Set([1, 2, 4]);
-            renderTribu();
-        });
-        document.getElementById('tribu-clear').addEventListener('click', () => {
-            generators.clear();
-            currentMask = 0;
-            document.querySelectorAll('.omega-block').forEach(btn => {
-                btn.classList.remove('border-emeraldAccent', 'bg-emeraldAccent/15');
-                btn.classList.add('border-cardBorder', 'bg-bgDeep');
-            });
-            renderTribu();
-        });
-
-        // ==========================================
-        // 5. MODULE 4: GÉOMÉTRIE DE LA MESURE
-        // ==========================================
-        const geoCanvas = document.getElementById('canvas-geo');
-        let rectA = { x: 110, y: 80, w: 180, h: 150 };
-        let rectB = { x: 220, y: 130, w: 190, h: 140 };
-        let dragging = null;
-        let dragOffset = { x: 0, y: 0 };
-
-        function drawGeo() {
-            const { ctx, w, h } = setupCanvas(geoCanvas, 360);
-            ctx.clearRect(0, 0, w, h);
-
-            // Subtle grid
-            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
-            ctx.lineWidth = 1;
-            const step = 30;
-            for (let x = 0; x < w; x += step) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-            }
-            for (let y = 0; y < h; y += step) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-            }
-
-            // Compute intersection
-            const ix1 = Math.max(rectA.x, rectB.x);
-            const iy1 = Math.max(rectA.y, rectB.y);
-            const ix2 = Math.min(rectA.x + rectA.w, rectB.x + rectB.w);
-            const iy2 = Math.min(rectA.y + rectA.h, rectB.y + rectB.h);
-            const iw = Math.max(0, ix2 - ix1);
-            const ih = Math.max(0, iy2 - iy1);
-
-            const areaA = (rectA.w * rectA.h) / 1000;
-            const areaB = (rectB.w * rectB.h) / 1000;
-            const areaInter = (iw * ih) / 1000;
-            const areaUnion = areaA + areaB - areaInter;
-
-            // Update formula
-            document.getElementById('geo-a-val').textContent = areaA.toFixed(1);
-            document.getElementById('geo-b-val').textContent = areaB.toFixed(1);
-            document.getElementById('geo-inter-val').textContent = areaInter.toFixed(1);
-            document.getElementById('geo-union-val').textContent = areaUnion.toFixed(1);
-
-            const badge = document.getElementById('geo-status-badge');
-            if (areaInter === 0) {
-                badge.textContent = 'Disjoints — Additivité stricte : μ(A ∪ B) = μ(A) + μ(B)';
-                badge.className = 'px-3 py-1 rounded-full font-semibold bg-emeraldAccent/15 text-emeraldAccent border border-emeraldAccent/30';
-            } else {
-                badge.textContent = 'Chevauchement — Sous-additif : μ(A ∪ B) < μ(A) + μ(B)';
-                badge.className = 'px-3 py-1 rounded-full font-semibold bg-amberAccent/15 text-amberAccent border border-amberAccent/30';
-            }
-
-            // Draw A
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.fillRect(rectA.x, rectA.y, rectA.w, rectA.h);
-            ctx.strokeRect(rectA.x, rectA.y, rectA.w, rectA.h);
-
-            // Draw B
-            ctx.fillStyle = 'rgba(251, 113, 133, 0.28)';
-            ctx.strokeStyle = '#fb7185';
-            ctx.lineWidth = 2;
-            ctx.fillRect(rectB.x, rectB.y, rectB.w, rectB.h);
-            ctx.strokeRect(rectB.x, rectB.y, rectB.w, rectB.h);
-
-            // Draw Intersection
-            if (iw > 0 && ih > 0) {
-                ctx.fillStyle = 'rgba(52, 211, 153, 0.45)';
-                ctx.strokeStyle = '#34d399';
-                ctx.lineWidth = 2;
-                ctx.fillRect(ix1, iy1, iw, ih);
-                ctx.strokeRect(ix1, iy1, iw, ih);
-
-                if (iw > 42 && ih > 24) {
-                    ctx.fillStyle = '#0b1020';
-                    ctx.font = 'bold 12px Inter, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('A ∩ B', ix1 + iw / 2, iy1 + ih / 2 + 4);
-                }
-            }
-
-            // Labels A and B
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = 'bold 16px Inter, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('A', rectA.x + 12, rectA.y + 24);
-
-            ctx.fillStyle = '#fb7185';
-            ctx.fillText('B', rectB.x + rectB.w - 22, rectB.y + rectB.h - 12);
-        }
-
-        function getPointerPos(e) {
-            const rect = geoCanvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return { x: clientX - rect.left, y: clientY - rect.top };
-        }
-
-        function onDown(e) {
-            const pos = getPointerPos(e);
-            if (pos.x >= rectB.x && pos.x <= rectB.x + rectB.w && pos.y >= rectB.y && pos.y <= rectB.y + rectB.h) {
-                dragging = rectB;
-            } else if (pos.x >= rectA.x && pos.x <= rectA.x + rectA.w && pos.y >= rectA.y && pos.y <= rectA.y + rectA.h) {
-                dragging = rectA;
-            }
-            if (dragging) {
-                dragOffset.x = pos.x - dragging.x;
-                dragOffset.y = pos.y - dragging.y;
-            }
-        }
-
-        function onMove(e) {
-            if (!dragging) return;
-            e.preventDefault();
-            const pos = getPointerPos(e);
-            const rect = geoCanvas.getBoundingClientRect();
-            dragging.x = Math.max(0, Math.min(rect.width - dragging.w, pos.x - dragOffset.x));
-            dragging.y = Math.max(0, Math.min(rect.height - dragging.h, pos.y - dragOffset.y));
-            drawGeo();
-        }
-
-        function onUp() { dragging = null; }
-
-        geoCanvas.addEventListener('mousedown', onDown);
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onUp);
-        geoCanvas.addEventListener('touchstart', onDown, { passive: false });
-        window.addEventListener('touchmove', onMove, { passive: false });
-        window.addEventListener('touchend', onUp);
-
-        document.getElementById('geo-disjoint-btn').addEventListener('click', () => {
-            rectA = { x: 60, y: 100, w: 170, h: 150 };
-            rectB = { x: 270, y: 100, w: 180, h: 150 };
-            drawGeo();
-        });
-        document.getElementById('geo-overlap-btn').addEventListener('click', () => {
-            rectA = { x: 110, y: 80, w: 180, h: 150 };
-            rectB = { x: 220, y: 130, w: 190, h: 140 };
-            drawGeo();
-        });
-
-        // ==========================================
-        // 6. INITIALIZATION & RESIZE
-        // ==========================================
-        window.addEventListener('resize', () => {
-            if (activeTab === 'riemann-lebesgue') drawRL();
-            if (activeTab === 'cantor') drawCantor();
-            if (activeTab === 'geometrie') drawGeo();
-        });
-
-        window.onload = () => {
-            drawRL();
-            drawCantor();
-            renderTribu();
-            drawGeo();
-        };
-    </script>
+  // Init
+  renderM3();
+  drawM1();
+  drawM2();
+  drawM4();
+  drawM5();
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
