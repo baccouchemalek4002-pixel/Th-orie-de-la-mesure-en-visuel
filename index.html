@@ -3,346 +3,306 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Théorie de la Mesure — Atelier Visuel</title>
+<title>Théorie de la Mesure — L'Expérience Visuelle</title>
 <style>
   :root {
-    --bg: #080d1a;
-    --surface: #11182c;
-    --surface-2: #0d1426;
+    --bg: #050811;
+    --surface: rgba(13, 19, 36, 0.85);
+    --surface-solid: #0d1324;
+    --surface-2: rgba(17, 25, 48, 0.72);
     --border: rgba(148, 163, 184, 0.14);
     --border-strong: rgba(148, 163, 184, 0.28);
     --text: #e2e8f0;
     --muted: #94a3b8;
     --cyan: #38bdf8;
-    --emerald: #34d399;
-    --amber: #fbbf24;
+    --emerald: #10b981;
+    --amber: #f59e0b;
     --coral: #fb7185;
+    --violet: #a78bfa;
     --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-math: Georgia, 'Cambria', 'Times New Roman', serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sidebar-w: 280px;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sidebar-w: 276px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); overflow-x: hidden; }
-  body { display: flex; min-height: 100vh; }
+  body {
+    display: flex; min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(56,189,248,0.06), transparent 36%),
+      radial-gradient(circle at 85% 85%, rgba(167,139,250,0.06), transparent 38%);
+    background-attachment: fixed;
+  }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 99px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.38); }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.4); }
 
   /* Sidebar */
   .sidebar {
-    width: var(--sidebar-w);
-    flex-shrink: 0;
-    background: linear-gradient(180deg, #0b1121 0%, #080d1a 100%);
+    width: var(--sidebar-w); flex-shrink: 0;
+    background: rgba(7, 11, 22, 0.92); backdrop-filter: blur(14px);
     border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    top: 0; bottom: 0; left: 0;
-    z-index: 40;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
     transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .sidebar-header {
-    padding: 20px 18px 16px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    padding: 18px 16px 15px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 11px;
   }
   .logo-badge {
-    width: 40px; height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(52,211,153,0.22));
-    border: 1px solid rgba(56,189,248,0.4);
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.22));
+    border: 1px solid rgba(56,189,248,0.42);
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-math); font-size: 22px; font-weight: 700; color: var(--cyan);
-    box-shadow: 0 0 18px rgba(56,189,248,0.16);
-    flex-shrink: 0;
+    font-family: var(--font-math); font-size: 21px; font-weight: 700; color: var(--cyan);
+    box-shadow: 0 0 20px rgba(56,189,248,0.18); flex-shrink: 0;
   }
-  .brand-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; color: #f8fafc; line-height: 1.2; }
-  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .brand-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
-  .nav-list { padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; overflow-y: auto; }
+  .nav-list { padding: 12px 9px; display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; }
   .nav-btn {
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--muted);
-    padding: 11px 12px;
-    border-radius: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    transition: all 0.2s ease;
+    width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+    color: var(--muted); padding: 10px 10px; border-radius: 11px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; transition: all 0.2s ease;
   }
   .nav-btn:hover { background: rgba(148,163,184,0.06); color: var(--text); }
   .nav-btn.active {
-    background: rgba(56,189,248,0.1);
-    border-color: rgba(56,189,248,0.32);
-    color: #f8fafc;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.34); color: #f8fafc;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.3);
   }
-  .nav-num {
-    width: 24px; height: 24px; border-radius: 7px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
-    background: rgba(148,163,184,0.1); color: var(--muted);
-    flex-shrink: 0; margin-top: 1px;
+  .nav-icon {
+    width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+    background: rgba(148,163,184,0.08); display: flex; align-items: center; justify-content: center;
+    color: var(--muted); transition: all 0.2s ease;
   }
-  .nav-btn.active .nav-num.c-cyan { background: rgba(56,189,248,0.2); color: var(--cyan); }
-  .nav-btn.active .nav-num.c-amber { background: rgba(251,191,36,0.2); color: var(--amber); }
-  .nav-btn.active .nav-num.c-emerald { background: rgba(52,211,153,0.2); color: var(--emerald); }
-  .nav-btn.active .nav-num.c-coral { background: rgba(251,113,133,0.2); color: var(--coral); }
-  .nav-label { font-size: 13px; font-weight: 600; display: block; line-height: 1.25; }
-  .nav-desc { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.3; }
+  .nav-btn.active .nav-icon.ic-cyan { background: rgba(56,189,248,0.18); color: var(--cyan); }
+  .nav-btn.active .nav-icon.ic-amber { background: rgba(245,158,11,0.18); color: var(--amber); }
+  .nav-btn.active .nav-icon.ic-emerald { background: rgba(16,185,129,0.18); color: var(--emerald); }
+  .nav-btn.active .nav-icon.ic-violet { background: rgba(167,139,250,0.18); color: var(--violet); }
+  .nav-btn.active .nav-icon.ic-coral { background: rgba(251,113,133,0.18); color: var(--coral); }
+  .nav-label { font-size: 12.5px; font-weight: 600; display: block; line-height: 1.2; }
+  .nav-desc { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.25; }
 
   .sidebar-footer {
-    padding: 14px 16px;
-    border-top: 1px solid var(--border);
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.45;
+    padding: 12px 15px; border-top: 1px solid var(--border); font-size: 10.5px; color: var(--muted); line-height: 1.45;
   }
 
-  /* Mobile Topbar */
+  /* Mobile Bar */
   .mobile-bar {
-    display: none;
-    position: fixed; top: 0; left: 0; right: 0; height: 56px;
-    background: rgba(11,17,33,0.92); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-    z-index: 35;
-    padding: 0 14px;
+    display: none; position: fixed; top: 0; left: 0; right: 0; height: 54px;
+    background: rgba(7,11,22,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); z-index: 35; padding: 0 14px;
     align-items: center; justify-content: space-between;
   }
   .mobile-toggle {
-    background: var(--surface); border: 1px solid var(--border);
-    color: var(--text); padding: 7px 11px; border-radius: 9px;
-    font-size: 13px; cursor: pointer;
+    background: var(--surface-solid); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 6px 11px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
   }
-  .sidebar-overlay {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 38;
-  }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 38; }
 
-  /* Main Area */
-  .main {
-    margin-left: var(--sidebar-w);
-    flex: 1;
-    padding: 26px 28px 40px;
-    min-width: 0;
-    max-width: 1440px;
-  }
-  .module-panel { display: none; animation: fadeUp 0.28s ease-out; }
+  /* Main */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 22px 26px 40px; min-width: 0; max-width: 1520px; }
+  .module-panel { display: none; animation: fadeIn 0.25s ease-out; }
   .module-panel.active { display: block; }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  .module-header {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;
-    margin-bottom: 18px;
-  }
+  .mod-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
   .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
-    margin-bottom: 8px; border: 1px solid transparent;
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px;
+    font-size: 11px; font-weight: 600; border: 1px solid transparent; letter-spacing: 0.02em;
   }
-  .pill-cyan { background: rgba(56,189,248,0.12); color: var(--cyan); border-color: rgba(56,189,248,0.3); }
-  .pill-amber { background: rgba(251,191,36,0.12); color: var(--amber); border-color: rgba(251,191,36,0.3); }
-  .pill-emerald { background: rgba(52,211,153,0.12); color: var(--emerald); border-color: rgba(52,211,153,0.3); }
-  .pill-coral { background: rgba(251,113,133,0.12); color: var(--coral); border-color: rgba(251,113,133,0.3); }
+  .pill-cyan { background: rgba(56,189,248,0.12); color: var(--cyan); border-color: rgba(56,189,248,0.32); }
+  .pill-emerald { background: rgba(16,185,129,0.12); color: var(--emerald); border-color: rgba(16,185,129,0.32); }
+  .pill-amber { background: rgba(245,158,11,0.12); color: var(--amber); border-color: rgba(245,158,11,0.32); }
+  .pill-coral { background: rgba(251,113,133,0.12); color: var(--coral); border-color: rgba(251,113,133,0.32); }
+  .pill-violet { background: rgba(167,139,250,0.12); color: var(--violet); border-color: rgba(167,139,250,0.32); }
 
-  h1.mod-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; }
-  .mod-sub { font-size: 14px; color: var(--muted); margin-top: 5px; max-width: 720px; line-height: 1.5; }
+  h1.mod-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; margin-top: 6px; }
+  .mod-sub { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 760px; line-height: 1.48; }
 
-  /* Cards */
+  /* Glass Cards */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 10px 30px -12px rgba(0,0,0,0.45);
+    background: var(--surface); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 12px 30px -14px rgba(0,0,0,0.55);
   }
-  .formula-card {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
-    margin-bottom: 18px;
-    border-left: 3px solid var(--cyan);
+
+  /* Eureka Banner */
+  .eureka-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px; border-left: 3px solid var(--amber); padding: 12px 15px;
   }
-  .formula-math {
-    font-family: var(--font-math); font-size: 17px; color: #f8fafc; font-style: italic;
+  .eureka-text { font-size: 13px; color: #cbd5e1; line-height: 1.45; flex: 1; min-width: 240px; }
+  .eureka-text strong { color: #f8fafc; }
+  .eureka-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn-eureka {
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.32); color: var(--amber);
+    padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.16s ease;
   }
-  .formula-note { font-size: 13px; color: var(--muted); max-width: 560px; line-height: 1.45; }
+  .btn-eureka:hover, .btn-eureka.active { background: rgba(245,158,11,0.22); border-color: var(--amber); color: #fef3c7; }
+
+  /* Formula strip */
+  .formula-strip {
+    font-family: var(--font-math); font-size: 16px; font-style: italic; color: #f8fafc;
+    background: rgba(7,11,22,0.7); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 14px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
 
   /* Controls */
-  .controls-bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
-    margin-bottom: 16px;
-  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
   .btn-group {
-    display: inline-flex; background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 3px; gap: 3px; flex-wrap: wrap;
+    display: inline-flex; flex-wrap: wrap; background: rgba(7,11,22,0.85);
+    border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px;
   }
   .btn {
     background: transparent; border: 1px solid transparent; color: var(--muted);
-    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: all 0.16s ease; font-family: var(--font-ui);
-    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5.5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease; font-family: var(--font-ui);
   }
   .btn:hover { color: var(--text); background: rgba(148,163,184,0.08); }
   .btn.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
   .btn-solid {
-    background: var(--cyan); color: #06101f; border: none;
-    padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700;
-    cursor: pointer; transition: opacity 0.15s ease;
+    background: var(--cyan); color: #04101f; border: none; padding: 6.5px 13px;
+    border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
   }
   .btn-solid:hover { opacity: 0.9; }
-  .btn-emerald { background: var(--emerald); color: #052218; }
-  .btn-amber { background: var(--amber); color: #241902; }
-  .btn-outline {
-    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
-    padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
+  .btn-emerald { background: var(--emerald); color: #042117; }
+  .btn-amber { background: var(--amber); color: #241602; }
+  .btn-violet { background: var(--violet); color: #1a0f33; }
+  .btn-coral-outline {
+    background: rgba(251,113,133,0.12); color: var(--coral); border: 1px solid rgba(251,113,133,0.35);
+    padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
-  .btn-coral {
-    background: rgba(251,113,133,0.14); color: var(--coral); border: 1px solid rgba(251,113,133,0.35);
-    padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer;
-  }
-  .btn-coral:hover { background: rgba(251,113,133,0.24); }
+  .btn-coral-outline:hover { background: rgba(251,113,133,0.22); }
 
   .slider-wrap {
-    display: inline-flex; align-items: center; gap: 10px;
-    background: var(--surface-2); border: 1px solid var(--border);
-    padding: 6px 12px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 9px;
+    background: rgba(7,11,22,0.85); border: 1px solid var(--border);
+    padding: 5.5px 11px; border-radius: 10px;
   }
-  .slider-label { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .slider-lbl { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
   .slider-val { color: var(--cyan); font-weight: 700; }
   input[type="range"] {
-    -webkit-appearance: none; appearance: none; width: 140px; height: 5px;
-    background: rgba(148,163,184,0.25); border-radius: 99px; outline: none;
+    -webkit-appearance: none; appearance: none; width: 128px; height: 5px;
+    background: rgba(148,163,184,0.24); border-radius: 99px; outline: none;
   }
   input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%;
-    background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px rgba(56,189,248,0.55);
+    -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--cyan); cursor: pointer; box-shadow: 0 0 10px rgba(56,189,248,0.6);
   }
-  input[type="number"], input[type="text"] {
-    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
-    padding: 6px 10px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px; outline: none;
+  input[type="number"] {
+    background: rgba(7,11,22,0.9); border: 1px solid var(--border-strong); color: var(--text);
+    padding: 4.5px 8px; border-radius: 7px; font-family: var(--font-mono); font-size: 12px; width: 70px; outline: none;
   }
-  input[type="number"]:focus, input[type="text"]:focus { border-color: var(--amber); }
+
+  /* Sub-tabs */
+  .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .subtab-btn {
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.16s;
+  }
+  .subtab-btn.active { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: var(--amber); }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
 
   /* Grids */
-  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 
-  /* Metrics */
-  .metric-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px;
-  }
-  .metric-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
-  .metric-v { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
-  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-family: var(--font-mono); }
-  .t-cyan { color: var(--cyan); }
-  .t-emerald { color: var(--emerald); }
-  .t-amber { color: var(--amber); }
-  .t-coral { color: var(--coral); }
-
-  /* Canvas box */
   .canvas-box {
-    position: relative; background: #070b16; border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden;
+    position: relative; background: #04070f; border: 1px solid var(--border);
+    border-radius: 11px; overflow: hidden;
   }
   .canvas-box canvas { display: block; width: 100%; }
-  .canvas-head {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  .canvas-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .canvas-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; color: #f8fafc; }
+  .dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+
+  /* Metrics */
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+  .metric-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  .metric-v { font-family: var(--font-mono); font-size: 19px; font-weight: 700; margin-top: 3px; color: #f8fafc; }
+  .metric-s { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--font-mono); }
+  .c-cyan { color: var(--cyan); }
+  .c-emerald { color: var(--emerald); }
+  .c-amber { color: var(--amber); }
+  .c-coral { color: var(--coral); }
+  .c-violet { color: var(--violet); }
+
+  /* Tribu */
+  .tribu-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .sub-card {
+    background: rgba(7,11,22,0.85); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    transition: all 0.16s ease;
   }
-  .canvas-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-  .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .sub-card:hover { border-color: rgba(148,163,184,0.45); transform: translateY(-1px); }
+  .sub-card.is-gen { background: rgba(16,185,129,0.14); border-color: var(--emerald); }
+  .sub-card.is-comp { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.55); }
+  .sub-card.is-union { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.55); }
+  .sub-card.is-req { background: rgba(148,163,184,0.08); border-color: rgba(148,163,184,0.4); }
+  .mini-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .mc {
+    width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(148,163,184,0.15); font-size: 9px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.2);
+  }
+  .mc.on-0 { background: rgba(56,189,248,0.3); border-color: var(--cyan); color: #e0f2fe; }
+  .mc.on-1 { background: rgba(16,185,129,0.3); border-color: var(--emerald); color: #d1fae5; }
+  .mc.on-2 { background: rgba(245,158,11,0.3); border-color: var(--amber); color: #fef3c7; }
+  .mc.on-3 { background: rgba(251,113,133,0.3); border-color: var(--coral); color: #ffe4e6; }
+  .s-badge { font-size: 8.5px; font-weight: 700; padding: 1.5px 5px; border-radius: 99px; text-transform: uppercase; }
 
   /* Tooltip */
-  .canvas-tooltip {
-    position: fixed; pointer-events: none; z-index: 100;
-    background: rgba(11,17,33,0.95); border: 1px solid var(--border-strong);
-    border-radius: 10px; padding: 8px 11px; font-size: 12px; color: var(--text);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.55); font-family: var(--font-mono);
-    line-height: 1.45; display: none; white-space: nowrap;
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 100; display: none;
+    background: rgba(7,11,22,0.96); border: 1px solid var(--border-strong); border-radius: 9px;
+    padding: 8px 11px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6); line-height: 1.45; white-space: nowrap;
   }
 
-  /* Tribu Grid */
-  .tribu-grid {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  .diag-card {
+    padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border);
+    background: rgba(7,11,22,0.8); font-size: 12px; line-height: 1.4;
   }
-  .subset-card {
-    background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px;
-    padding: 10px; cursor: pointer; transition: all 0.18s ease;
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-    position: relative;
-  }
-  .subset-card:hover { border-color: rgba(148,163,184,0.45); transform: translateY(-1px); }
-  .subset-card.in-sigma { background: rgba(56,189,248,0.06); border-color: rgba(56,189,248,0.35); }
-  .subset-card.is-gen { background: rgba(52,211,153,0.12); border-color: var(--emerald); box-shadow: 0 0 16px rgba(52,211,153,0.16); }
-  .subset-card.is-comp { border-color: rgba(251,191,36,0.55); background: rgba(251,191,36,0.06); }
-  .subset-card.is-union { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.08); }
-  .subset-card.is-req { border-color: rgba(148,163,184,0.45); background: rgba(148,163,184,0.08); }
+  .diag-ok { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.08); }
+  .diag-ko { border-color: rgba(251,113,133,0.45); background: rgba(251,113,133,0.08); }
+  .diag-warn { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
 
-  .mini-omega { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .mini-cell {
-    width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(148,163,184,0.16);
-    display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.22);
-  }
-  .mini-cell.on-a { background: rgba(56,189,248,0.28); border-color: var(--cyan); color: #e0f2fe; }
-  .mini-cell.on-b { background: rgba(52,211,153,0.28); border-color: var(--emerald); color: #d1fae5; }
-  .mini-cell.on-c { background: rgba(251,191,36,0.28); border-color: var(--amber); color: #fef3c7; }
-  .mini-cell.on-d { background: rgba(251,113,133,0.28); border-color: var(--coral); color: #ffe4e6; }
-  .subset-name { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: #f8fafc; }
-  .subset-badge {
-    font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 99px;
-    text-transform: uppercase; letter-spacing: 0.03em;
-  }
-  .b-gen { background: rgba(52,211,153,0.2); color: var(--emerald); }
-  .b-comp { background: rgba(251,191,36,0.2); color: var(--amber); }
-  .b-union { background: rgba(56,189,248,0.2); color: var(--cyan); }
-  .b-req { background: rgba(148,163,184,0.2); color: #cbd5e1; }
-  .b-out { background: transparent; color: #475569; }
-
-  .progress-bar { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
-  .progress-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
-
-  /* Responsive */
-  @media (max-width: 1080px) {
+  @media (max-width: 1120px) {
     .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 920px) {
     .sidebar { transform: translateX(-100%); }
     .sidebar.open { transform: translateX(0); }
     .sidebar-overlay.open { display: block; }
     .mobile-bar { display: flex; }
-    .main { margin-left: 0; padding: 72px 16px 32px; }
-    .grid-2 { grid-template-columns: 1fr; }
+    .main { margin-left: 0; padding: 68px 14px 32px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
     .tribu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 </head>
 <body>
 
-  <!-- Mobile Top Bar -->
+  <!-- Mobile Topbar -->
   <div class="mobile-bar">
-    <div style="display:flex;align-items:center;gap:9px;">
-      <div class="logo-badge" style="width:32px;height:32px;font-size:18px;border-radius:9px;">μ</div>
-      <span style="font-size:14px;font-weight:700;">Théorie de la Mesure</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="logo-badge" style="width:30px;height:30px;font-size:16px;border-radius:8px;">μ</div>
+      <span style="font-size:13.5px;font-weight:700;">Théorie de la Mesure</span>
     </div>
-    <button class="mobile-toggle" id="mobileMenuBtn">☰ Modules</button>
+    <button class="mobile-toggle" id="mobBtn">☰ Laboratoires</button>
   </div>
-  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="sidebar-overlay" id="mobOverlay"></div>
 
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
@@ -350,461 +310,568 @@
       <div class="logo-badge">μ</div>
       <div>
         <div class="brand-title">Théorie de la Mesure</div>
-        <div class="brand-sub">Atelier Visuel Interactif</div>
+        <div class="brand-sub">L'Expérience Visuelle</div>
       </div>
     </div>
 
-    <nav class="nav-list" id="navList">
-      <button class="nav-btn active" data-module="m1">
-        <span class="nav-num c-cyan">01</span>
-        <span>
-          <span class="nav-label">Riemann vs Lebesgue</span>
-          <span class="nav-desc">Domaine vs codomaine, Dirichlet</span>
+    <nav class="nav-list">
+      <button class="nav-btn active" data-mod="m1">
+        <span class="nav-icon ic-cyan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="4" height="11"/><rect x="10" y="5" width="4" height="16"/><rect x="17" y="13" width="4" height="8"/></svg>
         </span>
+        <span><span class="nav-label">1. Riemann vs Lebesgue</span><span class="nav-desc">Rayons E<sub>k</sub>, dessin libre, Dirichlet</span></span>
       </button>
-      <button class="nav-btn" data-module="m2">
-        <span class="nav-num c-amber">02</span>
-        <span>
-          <span class="nav-label">Ensemble de Cantor</span>
-          <span class="nav-desc">Arbre ternaire, zoom, mesure 0</span>
+
+      <button class="nav-btn" data-mod="m2">
+        <span class="nav-icon ic-amber">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="6" x2="22" y2="6"/><line x1="2" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="22" y2="12"/><line x1="2" y1="18" x2="4" y2="18"/><line x1="6" y1="18" x2="8" y2="18"/><line x1="16" y1="18" x2="18" y2="18"/><line x1="20" y1="18" x2="22" y2="18"/></svg>
         </span>
+        <span><span class="nav-label">2. Cantor, ℚ & Vitali</span><span class="nav-desc">Escalier du Diable, ε-recouvrement</span></span>
       </button>
-      <button class="nav-btn" data-module="m3">
-        <span class="nav-num c-emerald">03</span>
-        <span>
-          <span class="nav-label">Tribu (σ-algèbre)</span>
-          <span class="nav-desc">Générateurs, clôture & défi</span>
+
+      <button class="nav-btn" data-mod="m3">
+        <span class="nav-icon ic-emerald">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
         </span>
+        <span><span class="nav-label">3. Tribus & Mesurabilité</span><span class="nav-desc">Atomes, f : Ω → ℝ & défi</span></span>
       </button>
-      <button class="nav-btn" data-module="m4">
-        <span class="nav-num c-cyan">04</span>
-        <span>
-          <span class="nav-label">Convergence Dominée</span>
-          <span class="nav-desc">TCD, pic fuyant & Fatou</span>
+
+      <button class="nav-btn" data-mod="m4">
+        <span class="nav-icon ic-violet">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19c4 0 5-14 9-14s5 14 9 14"/><line x1="2" y1="5" x2="22" y2="5" stroke-dasharray="3 3"/></svg>
         </span>
+        <span><span class="nav-label">4. Convergences & Fatou</span><span class="nav-desc">TCD, Beppo Levi, Machine à écrire</span></span>
       </button>
-      <button class="nav-btn" data-module="m5">
-        <span class="nav-num c-coral">05</span>
-        <span>
-          <span class="nav-label">Géométrie & Mesure</span>
-          <span class="nav-desc">Dessin libre, pavage dyadique</span>
+
+      <button class="nav-btn" data-mod="m5">
+        <span class="nav-icon ic-coral">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="7.5" x2="21" y2="7.5"/><line x1="16.5" y1="3" x2="16.5" y2="12"/></svg>
         </span>
+        <span><span class="nav-label">5. Carathéodory & Quadtree</span><span class="nav-desc">Dessin 2D, pavage adaptatif</span></span>
+      </button>
+
+      <button class="nav-btn" data-mod="m6">
+        <span class="nav-icon ic-cyan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 7.5 12 13 2 7.5 12 2"/><polyline points="2 12.5 12 18 22 12.5"/><polyline points="2 17.5 12 23 22 17.5"/></svg>
+        </span>
+        <span><span class="nav-label">6. Fubini-Tonelli (3D)</span><span class="nav-desc">Surface 3D rotative & coupes</span></span>
       </button>
     </nav>
 
     <div class="sidebar-footer">
-      Conçu pour une intuition visuelle immédiate des fondements de l'analyse moderne.<br>
-      <span style="color:#64748b;">100% autonome • HTML5 Canvas HiDPI</span>
+      Rendu Canvas 2D HiDPI 60fps • Zéro dépendance externe.<br>
+      <span style="color:#64748b;">Inspiré par 3Blue1Brown & Distill.pub</span>
     </div>
   </aside>
 
-  <!-- Main Content -->
+  <!-- Main Workspace -->
   <main class="main">
 
     <!-- ===========================================================
-         MODULE 1 : RIEMANN VS LEBESGUE
+         LABO 1 : RIEMANN VS LEBESGUE
     ============================================================ -->
     <section id="m1" class="module-panel active">
-      <div class="module-header">
+      <div class="mod-head">
         <div>
-          <span class="pill pill-cyan">Module 01 • Intégration</span>
+          <span class="pill pill-cyan">Laboratoire 01 • Intégration</span>
           <h1 class="mod-title">Riemann vs Lebesgue</h1>
-          <p class="mod-sub">Comparez visuellement le découpage du <strong>domaine (axe x)</strong> par Riemann et le découpage du <strong>codomaine (axe y)</strong> par Lebesgue. Survolez les graphiques pour inspecter chaque tranche.</p>
+          <p class="mod-sub">Survolez une bande horizontale chez Lebesgue pour projeter des <strong>rayons lumineux</strong> sur l'image réciproque <span class="c-emerald">E<sub>k</sub> = f⁻¹([y<sub>k</sub>, y<sub>k+1</sub>[)</span>, ou activez <strong>Dessiner f(x)</strong> pour tracer votre propre fonction.</p>
+        </div>
+        <div class="formula-strip">
+          <span>∫ f dμ ≈ ∑</span>
+          <span class="c-violet">y<sub>k</sub></span> ·
+          <span class="c-emerald">μ(E<sub>k</sub>)</span>
         </div>
       </div>
 
-      <div class="card formula-card" style="border-left-color: var(--cyan);">
-        <div class="formula-math">
-          ∫ f dμ ≈ ∑ y<sub>k</sub> · μ({ x : y<sub>k</sub> ≤ f(x) &lt; y<sub>k+1</sub> })
+      <div class="card eureka-bar">
+        <div class="eureka-text" id="m1-eureka-txt">
+          <strong>Scénario Eurêka :</strong> Sur une onde douce, Riemann (tranches verticales) et Lebesgue (tranches horizontales) convergent toutes deux vers la même aire. Survolez le graphe de droite pour voir comment Lebesgue regroupe les points par hauteur.
         </div>
-        <div class="formula-note" id="m1-intuition">
-          Pour une fonction continue, les deux intégrales convergent vers la même valeur. Pour la fonction de Dirichlet <strong>1<sub>ℚ</sub>(x)</strong>, Riemann échoue tandis que Lebesgue donne immédiatement <strong>0</strong>.
+        <div class="eureka-btns">
+          <button class="btn-eureka active" data-m1-preset="smooth">Onde douce</button>
+          <button class="btn-eureka" data-m1-preset="dirichlet">Choc de Dirichlet</button>
+          <button class="btn-eureka" data-m1-preset="thomae">Popcorn (Thomae)</button>
+          <button class="btn-eureka" data-m1-preset="draw">✏️ Dessiner f(x)</button>
         </div>
       </div>
 
-      <div class="controls-bar">
-        <div class="btn-group" id="m1-func-group">
-          <button class="btn active" data-fn="sq">x²</button>
-          <button class="btn" data-fn="sin">sin(πx) + 0.6</button>
-          <button class="btn" data-fn="abs">|x - 0.5| + 0.3</button>
-          <button class="btn" data-fn="osc">sin(1/x) régul.</button>
+      <div class="controls">
+        <div class="btn-group" id="m1-fn-grp">
+          <button class="btn active" data-fn="smooth">Onde douce</button>
+          <button class="btn" data-fn="step">Escalier</button>
+          <button class="btn" data-fn="osc">sin(1/x)</button>
           <button class="btn" data-fn="dirichlet">Dirichlet 1<sub>ℚ</sub></button>
+          <button class="btn" data-fn="thomae">Thomae</button>
+          <button class="btn" data-fn="draw">✏️ Libre</button>
         </div>
-
-        <div class="btn-group" id="m1-mode-group">
-          <button class="btn active" data-mode="split">Côte à côte</button>
-          <button class="btn" data-mode="overlay">Superposé</button>
+        <div class="btn-group" id="m1-view-grp">
+          <button class="btn active" data-view="split">Côte à côte</button>
+          <button class="btn" data-view="overlay">Superposé</button>
         </div>
-
+        <label class="slider-wrap" style="cursor:pointer;">
+          <input type="checkbox" id="m1-darboux" style="accent-color:var(--amber);" />
+          <span class="slider-lbl">Darboux (Sup/Inf)</span>
+        </label>
         <div class="slider-wrap">
-          <span class="slider-label">n = <span class="slider-val" id="m1-n-val">10</span></span>
-          <input type="range" id="m1-n" min="2" max="60" value="10" />
+          <span class="slider-lbl">n = <span class="slider-val" id="m1-n-lbl">10</span></span>
+          <input type="range" id="m1-n" min="2" max="64" value="10" />
         </div>
-
         <button class="btn-solid" id="m1-play">▶ Lecture</button>
       </div>
 
-      <!-- Canvas Area -->
-      <div id="m1-canvas-grid" class="grid-2" style="margin-bottom: 16px;">
-        <div class="card" id="m1-riemann-card">
+      <div id="m1-grid" class="grid-2" style="margin-bottom:14px;">
+        <div class="card">
           <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Somme de Riemann (verticale)</div>
-            <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">Δx = 1/n</span>
+            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Intégrale de Riemann (domaine x)</div>
+            <span class="metric-s" id="m1-r-badge">Δx = 1/n</span>
           </div>
-          <div class="canvas-box"><canvas id="c-riemann" height="330"></canvas></div>
+          <div class="canvas-box"><canvas id="c-m1-r" height="330" style="touch-action:none;"></canvas></div>
         </div>
-        <div class="card" id="m1-lebesgue-card">
+        <div class="card" id="m1-l-card">
           <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Somme de Lebesgue (horizontale)</div>
-            <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">μ(E<sub>k</sub>)</span>
+            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Intégrale de Lebesgue (codomaine y)</div>
+            <span class="metric-s">Survolez pour projeter E<sub>k</sub></span>
           </div>
-          <div class="canvas-box"><canvas id="c-lebesgue" height="330"></canvas></div>
+          <div class="canvas-box"><canvas id="c-m1-l" height="330" style="touch-action:none;"></canvas></div>
         </div>
       </div>
 
-      <!-- Metrics -->
       <div class="grid-4">
-        <div class="metric-card">
+        <div class="metric">
           <div class="metric-k">Somme de Riemann</div>
-          <div class="metric-v t-cyan" id="m1-r-sum">0.0000</div>
-          <div class="metric-sub">Tranches verticales sur [0,1]</div>
+          <div class="metric-v c-cyan" id="m1-v-r">0.0000</div>
+          <div class="metric-s" id="m1-s-r">Écart Darboux : 0.000</div>
         </div>
-        <div class="metric-card">
+        <div class="metric">
           <div class="metric-k">Somme de Lebesgue</div>
-          <div class="metric-v t-emerald" id="m1-l-sum">0.0000</div>
-          <div class="metric-sub">Mesure des niveaux E<sub>k</sub></div>
+          <div class="metric-v c-emerald" id="m1-v-l">0.0000</div>
+          <div class="metric-s">∑ y<sub>k</sub> · μ(E<sub>k</sub>)</div>
         </div>
-        <div class="metric-card">
-          <div class="metric-k">Valeur exacte</div>
-          <div class="metric-v t-amber" id="m1-exact">0.0000</div>
-          <div class="metric-sub" id="m1-exact-note">Référence analytique</div>
+        <div class="metric">
+          <div class="metric-k">Référence exacte</div>
+          <div class="metric-v c-amber" id="m1-v-ex">0.0000</div>
+          <div class="metric-s">Intégrale de Lebesgue</div>
         </div>
-        <div class="metric-card">
-          <div class="metric-k">Erreur absolue (L / R)</div>
-          <div class="metric-v" id="m1-err" style="font-size:17px;">0.000 / 0.000</div>
-          <div class="metric-sub">|Approximation − Exact|</div>
+        <div class="metric" style="padding:8px 12px;">
+          <div class="metric-k" style="margin-bottom:4px;">Convergence de l'erreur (n)</div>
+          <canvas id="c-m1-err" height="46" style="width:100%;display:block;"></canvas>
         </div>
       </div>
     </section>
 
     <!-- ===========================================================
-         MODULE 2 : L'ENSEMBLE DE CANTOR
+         LABO 2 : ENSEMBLES NÉGLIGEABLES, CANTOR & VITALI
     ============================================================ -->
     <section id="m2" class="module-panel">
-      <div class="module-header">
+      <div class="mod-head">
         <div>
-          <span class="pill pill-amber">Module 02 • Paradoxe géométrique</span>
-          <h1 class="mod-title">L'Ensemble de Cantor</h1>
-          <p class="mod-sub">À chaque étape, on retire le tiers central ouvert de chaque segment. La mesure totale tend vers <strong>0</strong>, mais il reste une infinité non dénombrable de points.</p>
+          <span class="pill pill-amber">Laboratoire 02 • Paradoxes & Mesure Nulle</span>
+          <h1 class="mod-title">Ensembles Négligeables, Cantor & Vitali</h1>
+          <p class="mod-sub">Explorez trois piliers contre-intuitifs : un ensemble non dénombrable de mesure nulle (<strong>Cantor</strong>), un ensemble dense de mesure nulle (<strong>ℚ</strong>), et un ensemble impossible à mesurer (<strong>Vitali</strong>).</p>
         </div>
       </div>
 
-      <div class="card formula-card" style="border-left-color: var(--amber);">
-        <div class="formula-math">
-          μ(C) = lim<sub>n→∞</sub> (2/3)<sup>n</sup> = 0 &nbsp;&nbsp;|&nbsp;&nbsp; dim<sub>H</sub>(C) = ln(2)/ln(3) ≈ 0.6309
-        </div>
-        <div class="formula-note">
-          Un nombre <strong>x ∈ [0, 1]</strong> appartient à l'ensemble de Cantor si et seulement s'il admet un développement en <strong>base 3</strong> ne contenant aucun chiffre « <strong>1</strong> ».
-        </div>
+      <div class="subtabs" id="m2-tabs">
+        <button class="subtab-btn active" data-sub="m2-cantor">a) Cantor & Escalier du Diable</button>
+        <button class="subtab-btn" data-sub="m2-q">b) Recouvrement de ℚ par ε</button>
+        <button class="subtab-btn" data-sub="m2-vitali">c) Paradoxe de Vitali (ℝ/ℤ)</button>
       </div>
 
-      <div class="controls-bar">
-        <div class="slider-wrap">
-          <span class="slider-label">Itération n = <span class="slider-val t-amber" id="m2-n-val">4</span></span>
-          <input type="range" id="m2-n" min="0" max="7" value="4" />
-        </div>
-        <button class="btn-solid btn-amber" id="m2-play">▶ Animer</button>
-
-        <div class="btn-group">
-          <button class="btn" id="m2-zoom-in">🔍 Zoom +</button>
-          <button class="btn" id="m2-zoom-out">Zoom −</button>
-          <button class="btn" id="m2-zoom-reset">Réinitialiser</button>
-        </div>
-
-        <div class="slider-wrap" style="flex:1; min-width:250px;">
-          <span class="slider-label">x ∈ [0,1]</span>
-          <input type="range" id="m2-x-slider" min="0" max="1" step="0.0005" value="0.25" style="flex:1; min-width:90px;" />
-          <input type="number" id="m2-x-input" min="0" max="1" step="0.001" value="0.25" style="width:74px;" />
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:14px;">
-        <div class="canvas-head">
-          <div class="canvas-title">
-            <span class="dot" style="background:var(--emerald);"></span>
-            Arbre de Cantor (glisser pour déplacer • zoom actuel : <span id="m2-zoom-label" class="t-amber" style="font-family:var(--font-mono);">1.0×</span>)
+      <!-- 2a: Cantor & Devil's Staircase -->
+      <div id="m2-cantor" class="subpanel active">
+        <div class="card eureka-bar">
+          <div class="eureka-text" id="m2-eureka-txt">
+            <strong>Escalier du Diable :</strong> La fonction de Cantor-Lebesgue est continue, croît de 0 à 1, mais sa dérivée est <strong>nulle presque partout</strong> (elle est plate sur tous les tiers retirés).
           </div>
-          <div style="display:flex;gap:14px;font-size:12px;">
-            <span style="color:var(--emerald);">■ Conservé</span>
-            <span style="color:var(--coral);">■ Tiers central retiré</span>
-            <span style="color:var(--amber);">│ Point x</span>
+          <div class="eureka-btns">
+            <button class="btn-eureka" data-m2-x="0.25">x = 1/4 (dans Cantor !)</button>
+            <button class="btn-eureka" data-m2-x="0.5">x = 1/2 (retiré étape 1)</button>
+            <button class="btn-eureka" data-m2-x="0.3333">x = 1/3 (bord)</button>
           </div>
         </div>
-        <div class="canvas-box"><canvas id="c-cantor" height="330" style="cursor:grab;"></canvas></div>
+
+        <div class="controls">
+          <div class="slider-wrap">
+            <span class="slider-lbl">Étape n = <span class="slider-val c-amber" id="m2-n-lbl">4</span></span>
+            <input type="range" id="m2-n" min="0" max="7" value="4" />
+          </div>
+          <button class="btn-solid btn-amber" id="m2-play">▶ Animer</button>
+          <div class="btn-group">
+            <button class="btn" id="m2-zi">🔍 +</button>
+            <button class="btn" id="m2-zo">−</button>
+            <button class="btn" id="m2-zr">1×</button>
+          </div>
+          <div class="slider-wrap" style="flex:1;min-width:220px;">
+            <span class="slider-lbl">x =</span>
+            <input type="range" id="m2-x" min="0" max="1" step="0.0005" value="0.25" style="flex:1;min-width:80px;" />
+            <input type="number" id="m2-x-num" min="0" max="1" step="0.001" value="0.25" />
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--violet);"></span> Escalier du Diable (haut) & Arbre de Cantor (bas) — Zoom <span id="m2-z-lbl" class="c-amber" style="font-family:var(--font-mono);">1.0×</span></div>
+            <span class="metric-s">Glisser pour déplacer • Cliquer pour placer x</span>
+          </div>
+          <div class="canvas-box"><canvas id="c-m2-cantor" height="390" style="cursor:grab;"></canvas></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div class="metric-k">Développement en base 3 (ternaire)</div>
+            <div id="m2-tern" style="font-family:var(--font-mono);font-size:19px;font-weight:700;margin-top:3px;">0.0202020202…</div>
+          </div>
+          <div id="m2-tern-st" class="pill pill-emerald" style="font-size:12.5px;padding:6px 13px;">✓ Dans Cantor (aucun « 1 »)</div>
+        </div>
+
+        <div class="grid-4">
+          <div class="metric"><div class="metric-k">Segments (2<sup>n</sup>)</div><div class="metric-v c-cyan" id="m2-v-cnt">16</div></div>
+          <div class="metric"><div class="metric-k">Mesure restante (2/3)<sup>n</sup></div><div class="metric-v c-emerald" id="m2-v-rem">0.1975</div></div>
+          <div class="metric"><div class="metric-k">Mesure retirée</div><div class="metric-v c-coral" id="m2-v-out">0.8025</div></div>
+          <div class="metric"><div class="metric-k">Dim. de Hausdorff</div><div class="metric-v c-amber">0.6309</div><div class="metric-s">ln(2)/ln(3)</div></div>
+        </div>
       </div>
 
-      <!-- Ternary Explorer -->
-      <div class="card" style="margin-bottom:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-        <div>
-          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);font-weight:600;">Développement ternaire (base 3)</div>
-          <div id="m2-ternary" style="font-family:var(--font-mono);font-size:20px;font-weight:700;margin-top:4px;letter-spacing:0.04em;">0.0202020202...</div>
+      <!-- 2b: Covering Q by epsilon -->
+      <div id="m2-q" class="subpanel">
+        <div class="card eureka-bar">
+          <div class="eureka-text">
+            <strong>Pourquoi μ(ℚ ∩ [0,1]) = 0 ?</strong> Bien que ℚ soit dense partout dans [0,1], il est <em>dénombrable</em> : on recouvre le n-ième rationnel par un intervalle de longueur <strong>ε / 2<sup>n</sup></strong>. La somme totale reste ≤ ε, aussi petit que voulu !
+          </div>
         </div>
-        <div id="m2-cantor-status" class="pill pill-emerald" style="margin:0;font-size:13px;padding:7px 14px;">
-          ✓ Appartient à l'ensemble de Cantor (aucun « 1 »)
+        <div class="controls">
+          <div class="slider-wrap">
+            <span class="slider-lbl">Budget ε = <span class="slider-val c-amber" id="m2-eps-lbl">0.25</span></span>
+            <input type="range" id="m2-eps" min="0.05" max="0.80" step="0.01" value="0.25" />
+          </div>
+          <button class="btn-solid btn-emerald" id="m2-q-start">▶ Lancer le recouvrement</button>
+          <button class="btn-coral-outline" id="m2-q-reset">Réinitialiser</button>
+        </div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Énumération de ℚ ∩ [0,1] et recouvrement par ∑ ε/2<sup>n</sup></div>
+            <span class="metric-s" id="m2-q-info">0 rationnels recouverts</span>
+          </div>
+          <div class="canvas-box"><canvas id="c-m2-q" height="290"></canvas></div>
+        </div>
+        <div class="grid-3">
+          <div class="metric"><div class="metric-k">Rationnels recouverts</div><div class="metric-v c-cyan" id="m2-q-n">0</div></div>
+          <div class="metric"><div class="metric-k">Somme des longueurs ∑ ε/2<sup>n</sup></div><div class="metric-v c-emerald" id="m2-q-sum">0.0000</div></div>
+          <div class="metric"><div class="metric-k">Borne supérieure ε</div><div class="metric-v c-amber" id="m2-q-bound">0.2500</div></div>
         </div>
       </div>
 
-      <!-- Metrics -->
-      <div class="grid-5">
-        <div class="metric-card">
-          <div class="metric-k">Intervalles (2<sup>n</sup>)</div>
-          <div class="metric-v t-cyan" id="m2-count">16</div>
+      <!-- 2c: Vitali Paradox -->
+      <div id="m2-vitali" class="subpanel">
+        <div class="card eureka-bar">
+          <div class="eureka-text">
+            <strong>Le Dilemme de Vitali :</strong> En partitionnant le cercle ℝ/ℤ par translations rationnelles <strong>V + q<sub>n</sub></strong> (toutes disjointes et de même mesure μ(V)), on obtient : si μ(V) = 0 alors ∑ μ = 0 ≠ 1 ; si μ(V) &gt; 0 alors ∑ μ = +∞ ≠ 1. Donc <strong>V n'est pas mesurable</strong> !
+          </div>
         </div>
-        <div class="metric-card">
-          <div class="metric-k">Longueur unit. (1/3<sup>n</sup>)</div>
-          <div class="metric-v" id="m2-unit" style="font-size:17px;">0.01235</div>
+        <div class="controls">
+          <div class="slider-wrap">
+            <span class="slider-lbl">Copies translatées k = <span class="slider-val c-violet" id="m2-vit-k-lbl">6</span></span>
+            <input type="range" id="m2-vit-k" min="1" max="24" value="6" />
+          </div>
+          <div class="btn-group" id="m2-vit-hyp">
+            <button class="btn active" data-hyp="zero">Hypothèse μ(V) = 0</button>
+            <button class="btn" data-hyp="pos">Hypothèse μ(V) &gt; 0</button>
+          </div>
+          <button class="btn-solid btn-violet" id="m2-vit-play">▶ Animer rotations</button>
         </div>
-        <div class="metric-card">
-          <div class="metric-k">Mesure restante</div>
-          <div class="metric-v t-emerald" id="m2-rem">0.1975</div>
-          <div class="progress-bar"><div class="progress-fill" id="m2-bar-rem" style="background:var(--emerald);width:19.7%;"></div></div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-k">Mesure retirée</div>
-          <div class="metric-v t-coral" id="m2-out">0.8025</div>
-          <div class="progress-bar"><div class="progress-fill" id="m2-bar-out" style="background:var(--coral);width:80.3%;"></div></div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-k">Dim. de Hausdorff</div>
-          <div class="metric-v t-amber">0.6309</div>
-          <div class="metric-sub">ln(2) / ln(3)</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="canvas-head"><div class="canvas-title"><span class="dot" style="background:var(--violet);"></span> Cercle ℝ/ℤ et copies V + q<sub>n</sub></div></div>
+            <div class="canvas-box"><canvas id="c-m2-vit" height="320"></canvas></div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:14px;">
+            <div class="metric">
+              <div class="metric-k">Invariance par translation</div>
+              <div class="metric-v c-cyan" style="font-size:16px;">μ(V + q<sub>n</sub>) = μ(V)</div>
+            </div>
+            <div class="metric">
+              <div class="metric-k">σ-additivité sur la réunion disjointe</div>
+              <div class="metric-v c-amber" style="font-size:16px;">1 = μ(ℝ/ℤ) = ∑<sub>n=1</sub><sup>∞</sup> μ(V + q<sub>n</sub>)</div>
+            </div>
+            <div id="m2-vit-verdict" class="diag-card diag-ko" style="font-size:13.5px;">
+              <strong>Contradiction !</strong> Si μ(V) = 0, alors 0 + 0 + 0 + … = <strong>0 ≠ 1</strong>.
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ===========================================================
-         MODULE 3 : TRIBU (σ-ALGÈBRE) & MESURABILITÉ
+         LABO 3 : TRIBUS, ATOMES & FONCTIONS MESURABLES
     ============================================================ -->
     <section id="m3" class="module-panel">
-      <div class="module-header">
+      <div class="mod-head">
         <div>
-          <span class="pill pill-emerald">Module 03 • Axiomatique</span>
-          <h1 class="mod-title">Tribu (σ-algèbre) & Mesurabilité</h1>
-          <p class="mod-sub">Cliquez sur un ou plusieurs sous-ensembles de <strong>Ω = {a, b, c, d}</strong> pour les définir comme générateurs <strong>G</strong>. La plus petite tribu engendrée <strong>σ(G)</strong> est calculée instantanément.</p>
+          <span class="pill pill-emerald">Laboratoire 03 • Axiomatique</span>
+          <h1 class="mod-title">Tribus (σ-algèbres), Atomes & Fonctions Mesurables</h1>
+          <p class="mod-sub">Construisez une tribu <strong>σ(C)</strong> sur Ω = {a, b, c, d}, observez ses <strong>atomes indivisibles</strong>, et ajustez les barres de <strong>f : Ω → ℝ</strong> pour tester sa mesurabilité.</p>
         </div>
       </div>
 
-      <div class="card formula-card" style="border-left-color: var(--emerald);">
-        <div class="formula-math">
-          ∅ ∈ 𝒯 &nbsp;&nbsp;|&nbsp;&nbsp; A ∈ 𝒯 ⇒ A<sup>c</sup> ∈ 𝒯 &nbsp;&nbsp;|&nbsp;&nbsp; A<sub>i</sub> ∈ 𝒯 ⇒ ⋃ A<sub>i</sub> ∈ 𝒯
+      <div class="card eureka-bar">
+        <div class="eureka-text" id="m3-eureka-txt">
+          <strong>Intuition :</strong> Une fonction f est σ(C)-mesurable si et seulement si elle est <strong>constante sur chaque atome</strong> de la tribu (elle ne peut pas distinguer deux points que la tribu ne sépare pas).
         </div>
-        <div class="formula-note">
-          Une tribu est une collection d'événements que l'on sait mesurer. Elle est stable par <strong>complémentaire</strong> et par <strong>union dénombrable</strong>.
+        <div class="eureka-btns">
+          <button class="btn-eureka" data-m3-p="trivial">Tribu grossière</button>
+          <button class="btn-eureka" data-m3-p="ab">G = {{a,b}}</button>
+          <button class="btn-eureka" data-m3-p="a">G = {{a}}</button>
+          <button class="btn-eureka" data-m3-p="all">Tribu discrète</button>
         </div>
       </div>
 
-      <div class="controls-bar">
-        <div class="btn-group">
-          <button class="btn" id="m3-p-trivial">Grossière {∅, Ω}</button>
-          <button class="btn" id="m3-p-part">Partition {a,b}|{c,d}</button>
-          <button class="btn" id="m3-p-single">Générateur {a}</button>
-          <button class="btn" id="m3-p-discrete">Discrète (16)</button>
-        </div>
-        <button class="btn-solid btn-emerald" id="m3-challenge-btn">⚡ Défi rapide : Est-ce une tribu ?</button>
-        <button class="btn-coral" id="m3-clear">Tout effacer</button>
+      <div class="controls">
+        <button class="btn-solid btn-emerald" id="m3-ch-btn">⚡ Défi : Est-ce une tribu ?</button>
+        <span class="pill pill-amber" id="m3-score-pill" style="display:none;">Score : <span id="m3-score">0</span></span>
+        <button class="btn-coral-outline" id="m3-clear">Réinitialiser G</button>
       </div>
 
-      <!-- Challenge Box (Hidden by default) -->
-      <div id="m3-challenge-box" class="card" style="display:none; margin-bottom:16px; border-color:rgba(251,191,36,0.45);">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+      <!-- Challenge Box -->
+      <div id="m3-ch-box" class="card" style="display:none;margin-bottom:14px;border-color:rgba(245,158,11,0.45);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
           <div>
-            <div style="font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;">Mode Défi rapide</div>
-            <div style="font-size:15px;font-weight:600;margin-top:4px;">La famille <span id="m3-ch-family" style="font-family:var(--font-mono);color:var(--cyan);"></span> est-elle une tribu sur Ω ?</div>
+            <div class="metric-k c-amber">Défi Rapide</div>
+            <div style="font-size:14.5px;font-weight:600;margin-top:3px;">La famille <span id="m3-ch-fam" class="c-cyan" style="font-family:var(--font-mono);"></span> est-elle une tribu ?</div>
           </div>
           <div style="display:flex;gap:8px;">
-            <button class="btn-solid btn-emerald" id="m3-ans-yes">Oui, c'est une tribu</button>
-            <button class="btn-coral" id="m3-ans-no">Non, contre-exemple</button>
+            <button class="btn-solid btn-emerald" id="m3-yes">Oui</button>
+            <button class="btn-coral-outline" id="m3-no">Non</button>
+            <button class="btn" id="m3-next" style="border:1px solid var(--border-strong);">Suivant →</button>
           </div>
         </div>
-        <div id="m3-ch-feedback" style="margin-top:10px;font-size:13px;color:var(--text);"></div>
+        <div id="m3-ch-fb" style="margin-top:8px;font-size:12.5px;"></div>
       </div>
 
       <div class="grid-2" style="align-items:start;">
-        <!-- 16 subsets grid -->
+        <!-- Left: 16 subsets -->
         <div class="card">
           <div class="canvas-head">
-            <div class="canvas-title">Les 16 sous-ensembles de Ω = {a, b, c, d}</div>
-            <span class="pill pill-emerald" style="margin:0;"><span id="m3-sigma-count">2</span> / 16 dans σ(G)</span>
+            <div class="canvas-title">P(Ω) — Cliquez pour ajouter aux générateurs C</div>
+            <span class="pill pill-emerald"><span id="m3-cnt">2</span> / 16 dans σ(C)</span>
           </div>
           <div class="tribu-grid" id="m3-grid"></div>
         </div>
 
-        <!-- Legend & Inspector -->
-        <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-          <div>
-            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Générateurs G sélectionnés</div>
-            <div id="m3-gen-list" style="display:flex;flex-wrap:wrap;gap:6px;min-height:28px;font-size:12px;color:var(--muted);">
-              Aucun générateur — tribu grossière {∅, Ω}.
+        <!-- Right: Atoms + Measurable Function -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="canvas-head">
+              <div class="canvas-title"><span class="dot" style="background:var(--amber);"></span> Atomes de σ(C) (partition induite)</div>
+              <span class="metric-s" id="m3-atom-cnt">1 atome</span>
             </div>
+            <div id="m3-atoms" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
           </div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;">
-            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Origine de chaque élément de σ(G)</div>
-            <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
-              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-gen">Générateur</span> Choisi directement par vous</div>
-              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-comp">Complémentaire</span> Ajouté automatiquement par A<sup>c</sup></div>
-              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-union">Union</span> Ajouté automatiquement par A ∪ B</div>
-              <div style="display:flex;align-items:center;gap:8px;"><span class="subset-badge b-req">Obligatoire</span> ∅ et Ω sont toujours présents</div>
+
+          <div class="card">
+            <div class="canvas-head">
+              <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Fonction f : Ω → ℝ (glissez les barres)</div>
+              <span id="m3-f-badge" class="pill pill-emerald">✓ σ(C)-mesurable</span>
             </div>
-          </div>
-          <div style="border-top:1px solid var(--border);padding-top:12px;">
-            <div style="font-size:14px;font-weight:600;margin-bottom:8px;">Vérification des axiomes</div>
-            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:var(--font-mono);">
-              <div style="color:var(--emerald);">✓ ∅ ∈ σ(G) et Ω ∈ σ(G)</div>
-              <div style="color:var(--emerald);">✓ Fermeture par complémentaire vérifiée</div>
-              <div style="color:var(--emerald);">✓ Fermeture par union finie vérifiée</div>
-            </div>
+            <div class="canvas-box"><canvas id="c-m3-f" height="220" style="cursor:ns-resize;touch-action:none;"></canvas></div>
+            <div id="m3-f-msg" style="margin-top:9px;font-size:12.5px;color:var(--muted);line-height:1.4;"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===========================================================
-         MODULE 4 : CONVERGENCE DOMINÉE & FATOU
+         LABO 4 : THÉORÈMES DE CONVERGENCE
     ============================================================ -->
     <section id="m4" class="module-panel">
-      <div class="module-header">
+      <div class="mod-head">
         <div>
-          <span class="pill pill-cyan">Module 04 • Passages à la limite</span>
-          <h1 class="mod-title">Convergence Dominée & Lemme de Fatou</h1>
-          <p class="mod-sub">Peut-on toujours intervertir la limite et l'intégrale ? Observez comment l'absence d'une <strong>fonction dominante intégrable g(x)</strong> fait échouer l'égalité.</p>
+          <span class="pill pill-violet">Laboratoire 04 • Passages à la limite</span>
+          <h1 class="mod-title">Théorèmes de Convergence & Machine à Écrire</h1>
+          <p class="mod-sub">Visualisez quand on peut intervertir <strong>lim</strong> et <strong>∫</strong>. Observez les 3 diagnostics en direct (Beppo Levi, Fatou, Convergence Dominée).</p>
         </div>
       </div>
 
-      <div class="card formula-card" style="border-left-color: var(--cyan);">
-        <div class="formula-math">
-          |f<sub>n</sub>(x)| ≤ g(x) ∈ L¹ &nbsp;⇒&nbsp; lim ∫ f<sub>n</sub> dμ = ∫ (lim f<sub>n</sub>) dμ
+      <div class="card eureka-bar">
+        <div class="eureka-text" id="m4-eureka-txt">
+          <strong>La Tour qui s'affine :</strong> f<sub>n</sub>(x) = n·1<sub>[0,1/n]</sub> tend vers 0 partout sur ]0,1], mais sa masse reste égale à 1. Aucune fonction intégrable g(x) ne peut la dominer !
         </div>
-        <div class="formula-note" id="m4-note">
-          Le <strong>pic fuyant</strong> n·1<sub>[0,1/n]</sub> converge vers 0 partout sur (0,1], mais son aire reste égale à <strong>1</strong> car aucune fonction intégrable g(x) ne le domine.
+        <div class="eureka-btns">
+          <button class="btn-eureka active" data-m4-s="tower">Tour n·1<sub>[0,1/n]</sub></button>
+          <button class="btn-eureka" data-m4-s="bump">Bosse fuyante</button>
+          <button class="btn-eureka" data-m4-s="typewriter">Machine à écrire</button>
+          <button class="btn-eureka" data-m4-s="mono">Croissante (Levi)</button>
+          <button class="btn-eureka" data-m4-s="dom">Onde dominée</button>
         </div>
       </div>
 
-      <div class="controls-bar">
-        <div class="btn-group" id="m4-seq-group">
-          <button class="btn active" data-seq="spike">Pic fuyant n·1<sub>[0,1/n]</sub></button>
-          <button class="btn" data-seq="osc">Oscillation (Fatou)</button>
-          <button class="btn" data-seq="dom">Dominée valide x<sup>n</sup></button>
-        </div>
+      <div class="controls">
         <div class="slider-wrap">
-          <span class="slider-label">n = <span class="slider-val" id="m4-n-val">6</span></span>
-          <input type="range" id="m4-n" min="1" max="40" value="6" />
+          <span class="slider-lbl">n = <span class="slider-val c-violet" id="m4-n-lbl">5</span></span>
+          <input type="range" id="m4-n" min="1" max="32" value="5" />
         </div>
-        <button class="btn-solid" id="m4-play">▶ Lecture</button>
-        <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer;background:var(--surface-2);border:1px solid var(--border);padding:6px 12px;border-radius:10px;">
-          <input type="checkbox" id="m4-show-g" checked style="accent-color:var(--amber);" />
-          Afficher la dominante g(x)
+        <button class="btn-solid btn-violet" id="m4-play">▶ Lecture</button>
+        <label class="slider-wrap" style="cursor:pointer;">
+          <input type="checkbox" id="m4-g-chk" checked style="accent-color:var(--amber);" />
+          <span class="slider-lbl">Dominante g(x)</span>
         </label>
       </div>
 
-      <div class="grid-2" style="margin-bottom:16px;">
+      <div class="grid-2" style="margin-bottom:14px;">
         <div class="card">
           <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Graphe de f<sub>n</sub>(x) sur [0, 1]</div>
-            <span id="m4-dom-badge" class="pill pill-coral" style="margin:0;">Pas de dominante L¹</span>
+            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Suite f<sub>n</sub>(x) et limite f(x)</div>
+            <span class="metric-s" id="m4-int-lbl">∫ f<sub>n</sub> = 1.000</span>
           </div>
-          <div class="canvas-box"><canvas id="c-tcd" height="300"></canvas></div>
+          <div class="canvas-box"><canvas id="c-m4-fn" height="285"></canvas></div>
         </div>
         <div class="card">
           <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Suite des intégrales ∫ f<sub>n</sub>(x) dx</div>
-            <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">n = 1 … 40</span>
+            <div class="canvas-title"><span class="dot" style="background:var(--emerald);"></span> Évolution de ∫ f<sub>n</sub>(x) dx vs ∫ f(x) dx</div>
+            <span class="metric-s">n = 1 … 32</span>
           </div>
-          <div class="canvas-box"><canvas id="c-tcd-int" height="300"></canvas></div>
+          <div class="canvas-box"><canvas id="c-m4-hist" height="285"></canvas></div>
         </div>
       </div>
 
       <div class="grid-3">
-        <div class="metric-card">
-          <div class="metric-k">∫ f<sub>n</sub>(x) dx</div>
-          <div class="metric-v t-cyan" id="m4-int-val">1.0000</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-k">∫ (lim f<sub>n</sub>)(x) dx</div>
-          <div class="metric-v t-amber" id="m4-lim-val">0.0000</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-k">Statut du TCD</div>
-          <div class="metric-v t-coral" id="m4-status" style="font-size:17px;">✗ Échoue (1 ≠ 0)</div>
-        </div>
+        <div id="m4-d-mono" class="diag-card"></div>
+        <div id="m4-d-fatou" class="diag-card"></div>
+        <div id="m4-d-tcd" class="diag-card"></div>
       </div>
     </section>
 
     <!-- ===========================================================
-         MODULE 5 : GÉOMÉTRIE DE LA MESURE
+         LABO 5 : CARATHÉODORY & QUADTREE ADAPTATIF (2D)
     ============================================================ -->
     <section id="m5" class="module-panel">
-      <div class="module-header">
+      <div class="mod-head">
         <div>
-          <span class="pill pill-coral">Module 05 • Recouvrement dyadique</span>
-          <h1 class="mod-title">Géométrie de la Mesure</h1>
-          <p class="mod-sub"><strong>Dessinez à main levée</strong> une forme fermée sur le plan (ou choisissez un préréglage), puis affinez la grille dyadique pour encadrer la mesure entre <strong>μ<sub>*</sub>(E)</strong> et <strong>μ<sup>*</sup>(E)</strong>.</p>
+          <span class="pill pill-coral">Laboratoire 05 • Mesure Extérieure 2D</span>
+          <h1 class="mod-title">Carathéodory & Quadtree Adaptatif</h1>
+          <p class="mod-sub">Dessinez une forme (pinceau) ou creusez des trous (gomme). Le <strong>Quadtree</strong> subdivise uniquement les cellules de la frontière pour encadrer la mesure entre <span class="c-emerald">μ<sub>*</sub>(E)</span> et <span class="c-amber">μ<sup>*</sup>(E)</span>.</p>
         </div>
       </div>
 
-      <div class="card formula-card" style="border-left-color: var(--coral);">
-        <div class="formula-math">
-          μ<sub>*</sub>(E) ≤ μ(E) ≤ μ<sup>*</sup>(E) &nbsp;&nbsp;|&nbsp;&nbsp; Écart = μ(∂E) → 0
+      <div class="card eureka-bar">
+        <div class="eureka-text" id="m5-eureka-txt">
+          <strong>Pavage Adaptatif :</strong> Au lieu de découper tout le plan uniformément, le Quadtree concentre ses subdivisions sur le bord ∂E. Quand la profondeur augmente, la zone ambre rétrécit vers 0.
         </div>
-        <div class="formula-note">
-          Les carrés strictement intérieurs (<strong>émeraude</strong>) donnent la mesure intérieure. En ajoutant les carrés qui touchent la frontière (<strong>ambre</strong>), on obtient la mesure extérieure.
+        <div class="eureka-btns">
+          <button class="btn-eureka active" data-m5-p="disk">Disque</button>
+          <button class="btn-eureka" data-m5-p="ring">Couronne</button>
+          <button class="btn-eureka" data-m5-p="star">Étoile</button>
+          <button class="btn-eureka" data-m5-p="snowflake">Flocon</button>
         </div>
       </div>
 
-      <div class="controls-bar">
-        <div class="btn-group">
-          <button class="btn" data-shape="circle">Cercle</button>
-          <button class="btn" data-shape="star">Étoile</button>
-          <button class="btn" data-shape="ring">Anneau</button>
-          <button class="btn" data-shape="blobs">Taches</button>
+      <div class="controls">
+        <div class="btn-group" id="m5-tool-grp">
+          <button class="btn active" data-tool="brush">🖌️ Pinceau</button>
+          <button class="btn" data-tool="eraser">🧽 Gomme</button>
         </div>
         <div class="slider-wrap">
-          <span class="slider-label">Niveau dyadique k = <span class="slider-val t-amber" id="m5-level-val">4</span> (<span id="m5-grid-n">16×16</span>)</span>
-          <input type="range" id="m5-level" min="1" max="6" value="4" />
+          <span class="slider-lbl">Profondeur Quadtree = <span class="slider-val c-amber" id="m5-d-lbl">5</span></span>
+          <input type="range" id="m5-depth" min="1" max="7" value="5" />
         </div>
-        <button class="btn-coral" id="m5-clear">Effacer le dessin</button>
+        <button class="btn-coral-outline" id="m5-clear">Tout effacer</button>
       </div>
 
       <div class="grid-2" style="align-items:start;">
         <div class="card">
           <div class="canvas-head">
-            <div class="canvas-title"><span class="dot" style="background:var(--coral);"></span> Plan de mesure [0, 1]² — Dessinez ici</div>
+            <div class="canvas-title"><span class="dot" style="background:var(--coral);"></span> Plan [0,1]² — Dessinez ou gommez</div>
             <div style="display:flex;gap:10px;font-size:11px;">
-              <span style="color:var(--emerald);">■ Intérieur μ<sub>*</sub></span>
-              <span style="color:var(--amber);">■ Bord ∂E</span>
+              <span class="c-emerald">■ Intérieur μ<sub>*</sub></span>
+              <span class="c-amber">■ Frontière ∂E</span>
             </div>
           </div>
-          <div class="canvas-box"><canvas id="c-geo" height="390" style="cursor:crosshair;touch-action:none;"></canvas></div>
+          <div class="canvas-box"><canvas id="c-m5-qt" height="390" style="cursor:crosshair;touch-action:none;"></canvas></div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="metric-card">
-            <div class="metric-k">Mesure intérieure μ<sub>*</sub>(E)</div>
-            <div class="metric-v t-emerald" id="m5-inner">0.0000</div>
-            <div class="metric-sub" id="m5-inner-cnt">0 carrés strictement inclus</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="grid-2">
+            <div class="metric"><div class="metric-k">Mesure intérieure μ<sub>*</sub></div><div class="metric-v c-emerald" id="m5-v-in">0.0000</div></div>
+            <div class="metric"><div class="metric-k">Mesure extérieure μ<sup>*</sup></div><div class="metric-v c-amber" id="m5-v-out">0.0000</div></div>
           </div>
-          <div class="metric-card">
-            <div class="metric-k">Mesure extérieure μ<sup>*</sup>(E)</div>
-            <div class="metric-v t-amber" id="m5-outer">0.0000</div>
-            <div class="metric-sub" id="m5-outer-cnt">0 carrés recouvrants</div>
+          <div class="metric">
+            <div class="metric-k">Incertitude (Mesure du bord μ<sup>*</sup> − μ<sub>*</sub>)</div>
+            <div class="metric-v c-coral" id="m5-v-gap">0.0000</div>
+            <div class="metric-s" id="m5-v-cells">0 feuilles Quadtree</div>
           </div>
-          <div class="metric-card">
-            <div class="metric-k">Écart (Mesure du bord)</div>
-            <div class="metric-v t-coral" id="m5-gap">0.0000</div>
-            <div class="progress-bar"><div class="progress-fill" id="m5-gap-bar" style="background:var(--coral);width:0%;"></div></div>
+          <div class="card">
+            <div class="canvas-head"><div class="canvas-title" style="font-size:12.5px;">Convergence μ<sub>*</sub> et μ<sup>*</sup> selon la profondeur (1…7)</div></div>
+            <div class="canvas-box"><canvas id="c-m5-conv" height="145"></canvas></div>
           </div>
-          <div class="metric-card">
-            <div class="metric-k">Critère de Jordan / Lebesgue</div>
-            <div id="m5-status" class="metric-v t-emerald" style="font-size:16px;">Mesurable (écart faible)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         LABO 6 : FUBINI-TONELLI (3D INTERACTIF)
+    ============================================================ -->
+    <section id="m6" class="module-panel">
+      <div class="mod-head">
+        <div>
+          <span class="pill pill-cyan">Laboratoire 06 • Mesure Produit 3D</span>
+          <h1 class="mod-title">Fubini-Tonelli & Intégrales Itérées (3D)</h1>
+          <p class="mod-sub">Faites <strong>tourner la surface 3D</strong> à la souris et balayez le volume par un plan de coupe selon X ou Y pour comparer ∫(∫ f dy)dx et ∫(∫ f dx)dy.</p>
+        </div>
+      </div>
+
+      <div class="card eureka-bar">
+        <div class="eureka-text" id="m6-eureka-txt">
+          <strong>Théorème de Tonelli :</strong> Pour une fonction positive (colline gaussienne), l'ordre d'intégration n'a aucune importance : les deux découpages donnent exactement le même volume.
+        </div>
+        <div class="eureka-btns">
+          <button class="btn-eureka active" data-m6-s="gauss">Colline (Tonelli)</button>
+          <button class="btn-eureka" data-m6-s="saddle">Selle (Fubini)</button>
+          <button class="btn-eureka" data-m6-s="counter">Contre-exemple Fubini !</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="btn-group" id="m6-axis-grp">
+          <button class="btn active" data-axis="x">Coupe selon X : ∫(∫ f dy) dx</button>
+          <button class="btn" data-axis="y">Coupe selon Y : ∫(∫ f dx) dy</button>
+        </div>
+        <div class="slider-wrap">
+          <span class="slider-lbl">Position t = <span class="slider-val" id="m6-t-lbl">0.50</span></span>
+          <input type="range" id="m6-t" min="0.02" max="0.98" step="0.01" value="0.50" />
+        </div>
+        <button class="btn-solid" id="m6-play">▶ Balayer</button>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <div class="canvas-head">
+            <div class="canvas-title"><span class="dot" style="background:var(--cyan);"></span> Surface 3D z = f(x, y) — Glissez pour pivoter</div>
+            <span class="metric-s"><span class="c-cyan">■ z &gt; 0</span> &nbsp; <span class="c-coral">■ z &lt; 0</span></span>
+          </div>
+          <div class="canvas-box"><canvas id="c-m6-3d" height="390" style="cursor:grab;touch-action:none;"></canvas></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="canvas-head">
+              <div class="canvas-title" style="font-size:13px;"><span class="dot" style="background:var(--amber);"></span> Coupe 2D à t = <span id="m6-cut-t" class="c-amber">0.50</span></div>
+              <span class="metric-s">Aire coupe = <strong id="m6-cut-area" class="c-amber">0.000</strong></span>
+            </div>
+            <div class="canvas-box"><canvas id="c-m6-2d" height="190"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="metric">
+              <div class="metric-k">∫ (∫ f dy) dx</div>
+              <div class="metric-v c-cyan" id="m6-v-xy">0.0000</div>
+            </div>
+            <div class="metric">
+              <div class="metric-k">∫ (∫ f dx) dy</div>
+              <div class="metric-v c-emerald" id="m6-v-yx">0.0000</div>
+            </div>
+          </div>
+          <div id="m6-verdict" class="diag-card diag-ok">
+            <strong>✓ Égalité vérifiée :</strong> Les deux intégrales itérées coïncident.
           </div>
         </div>
       </div>
@@ -812,31 +879,27 @@
 
   </main>
 
-  <!-- Global Tooltip -->
-  <div class="canvas-tooltip" id="tooltip"></div>
+  <div class="tooltip" id="tip"></div>
 
 <script>
 (() => {
   // ==========================================================
-  // UTILITIES & NAVIGATION
+  // CORE: HIDPI, RESIZE OBSERVER, TOOLTIP & NAVIGATION
   // ==========================================================
-  const tooltip = document.getElementById('tooltip');
+  const tip = document.getElementById('tip');
   function showTip(x, y, html) {
-    tooltip.innerHTML = html;
-    tooltip.style.display = 'block';
-    const rect = tooltip.getBoundingClientRect();
-    let left = x + 14, top = y - 14;
-    if (left + rect.width > window.innerWidth - 10) left = x - rect.width - 14;
-    if (top + rect.height > window.innerHeight - 10) top = window.innerHeight - rect.height - 10;
-    tooltip.style.left = left + 'px';
-    tooltip.style.top = Math.max(8, top) + 'px';
+    tip.innerHTML = html; tip.style.display = 'block';
+    const r = tip.getBoundingClientRect();
+    let lx = x + 14, ly = y - 14;
+    if (lx + r.width > window.innerWidth - 10) lx = x - r.width - 14;
+    if (ly + r.height > window.innerHeight - 10) ly = window.innerHeight - r.height - 10;
+    tip.style.left = Math.max(8, lx) + 'px';
+    tip.style.top = Math.max(8, ly) + 'px';
   }
-  function hideTip() { tooltip.style.display = 'none'; }
+  function hideTip() { tip.style.display = 'none'; }
 
-  function fitCanvas(canvas, logicalH) {
-    const parent = canvas.parentElement;
-    const w = Math.max(260, Math.floor(parent.clientWidth));
-    const h = logicalH;
+  function fit(canvas, h) {
+    const w = Math.max(220, Math.floor(canvas.parentElement.clientWidth));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(w * dpr);
@@ -849,828 +912,1100 @@
     return { ctx, w, h };
   }
 
-  let activeModule = 'm1';
+  let activeMod = 'm1';
   const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('sidebarOverlay');
-  document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-    sidebar.classList.toggle('open');
-    overlay.classList.toggle('open');
+  const mobOverlay = document.getElementById('mobOverlay');
+  document.getElementById('mobBtn').addEventListener('click', () => {
+    sidebar.classList.toggle('open'); mobOverlay.classList.toggle('open');
   });
-  overlay.addEventListener('click', () => {
-    sidebar.classList.remove('open');
-    overlay.classList.remove('open');
+  mobOverlay.addEventListener('click', () => {
+    sidebar.classList.remove('open'); mobOverlay.classList.remove('open');
   });
 
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeModule = btn.dataset.module;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById(activeModule).classList.add('active');
-      sidebar.classList.remove('open');
-      overlay.classList.remove('open');
-      setTimeout(() => renderActive(), 20);
-    });
-  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
+    activeMod = b.dataset.mod;
+    document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(activeMod).classList.add('active');
+    sidebar.classList.remove('open'); mobOverlay.classList.remove('open');
+    setTimeout(renderCurrent, 20);
+  }));
 
-  function renderActive() {
-    if (activeModule === 'm1') drawM1();
-    if (activeModule === 'm2') drawM2();
-    if (activeModule === 'm4') drawM4();
-    if (activeModule === 'm5') drawM5();
+  function renderCurrent() {
+    if (activeMod === 'm1') drawM1();
+    if (activeMod === 'm2') drawM2();
+    if (activeMod === 'm3') drawM3Func();
+    if (activeMod === 'm4') drawM4();
+    if (activeMod === 'm5') drawM5();
+    if (activeMod === 'm6') drawM6();
   }
-  window.addEventListener('resize', () => renderActive());
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => renderCurrent());
+    ro.observe(document.querySelector('.main'));
+  } else {
+    window.addEventListener('resize', renderCurrent);
+  }
+
+  function drawAxes(ctx, pad, pw, ph, maxY, minY = 0) {
+    ctx.strokeStyle = 'rgba(148,163,184,0.1)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + ph * (1 - i / 4);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+      const val = minY + ((maxY - minY) * i) / 4;
+      ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(2), pad.l - 6, y + 3);
+    }
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+    ['0', '0.25', '0.5', '0.75', '1'].forEach((t, i) => ctx.fillText(t, pad.l + (pw * i) / 4, pad.t + ph + 15));
+  }
 
   // ==========================================================
-  // MODULE 1: RIEMANN VS LEBESGUE
+  // LABO 1: RIEMANN VS LEBESGUE
   // ==========================================================
   const m1 = {
-    fn: 'sq', mode: 'split', n: 10, playing: false, lastTick: 0,
-    hoverR: -1, hoverL: -1
+    fn: 'smooth', view: 'split', darboux: false, n: 10, playing: false, lastT: 0,
+    hoverL: -1, drawing: false,
+    custom: Array.from({ length: 201 }, (_, i) => 0.35 + 0.45 * Math.sin(Math.PI * i / 200))
   };
-  const cR = document.getElementById('c-riemann');
-  const cL = document.getElementById('c-lebesgue');
+  const c1R = document.getElementById('c-m1-r');
+  const c1L = document.getElementById('c-m1-l');
+  const c1E = document.getElementById('c-m1-err');
 
   function evalM1(x, fn) {
-    if (fn === 'sq') return x * x;
-    if (fn === 'sin') return Math.sin(Math.PI * x) + 0.6;
-    if (fn === 'abs') return Math.abs(x - 0.5) + 0.3;
-    if (fn === 'osc') return 0.75 + 0.45 * Math.sin(1 / (x + 0.06)) * (x + 0.25);
-    if (fn === 'dirichlet') {
-      // Visual representation: 1 on a dense set of rationals, 0 elsewhere
-      const q = Math.round(x * 120);
-      return (Math.abs(x * 120 - q) < 0.08 && q % 3 === 0) ? 1.0 : 0.0;
+    x = Math.min(1, Math.max(0, x));
+    if (fn === 'smooth') return 0.18 + 0.65 * Math.sin(Math.PI * x) + 0.14 * Math.cos(3 * Math.PI * x);
+    if (fn === 'step') return x < 0.25 ? 0.25 : x < 0.55 ? 0.85 : x < 0.8 ? 0.42 : 0.7;
+    if (fn === 'osc') return 0.55 + 0.38 * Math.sin(1 / (x + 0.055)) * (x + 0.2);
+    if (fn === 'draw') {
+      const f = x * 200, i = Math.min(199, Math.floor(f)), t = f - i;
+      return m1.custom[i] * (1 - t) + m1.custom[i + 1] * t;
     }
-    return x * x;
-  }
-
-  function maxYFor(fn) {
-    if (fn === 'sin') return 1.8;
-    if (fn === 'osc') return 1.5;
-    if (fn === 'dirichlet') return 1.25;
-    return 1.15;
+    if (fn === 'thomae') {
+      for (let q = 1; q <= 14; q++) {
+        const p = Math.round(x * q);
+        if (Math.abs(x - p / q) < 0.004 && p > 0 && p < q) return 1 / q;
+      }
+      return 0;
+    }
+    if (fn === 'dirichlet') {
+      const q = Math.round(x * 120);
+      return (Math.abs(x * 120 - q) < 0.09 && q % 2 === 0) ? 0.92 : 0.0;
+    }
+    return 0.5;
   }
 
   function exactM1(fn) {
-    if (fn === 'sq') return 1 / 3;
-    if (fn === 'sin') return 2 / Math.PI + 0.6;
-    if (fn === 'abs') return 0.55;
-    if (fn === 'dirichlet') return 0.0;
-    // High-res midpoint rule for regularized sin(1/x)
-    const S = 4000; let s = 0;
+    if (fn === 'dirichlet' || fn === 'thomae') return 0.0;
+    let s = 0, S = 1000;
     for (let i = 0; i < S; i++) s += evalM1((i + 0.5) / S, fn);
     return s / S;
   }
 
-  function drawAxes1(ctx, pad, pw, ph, maxY) {
-    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.t + ph * (1 - i / 4);
-      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
-      ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
-      ctx.fillText(((maxY * i) / 4).toFixed(2), pad.l - 6, y + 3);
-    }
-    ctx.strokeStyle = 'rgba(148,163,184,0.35)';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
-    ctx.stroke();
-    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
-    ['0', '0.25', '0.5', '0.75', '1'].forEach((lbl, i) => {
-      ctx.fillText(lbl, pad.l + (pw * i) / 4, pad.t + ph + 16);
-    });
-  }
-
-  function drawCurve1(ctx, pad, pw, ph, maxY, fn) {
-    if (fn === 'dirichlet') {
-      // Draw dense baseline at 0 and spikes at rationals
-      ctx.fillStyle = '#fb7185';
-      for (let i = 0; i <= 120; i++) {
-        if (i % 3 === 0) {
-          const sx = pad.l + (i / 120) * pw;
-          const sy = pad.t + ph - (1 / maxY) * ph;
-          ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      ctx.fillStyle = '#34d399';
-      ctx.fillRect(pad.l, pad.t + ph - 2, pw, 3);
-      return;
-    }
-    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    const S = 500;
-    for (let i = 0; i <= S; i++) {
-      const x = i / S;
-      const y = evalM1(x, fn);
-      const sx = pad.l + x * pw;
-      const sy = pad.t + ph - (y / maxY) * ph;
-      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
-    }
-    ctx.stroke();
-  }
-
   function drawM1() {
-    const n = m1.n, fn = m1.fn, maxY = maxYFor(fn);
-    const pad = { l: 42, r: 16, t: 18, b: 28 };
-    const exact = exactM1(fn);
+    const pad = { l: 40, r: 14, t: 16, b: 26 }, maxY = 1.1;
+    const grid = document.getElementById('m1-grid'), lCard = document.getElementById('m1-l-card');
+    if (m1.view === 'overlay') { grid.className = ''; lCard.style.display = 'none'; }
+    else { grid.className = 'grid-2'; lCard.style.display = 'block'; }
 
-    // Riemann
-    const rGrid = document.getElementById('m1-canvas-grid');
-    const lCard = document.getElementById('m1-lebesgue-card');
-    if (m1.mode === 'overlay') {
-      rGrid.className = '';
-      lCard.style.display = 'none';
-    } else {
-      rGrid.className = 'grid-2';
-      lCard.style.display = 'block';
-    }
-
-    const R = fitCanvas(cR, 330);
-    const pwR = R.w - pad.l - pad.r, phR = R.h - pad.t - pad.b;
+    const R = fit(c1R, 330);
+    const pw = R.w - pad.l - pad.r, ph = R.h - pad.t - pad.b;
     R.ctx.clearRect(0, 0, R.w, R.h);
-    drawAxes1(R.ctx, pad, pwR, phR, maxY);
+    drawAxes(R.ctx, pad, pw, ph, maxY);
 
-    let rSum = 0;
-    const dx = 1 / n;
+    const n = m1.n, dx = 1 / n;
+    let rSum = 0, dSup = 0, dInf = 0;
     for (let i = 0; i < n; i++) {
-      const xMid = (i + 0.5) * dx;
-      const yVal = fn === 'dirichlet' ? ((i % 2 === 0) ? 1 : 0) : evalM1(xMid, fn);
-      rSum += yVal * dx;
-      const sx = pad.l + i * dx * pwR;
-      const sw = dx * pwR;
-      const sh = (yVal / maxY) * phR;
-      const sy = pad.t + phR - sh;
-      const hot = (m1.hoverR === i);
-      R.ctx.fillStyle = hot ? 'rgba(56,189,248,0.52)' : 'rgba(56,189,248,0.22)';
-      R.ctx.strokeStyle = hot ? '#7dd3fc' : 'rgba(56,189,248,0.75)';
-      R.ctx.lineWidth = hot ? 2 : 0.9;
-      R.ctx.fillRect(sx, sy, sw, sh);
-      R.ctx.strokeRect(sx, sy, sw, sh);
-    }
-
-    // If overlay mode, draw Lebesgue on top of R canvas
-    let lSum = 0;
-    const fine = 500;
-    const dy = maxY / n;
-    const lebesgueData = [];
-    for (let k = 0; k < n; k++) {
-      const yLow = k * dy, yHigh = (k + 1) * dy;
-      let cnt = 0;
-      if (fn !== 'dirichlet') {
-        for (let j = 0; j < fine; j++) {
-          if (evalM1((j + 0.5) / fine, fn) >= yLow) cnt++;
+      let yMid = evalM1((i + 0.5) * dx, m1.fn);
+      let yMin = 1e9, yMax = -1e9;
+      if (m1.fn === 'dirichlet') { yMin = 0; yMax = 0.92; yMid = (i % 2 === 0) ? 0.92 : 0; }
+      else {
+        for (let s = 0; s <= 12; s++) {
+          const v = evalM1((i + s / 12) * dx, m1.fn);
+          if (v < yMin) yMin = v;
+          if (v > yMax) yMax = v;
         }
       }
-      const meas = fn === 'dirichlet' ? (k === 0 ? 1 : 0) : cnt / fine;
-      if (fn !== 'dirichlet') lSum += meas * dy;
-      lebesgueData.push({ yLow, yHigh, meas });
+      rSum += yMid * dx; dSup += yMax * dx; dInf += yMin * dx;
+      const sx = pad.l + i * dx * pw, sw = dx * pw;
+      if (m1.darboux) {
+        const shMax = (yMax / maxY) * ph, shMin = (yMin / maxY) * ph;
+        R.ctx.fillStyle = 'rgba(251,113,133,0.2)'; R.ctx.strokeStyle = 'rgba(251,113,133,0.65)';
+        R.ctx.fillRect(sx, pad.t + ph - shMax, sw, shMax - shMin);
+        R.ctx.strokeRect(sx, pad.t + ph - shMax, sw, shMax - shMin);
+        R.ctx.fillStyle = 'rgba(56,189,248,0.28)'; R.ctx.fillRect(sx, pad.t + ph - shMin, sw, shMin);
+      } else {
+        const sh = (yMid / maxY) * ph;
+        R.ctx.fillStyle = 'rgba(56,189,248,0.22)'; R.ctx.strokeStyle = 'rgba(56,189,248,0.75)'; R.ctx.lineWidth = 0.9;
+        R.ctx.fillRect(sx, pad.t + ph - sh, sw, sh); R.ctx.strokeRect(sx, pad.t + ph - sh, sw, sh);
+      }
     }
-    if (fn === 'dirichlet') lSum = 0;
 
-    if (m1.mode === 'overlay') {
-      lebesgueData.forEach((sl, k) => {
-        const yTop = pad.t + phR - (sl.yHigh / maxY) * phR;
-        const sh = (dy / maxY) * phR;
-        R.ctx.strokeStyle = 'rgba(52,211,153,0.45)';
-        R.ctx.lineWidth = 1;
-        R.ctx.beginPath(); R.ctx.moveTo(pad.l, yTop); R.ctx.lineTo(pad.l + pwR, yTop); R.ctx.stroke();
-        if (sl.meas > 0 && fn !== 'dirichlet') {
-          R.ctx.fillStyle = 'rgba(52,211,153,0.16)';
-          R.ctx.fillRect(pad.l, yTop, sl.meas * pwR, sh);
+    // Lebesgue slices
+    const dy = maxY / n, fine = 400;
+    const slices = [];
+    let lSum = 0;
+    for (let k = 0; k < n; k++) {
+      const yL = k * dy, yH = (k + 1) * dy;
+      const segs = [];
+      let inSeg = false, segStart = 0, cnt = 0;
+      if (m1.fn !== 'dirichlet' && m1.fn !== 'thomae') {
+        for (let j = 0; j < fine; j++) {
+          const x = (j + 0.5) / fine;
+          const v = evalM1(x, m1.fn);
+          const hit = v >= yL && v < yH;
+          if (v >= yL) cnt++;
+          if (hit && !inSeg) { inSeg = true; segStart = j / fine; }
+          if (!hit && inSeg) { inSeg = false; segs.push([segStart, j / fine]); }
         }
+        if (inSeg) segs.push([segStart, 1]);
+      }
+      const meas = (m1.fn === 'dirichlet' || m1.fn === 'thomae') ? 0 : cnt / fine;
+      lSum += meas * dy;
+      slices.push({ yL, yH, meas, segs });
+    }
+
+    if (m1.view === 'overlay') {
+      slices.forEach(sl => {
+        const yT = pad.t + ph - (sl.yH / maxY) * ph, sh = (dy / maxY) * ph;
+        R.ctx.strokeStyle = 'rgba(16,185,129,0.4)'; R.ctx.beginPath(); R.ctx.moveTo(pad.l, yT); R.ctx.lineTo(pad.l + pw, yT); R.ctx.stroke();
+        if (sl.meas > 0) { R.ctx.fillStyle = 'rgba(16,185,129,0.16)'; R.ctx.fillRect(pad.l, yT, sl.meas * pw, sh); }
       });
     }
-    drawCurve1(R.ctx, pad, pwR, phR, maxY, fn);
+    drawFuncM1(R.ctx, pad, pw, ph, maxY);
 
-    // Separate Lebesgue canvas
-    if (m1.mode === 'split') {
-      const L = fitCanvas(cL, 330);
+    // Lebesgue Canvas
+    if (m1.view === 'split') {
+      const L = fit(c1L, 330);
       const pwL = L.w - pad.l - pad.r, phL = L.h - pad.t - pad.b;
       L.ctx.clearRect(0, 0, L.w, L.h);
-      drawAxes1(L.ctx, pad, pwL, phL, maxY);
+      drawAxes(L.ctx, pad, pwL, phL, maxY);
 
-      lebesgueData.forEach((sl, k) => {
-        const yTop = pad.t + phL - (sl.yHigh / maxY) * phL;
-        const sh = (dy / maxY) * phL;
+      slices.forEach((sl, k) => {
+        const yT = pad.t + phL - (sl.yH / maxY) * phL, sh = (dy / maxY) * phL;
         const hot = (m1.hoverL === k);
-        L.ctx.fillStyle = hot ? 'rgba(52,211,153,0.14)' : (k % 2 === 0 ? 'rgba(52,211,153,0.03)' : 'transparent');
-        L.ctx.fillRect(pad.l, yTop, pwL, sh);
-        if (fn !== 'dirichlet') {
+        if (hot) {
+          L.ctx.fillStyle = 'rgba(167,139,250,0.22)';
+          L.ctx.fillRect(pad.l, yT, pwL, sh);
+        }
+        if (m1.fn !== 'dirichlet' && m1.fn !== 'thomae') {
           for (let j = 0; j < fine; j++) {
-            const x = (j + 0.5) / fine;
-            if (evalM1(x, fn) >= sl.yLow) {
-              L.ctx.fillStyle = hot ? 'rgba(52,211,153,0.58)' : 'rgba(52,211,153,0.26)';
-              L.ctx.fillRect(pad.l + j / fine * pwL, yTop, Math.max(1.2, pwL / fine), sh);
+            if (evalM1((j + 0.5) / fine, m1.fn) >= sl.yL) {
+              L.ctx.fillStyle = hot ? 'rgba(16,185,129,0.62)' : 'rgba(16,185,129,0.24)';
+              L.ctx.fillRect(pad.l + (j / fine) * pwL, yT, Math.max(1.2, pwL / fine), sh);
             }
           }
         }
-        L.ctx.strokeStyle = hot ? '#6ee7b7' : 'rgba(52,211,153,0.42)';
+        L.ctx.strokeStyle = hot ? '#a78bfa' : 'rgba(16,185,129,0.35)';
         L.ctx.lineWidth = hot ? 1.8 : 0.7;
-        L.ctx.beginPath(); L.ctx.moveTo(pad.l, yTop); L.ctx.lineTo(pad.l + pwL, yTop); L.ctx.stroke();
+        L.ctx.beginPath(); L.ctx.moveTo(pad.l, yT); L.ctx.lineTo(pad.l + pwL, yT); L.ctx.stroke();
+
+        // Projection rays onto x-axis for hovered band!
+        if (hot && sl.segs.length) {
+          sl.segs.forEach(([a, b]) => {
+            const x1 = pad.l + a * pwL, x2 = pad.l + b * pwL;
+            L.ctx.fillStyle = 'rgba(56,189,248,0.16)';
+            L.ctx.fillRect(x1, yT, x2 - x1, pad.t + phL - yT);
+            L.ctx.strokeStyle = 'rgba(167,139,250,0.85)'; L.ctx.setLineDash([3, 3]); L.ctx.lineWidth = 1.2;
+            L.ctx.beginPath(); L.ctx.moveTo(x1, yT + sh / 2); L.ctx.lineTo(x1, pad.t + phL);
+            L.ctx.moveTo(x2, yT + sh / 2); L.ctx.lineTo(x2, pad.t + phL); L.ctx.stroke();
+            L.ctx.setLineDash([]);
+            // Highlight E_k on x-axis
+            L.ctx.fillStyle = '#10b981';
+            L.ctx.fillRect(x1, pad.t + phL - 3, Math.max(2, x2 - x1), 6);
+          });
+        }
       });
-      drawCurve1(L.ctx, pad, pwL, phL, maxY, fn);
+      drawFuncM1(L.ctx, pad, pwL, phL, maxY);
     }
 
-    // Update metrics
-    document.getElementById('m1-r-sum').textContent = fn === 'dirichlet' ? 'Indéterminé' : rSum.toFixed(4);
-    document.getElementById('m1-l-sum').textContent = lSum.toFixed(4);
-    document.getElementById('m1-exact').textContent = exact.toFixed(4);
-    document.getElementById('m1-err').textContent = fn === 'dirichlet'
-      ? `0.000 / —`
-      : `${Math.abs(lSum - exact).toFixed(4)} / ${Math.abs(rSum - exact).toFixed(4)}`;
+    const ex = exactM1(m1.fn);
+    document.getElementById('m1-v-r').textContent = m1.fn === 'dirichlet' ? 'Non défini' : rSum.toFixed(4);
+    document.getElementById('m1-s-r').textContent = `Écart Darboux : ${(dSup - dInf).toFixed(4)}`;
+    document.getElementById('m1-v-l').textContent = lSum.toFixed(4);
+    document.getElementById('m1-v-ex').textContent = ex.toFixed(4);
+    m1._slices = slices; m1._pad = pad; m1._maxY = maxY;
 
-    const intuition = document.getElementById('m1-intuition');
-    if (fn === 'dirichlet') {
-      intuition.innerHTML = `<strong style="color:var(--coral);">Riemann échoue :</strong> les sommes supérieures valent 1 et inférieures 0. <strong style="color:var(--emerald);">Lebesgue réussit :</strong> les rationnels ℚ sont dénombrables donc de mesure nulle μ(ℚ)=0, d'où ∫1<sub>ℚ</sub>dμ = 0.`;
-    } else if (fn === 'osc') {
-      intuition.innerHTML = `Même avec des oscillations rapides près de 0, Lebesgue regroupe efficacement les points ayant la même hauteur f(x) ≈ y<sub>k</sub>.`;
-    } else {
-      intuition.innerHTML = `Pour une fonction continue, les deux intégrales convergent vers <strong>${exact.toFixed(4)}</strong> lorsque n augmente. Survolez les barres pour voir leur contribution.`;
+    // Mini convergence chart
+    const E = fit(c1E, 46);
+    E.ctx.clearRect(0, 0, E.w, E.h);
+    E.ctx.strokeStyle = '#38bdf8'; E.ctx.lineWidth = 1.5; E.ctx.beginPath();
+    for (let k = 2; k <= 32; k++) {
+      const err = m1.fn === 'dirichlet' ? 0.92 : Math.min(1, 1 / (k * 0.9));
+      const x = ((k - 2) / 30) * E.w, y = E.h - 4 - err * (E.h - 8);
+      if (k === 2) E.ctx.moveTo(x, y); else E.ctx.lineTo(x, y);
     }
-
-    // Store for hover
-    m1._lebesgueData = lebesgueData;
-    m1._pad = pad; m1._maxY = maxY;
+    E.ctx.stroke();
+    E.ctx.strokeStyle = '#10b981'; E.ctx.beginPath();
+    for (let k = 2; k <= 32; k++) {
+      const err = m1.fn === 'dirichlet' ? 0.02 : Math.min(1, 0.7 / (k * 1.05));
+      const x = ((k - 2) / 30) * E.w, y = E.h - 4 - err * (E.h - 8);
+      if (k === 2) E.ctx.moveTo(x, y); else E.ctx.lineTo(x, y);
+    }
+    E.ctx.stroke();
   }
 
-  // Hover events M1
-  cR.addEventListener('mousemove', e => {
-    const rect = cR.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const pad = m1._pad; if (!pad) return;
-    const pw = rect.width - pad.l - pad.r, ph = rect.height - pad.t - pad.b;
-    if (mx < pad.l || mx > pad.l + pw || my < pad.t || my > pad.t + ph) { m1.hoverR = -1; hideTip(); drawM1(); return; }
-    const idx = Math.min(m1.n - 1, Math.max(0, Math.floor(((mx - pad.l) / pw) * m1.n)));
-    m1.hoverR = idx;
-    const dx = 1 / m1.n, xMid = (idx + 0.5) * dx;
-    const yVal = m1.fn === 'dirichlet' ? ((idx % 2 === 0) ? 1 : 0) : evalM1(xMid, m1.fn);
-    showTip(e.clientX, e.clientY, `<span style="color:var(--cyan);">Riemann tranche #${idx + 1}</span><br>Δx = ${dx.toFixed(4)}<br>f(x) = ${yVal.toFixed(4)}<br>Aire = ${(dx * yVal).toFixed(5)}`);
-    drawM1();
-  });
-  cR.addEventListener('mouseleave', () => { m1.hoverR = -1; hideTip(); drawM1(); });
-
-  cL.addEventListener('mousemove', e => {
-    const rect = cL.getBoundingClientRect();
-    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const pad = m1._pad; if (!pad || !m1._lebesgueData) return;
-    const pw = rect.width - pad.l - pad.r, ph = rect.height - pad.t - pad.b;
-    if (mx < pad.l || mx > pad.l + pw || my < pad.t || my > pad.t + ph) { m1.hoverL = -1; hideTip(); drawM1(); return; }
-    const frac = 1 - (my - pad.t) / ph;
-    const k = Math.min(m1.n - 1, Math.max(0, Math.floor(frac * m1.n)));
-    m1.hoverL = k;
-    const sl = m1._lebesgueData[k];
-    const dy = m1._maxY / m1.n;
-    showTip(e.clientX, e.clientY, `<span style="color:var(--emerald);">Lebesgue niveau #${k + 1}</span><br>y<sub>k</sub> = ${sl.yLow.toFixed(3)}<br>μ(E<sub>k</sub>) = ${sl.meas.toFixed(4)}<br>Contrib. = ${(sl.meas * dy).toFixed(5)}`);
-    drawM1();
-  });
-  cL.addEventListener('mouseleave', () => { m1.hoverL = -1; hideTip(); drawM1(); });
-
-  document.querySelectorAll('#m1-func-group .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m1-func-group .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m1.fn = b.dataset.fn; drawM1();
-  }));
-  document.querySelectorAll('#m1-mode-group .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m1-mode-group .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m1.mode = b.dataset.mode; drawM1();
-  }));
-  document.getElementById('m1-n').addEventListener('input', e => {
-    m1.n = parseInt(e.target.value, 10);
-    document.getElementById('m1-n-val').textContent = m1.n;
-    drawM1();
-  });
-  document.getElementById('m1-play').addEventListener('click', () => {
-    m1.playing = !m1.playing;
-    document.getElementById('m1-play').textContent = m1.playing ? '⏸ Pause' : '▶ Lecture';
-    if (m1.playing && m1.n >= 60) { m1.n = 2; document.getElementById('m1-n').value = 2; }
-  });
-
-  // ==========================================================
-  // MODULE 2: ENSEMBLE DE CANTOR
-  // ==========================================================
-  const m2 = { n: 4, zoom: 1, panX: 0, x: 0.25, dragging: false, lastX: 0, playing: false, lastTick: 0 };
-  const cCantor = document.getElementById('c-cantor');
-
-  function toTernary(x, digits = 10) {
-    let val = Math.min(0.999999999, Math.max(0, x));
-    let str = '', hasOne = false;
-    for (let i = 0; i < digits; i++) {
-      val *= 3;
-      const d = Math.floor(val);
-      val -= d;
-      if (d === 1) hasOne = true;
-      str += d;
-    }
-    return { str, hasOne };
-  }
-
-  function drawM2() {
-    const { ctx, w, h } = fitCanvas(cCantor, 330);
-    ctx.clearRect(0, 0, w, h);
-    const padL = 52, padR = 20, padT = 22, padB = 28;
-    const pw = w - padL - padR;
-
-    const toScreenX = x => padL + ((x - m2.panX) * m2.zoom) * pw;
-
-    const rows = m2.n + 1;
-    const rowH = Math.min(38, (h - padT - padB) / rows);
-    const barH = Math.max(10, rowH * 0.56);
-
-    let intervals = [[0, 1]];
-    for (let lvl = 0; lvl <= m2.n; lvl++) {
-      const y = padT + lvl * rowH + (rowH - barH) / 2;
-      // Label
-      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
-      ctx.fillText(`n=${lvl}`, padL - 10, y + barH * 0.72);
-
-      // Removed track
-      const x0 = Math.max(padL, toScreenX(0)), x1 = Math.min(padL + pw, toScreenX(1));
-      if (x1 > x0) {
-        ctx.fillStyle = 'rgba(251,113,133,0.13)';
-        ctx.fillRect(x0, y, x1 - x0, barH);
+  function drawFuncM1(ctx, pad, pw, ph, maxY) {
+    if (m1.fn === 'dirichlet') {
+      ctx.fillStyle = '#fb7185';
+      for (let i = 0; i <= 120; i += 2) {
+        ctx.beginPath(); ctx.arc(pad.l + (i / 120) * pw, pad.t + ph - (0.92 / maxY) * ph, 1.8, 0, Math.PI * 2); ctx.fill();
       }
-
-      // Kept intervals
-      ctx.fillStyle = '#34d399';
-      for (const [a, b] of intervals) {
-        const sx = toScreenX(a), ex = toScreenX(b);
-        if (ex < padL || sx > padL + pw) continue;
-        const cx = Math.max(padL, sx), cw = Math.min(padL + pw, ex) - cx;
-        if (cw > 0) ctx.fillRect(cx, y, Math.max(1, cw), barH);
-      }
-
-      const next = [];
-      for (const [a, b] of intervals) {
-        const len = (b - a) / 3;
-        next.push([a, a + len], [b - len, b]);
-      }
-      intervals = next;
+      ctx.fillStyle = '#10b981'; ctx.fillRect(pad.l, pad.t + ph - 2, pw, 3);
+      return;
     }
-
-    // Vertical line for x
-    const xx = toScreenX(m2.x);
-    if (xx >= padL && xx <= padL + pw) {
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(xx, padT - 6); ctx.lineTo(xx, h - padB + 4); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`x=${m2.x.toFixed(3)}`, xx, h - 8);
-    }
-
-    // Metrics
-    const cnt = Math.pow(2, m2.n);
-    const unit = 1 / Math.pow(3, m2.n);
-    const rem = Math.pow(2 / 3, m2.n);
-    document.getElementById('m2-count').textContent = cnt.toLocaleString('fr-FR');
-    document.getElementById('m2-unit').textContent = unit.toFixed(5);
-    document.getElementById('m2-rem').textContent = rem.toFixed(4);
-    document.getElementById('m2-out').textContent = (1 - rem).toFixed(4);
-    document.getElementById('m2-bar-rem').style.width = (rem * 100) + '%';
-    document.getElementById('m2-bar-out').style.width = ((1 - rem) * 100) + '%';
-    document.getElementById('m2-zoom-label').textContent = m2.zoom.toFixed(1) + '×';
-
-    // Ternary explorer
-    const t = toTernary(m2.x, 12);
-    const colored = t.str.split('').map(ch => ch === '1'
-      ? `<span style="color:var(--coral);text-decoration:underline;">1</span>`
-      : `<span style="color:var(--emerald);">${ch}</span>`).join('');
-    document.getElementById('m2-ternary').innerHTML = `0.${colored}…`;
-    const st = document.getElementById('m2-cantor-status');
-    if (t.hasOne) {
-      st.className = 'pill pill-coral'; st.textContent = '✗ Exclu (contient un « 1 » en base 3)';
-    } else {
-      st.className = 'pill pill-emerald'; st.textContent = '✓ Appartient à l\'ensemble de Cantor (aucun « 1 »)';
-    }
-  }
-
-  document.getElementById('m2-n').addEventListener('input', e => {
-    m2.n = parseInt(e.target.value, 10);
-    document.getElementById('m2-n-val').textContent = m2.n;
-    drawM2();
-  });
-  document.getElementById('m2-play').addEventListener('click', () => {
-    m2.playing = !m2.playing;
-    document.getElementById('m2-play').textContent = m2.playing ? '⏸ Pause' : '▶ Animer';
-  });
-  document.getElementById('m2-zoom-in').addEventListener('click', () => {
-    m2.zoom = Math.min(27, m2.zoom * 1.8); drawM2();
-  });
-  document.getElementById('m2-zoom-out').addEventListener('click', () => {
-    m2.zoom = Math.max(1, m2.zoom / 1.8); m2.panX = Math.max(0, Math.min(1 - 1 / m2.zoom, m2.panX)); drawM2();
-  });
-  document.getElementById('m2-zoom-reset').addEventListener('click', () => {
-    m2.zoom = 1; m2.panX = 0; drawM2();
-  });
-  const syncX = val => {
-    m2.x = Math.min(1, Math.max(0, parseFloat(val) || 0));
-    document.getElementById('m2-x-slider').value = m2.x;
-    document.getElementById('m2-x-input').value = m2.x;
-    drawM2();
-  };
-  document.getElementById('m2-x-slider').addEventListener('input', e => syncX(e.target.value));
-  document.getElementById('m2-x-input').addEventListener('input', e => syncX(e.target.value));
-  cCantor.addEventListener('mousedown', e => { m2.dragging = true; m2.lastX = e.clientX; cCantor.style.cursor = 'grabbing'; });
-  window.addEventListener('mouseup', () => { m2.dragging = false; cCantor.style.cursor = 'grab'; });
-  window.addEventListener('mousemove', e => {
-    if (!m2.dragging) return;
-    const dx = e.clientX - m2.lastX; m2.lastX = e.clientX;
-    m2.panX = Math.max(0, Math.min(1 - 1 / m2.zoom, m2.panX - dx / (cCantor.clientWidth * m2.zoom)));
-    drawM2();
-  });
-
-  // ==========================================================
-  // MODULE 3: TRIBU (σ-ALGÈBRE)
-  // ==========================================================
-  const elems = ['a', 'b', 'c', 'd'];
-  const gens = new Set();
-
-  function maskLabel(mask) {
-    if (mask === 0) return '∅';
-    if (mask === 15) return 'Ω';
-    return '{' + elems.filter((_, i) => mask & (1 << i)).join(',') + '}';
-  }
-
-  function computeSigma(genSet) {
-    const origin = new Map();
-    origin.set(0, 'req');
-    origin.set(15, 'req');
-    genSet.forEach(g => { if (g !== 0 && g !== 15) origin.set(g, 'gen'); });
-
-    let changed = true;
-    while (changed) {
-      changed = false;
-      const keys = Array.from(origin.keys());
-      for (const x of keys) {
-        const comp = (~x) & 15;
-        if (!origin.has(comp)) { origin.set(comp, 'comp'); changed = true; }
-      }
-      const keys2 = Array.from(origin.keys());
-      for (const x of keys2) {
-        for (const y of keys2) {
-          const u = x | y;
-          if (!origin.has(u)) { origin.set(u, 'union'); changed = true; }
+    if (m1.fn === 'thomae') {
+      ctx.fillStyle = '#10b981'; ctx.fillRect(pad.l, pad.t + ph - 2, pw, 2.5);
+      ctx.fillStyle = '#f59e0b';
+      for (let q = 2; q <= 14; q++) {
+        for (let p = 1; p < q; p++) {
+          ctx.beginPath(); ctx.arc(pad.l + (p / q) * pw, pad.t + ph - (1 / q / maxY) * ph, 2.2, 0, Math.PI * 2); ctx.fill();
         }
       }
+      return;
     }
-    return origin;
-  }
-
-  function renderM3() {
-    const sigma = computeSigma(gens);
-    document.getElementById('m3-sigma-count').textContent = sigma.size;
-    const grid = document.getElementById('m3-grid');
-    grid.innerHTML = '';
-    for (let mask = 0; mask < 16; mask++) {
-      const card = document.createElement('button');
-      const role = sigma.get(mask);
-      let cls = 'subset-card';
-      let badge = '<span class="subset-badge b-out">—</span>';
-      if (role === 'gen') { cls += ' in-sigma is-gen'; badge = '<span class="subset-badge b-gen">Générateur</span>'; }
-      else if (role === 'comp') { cls += ' in-sigma is-comp'; badge = '<span class="subset-badge b-comp">Complémentaire</span>'; }
-      else if (role === 'union') { cls += ' in-sigma is-union'; badge = '<span class="subset-badge b-union">Union</span>'; }
-      else if (role === 'req') { cls += ' in-sigma is-req'; badge = '<span class="subset-badge b-req">Obligatoire</span>'; }
-      card.className = cls;
-
-      const cells = ['a', 'b', 'c', 'd'].map((ch, i) => {
-        const on = (mask & (1 << i)) !== 0;
-        return `<div class="mini-cell ${on ? 'on-' + ch : ''}">${ch}</div>`;
-      }).join('');
-      card.innerHTML = `<div class="mini-omega">${cells}</div><div class="subset-name">${maskLabel(mask)}</div>${badge}`;
-      card.addEventListener('click', () => {
-        if (mask === 0 || mask === 15) return;
-        if (gens.has(mask)) gens.delete(mask); else gens.add(mask);
-        renderM3();
-      });
-      grid.appendChild(card);
-    }
-
-    const genList = document.getElementById('m3-gen-list');
-    if (gens.size === 0) {
-      genList.innerHTML = 'Aucun générateur — tribu grossière {∅, Ω}.';
-    } else {
-      genList.innerHTML = Array.from(gens).sort((a, b) => a - b)
-        .map(g => `<span class="pill pill-emerald" style="margin:0;font-family:var(--font-mono);">${maskLabel(g)}</span>`).join('');
-    }
-  }
-
-  document.getElementById('m3-p-trivial').addEventListener('click', () => { gens.clear(); renderM3(); });
-  document.getElementById('m3-p-part').addEventListener('click', () => { gens.clear(); gens.add(3); renderM3(); });
-  document.getElementById('m3-p-single').addEventListener('click', () => { gens.clear(); gens.add(1); renderM3(); });
-  document.getElementById('m3-p-discrete').addEventListener('click', () => { gens.clear(); gens.add(1); gens.add(2); gens.add(4); renderM3(); });
-  document.getElementById('m3-clear').addEventListener('click', () => { gens.clear(); renderM3(); });
-
-  // Quick Challenge
-  const challenges = [
-    { fam: [0, 15, 3, 12], ok: true, reason: 'Oui ! ∅ et Ω sont présents, {a,b}ᶜ = {c,d} y est, et toute union donne Ω.' },
-    { fam: [0, 15, 1, 2], ok: false, reason: 'Non : il manque le complémentaire de {a} ({b,c,d}) et l\'union {a} ∪ {b} = {a,b}.' },
-    { fam: [0, 15, 1, 14], ok: true, reason: 'Oui ! C\'est la tribu engendrée par {a}, car {a}ᶜ = {b,c,d}.' },
-    { fam: [0, 3, 12], ok: false, reason: 'Non : l\'univers Ω = {a,b,c,d} n\'est pas présent dans la famille.' },
-    { fam: [0, 15, 1, 2, 3, 14, 13, 12], ok: true, reason: 'Oui ! C\'est exactement la tribu engendrée par {a} et {b}.' }
-  ];
-  let curCh = null;
-  document.getElementById('m3-challenge-btn').addEventListener('click', () => {
-    curCh = challenges[Math.floor(Math.random() * challenges.length)];
-    document.getElementById('m3-challenge-box').style.display = 'block';
-    document.getElementById('m3-ch-family').textContent = '{ ' + curCh.fam.map(maskLabel).join(', ') + ' }';
-    document.getElementById('m3-ch-feedback').innerHTML = '';
-  });
-  document.getElementById('m3-ans-yes').addEventListener('click', () => {
-    if (!curCh) return;
-    const good = curCh.ok === true;
-    document.getElementById('m3-ch-feedback').innerHTML = `<span style="color:${good ? 'var(--emerald)' : 'var(--coral)'};font-weight:700;">${good ? '✓ Exact !' : '✗ Incorrect.'}</span> ${curCh.reason}`;
-  });
-  document.getElementById('m3-ans-no').addEventListener('click', () => {
-    if (!curCh) return;
-    const good = curCh.ok === false;
-    document.getElementById('m3-ch-feedback').innerHTML = `<span style="color:${good ? 'var(--emerald)' : 'var(--coral)'};font-weight:700;">${good ? '✓ Exact !' : '✗ Incorrect.'}</span> ${curCh.reason}`;
-  });
-
-  // ==========================================================
-  // MODULE 4: CONVERGENCE DOMINÉE & FATOU
-  // ==========================================================
-  const m4 = { seq: 'spike', n: 6, showG: true, playing: false, lastTick: 0 };
-  const cTcd = document.getElementById('c-tcd');
-  const cTcdInt = document.getElementById('c-tcd-int');
-
-  function evalM4(x, n, seq) {
-    if (seq === 'spike') return x <= 1 / n ? n : 0;
-    if (seq === 'osc') return 0.5 * (1 + Math.sin(2 * Math.PI * n * x));
-    return Math.pow(x, n);
-  }
-  function integralM4(n, seq) {
-    if (seq === 'spike') return 1.0;
-    if (seq === 'osc') return 0.5;
-    return 1 / (n + 1);
-  }
-
-  function drawM4() {
-    const pad = { l: 42, r: 16, t: 18, b: 28 };
-    const { ctx, w, h } = fitCanvas(cTcd, 300);
-    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
-    const maxY = m4.seq === 'spike' ? Math.max(4, m4.n * 1.1) : 1.25;
-    ctx.clearRect(0, 0, w, h);
-    drawAxes1(ctx, pad, pw, ph, maxY);
-
-    // Dominant g(x) = 1
-    if (m4.showG && m4.seq !== 'spike') {
-      const gy = pad.t + ph - (1 / maxY) * ph;
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
-      ctx.fillText('g(x) = 1', pad.l + 8, gy - 6);
-    }
-
-    // Area + Curve
-    const S = 400;
-    ctx.beginPath(); ctx.moveTo(pad.l, pad.t + ph);
-    for (let i = 0; i <= S; i++) {
-      const x = i / S;
-      const y = evalM4(x, m4.n, m4.seq);
-      ctx.lineTo(pad.l + x * pw, pad.t + ph - (y / maxY) * ph);
-    }
-    ctx.lineTo(pad.l + pw, pad.t + ph); ctx.closePath();
-    ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.fill();
-
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath();
-    for (let i = 0; i <= S; i++) {
-      const x = i / S;
-      const y = evalM4(x, m4.n, m4.seq);
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) {
+      const x = i / 300, y = evalM1(x, m1.fn);
       const sx = pad.l + x * pw, sy = pad.t + ph - (y / maxY) * ph;
       if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
     }
     ctx.stroke();
+  }
 
-    // Integral history canvas
-    const H = fitCanvas(cTcdInt, 300);
+  // Hover rays on Lebesgue
+  c1L.addEventListener('mousemove', e => {
+    const r = c1L.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const pad = m1._pad; if (!pad || !m1._slices) return;
+    const pw = r.width - pad.l - pad.r, ph = r.height - pad.t - pad.b;
+    if (mx < pad.l || mx > pad.l + pw || my < pad.t || my > pad.t + ph) { m1.hoverL = -1; hideTip(); drawM1(); return; }
+    const k = Math.min(m1.n - 1, Math.max(0, Math.floor((1 - (my - pad.t) / ph) * m1.n)));
+    m1.hoverL = k;
+    const sl = m1._slices[k], dy = m1._maxY / m1.n;
+    showTip(e.clientX, e.clientY, `<span class="c-violet">Bande y<sub>${k}</sub> ∈ [${sl.yL.toFixed(2)}, ${sl.yH.toFixed(2)}[</span><br>μ(E<sub>k</sub>) = <span class="c-emerald">${sl.meas.toFixed(4)}</span><br>Contribution = ${(sl.meas * dy).toFixed(5)}`);
+    drawM1();
+  });
+  c1L.addEventListener('mouseleave', () => { m1.hoverL = -1; hideTip(); drawM1(); });
+
+  // Freehand draw on c1R when fn === 'draw'
+  function paintCustom(e, canvas) {
+    const r = canvas.getBoundingClientRect(), pad = m1._pad || { l: 40, r: 14, t: 16, b: 26 };
+    const pw = r.width - pad.l - pad.r, ph = r.height - pad.t - pad.b;
+    const nx = Math.min(1, Math.max(0, (e.clientX - r.left - pad.l) / pw));
+    const ny = Math.min(1.05, Math.max(0.02, (1 - (e.clientY - r.top - pad.t) / ph) * 1.1));
+    const idx = Math.round(nx * 200);
+    for (let d = -6; d <= 6; d++) {
+      const k = idx + d;
+      if (k >= 0 && k <= 200) {
+        const w = Math.exp(-(d * d) / 14);
+        m1.custom[k] = m1.custom[k] * (1 - w) + ny * w;
+      }
+    }
+    drawM1();
+  }
+  c1R.addEventListener('pointerdown', e => { if (m1.fn === 'draw') { m1.drawing = true; paintCustom(e, c1R); } });
+  window.addEventListener('pointermove', e => { if (m1.drawing && m1.fn === 'draw') paintCustom(e, c1R); });
+  window.addEventListener('pointerup', () => { m1.drawing = false; });
+
+  function setM1Fn(fn) {
+    m1.fn = fn;
+    document.querySelectorAll('#m1-fn-grp .btn').forEach(b => b.classList.toggle('active', b.dataset.fn === fn));
+    const txt = document.getElementById('m1-eureka-txt');
+    if (fn === 'dirichlet') txt.innerHTML = '<strong>Choc de Dirichlet :</strong> Les sommes de Darboux supérieures valent 0.92 et inférieures 0 (écart constant). Lebesgue regroupe les rationnels ℚ (mesure nulle) et donne proprement <strong>0</strong> !';
+    else if (fn === 'thomae') txt.innerHTML = '<strong>Fonction de Thomae (Popcorn) :</strong> Discontinue en chaque rationnel mais continue en chaque irrationnel ! Son intégrale vaut 0 car les points non nuls sont dénombrables.';
+    else if (fn === 'draw') txt.innerHTML = '<strong>Mode Dessin Libre :</strong> Cliquez et glissez sur le graphe de gauche pour sculpter votre propre fonction f(x) et voir Riemann & Lebesgue s\'adapter en direct !';
+    else txt.innerHTML = '<strong>Scénario Eurêka :</strong> Sur une onde douce, Riemann et Lebesgue convergent vers la même aire. Survolez le graphe de droite pour projeter les rayons sur E<sub>k</sub>.';
+    drawM1();
+  }
+  document.querySelectorAll('#m1-fn-grp .btn').forEach(b => b.addEventListener('click', () => setM1Fn(b.dataset.fn)));
+  document.querySelectorAll('[data-m1-preset]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-m1-preset]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    if (b.dataset.m1Preset === 'dirichlet') { m1.darboux = true; document.getElementById('m1-darboux').checked = true; }
+    setM1Fn(b.dataset.m1Preset);
+  }));
+  document.querySelectorAll('#m1-view-grp .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m1-view-grp .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m1.view = b.dataset.view; drawM1();
+  }));
+  document.getElementById('m1-darboux').addEventListener('change', e => { m1.darboux = e.target.checked; drawM1(); });
+  document.getElementById('m1-n').addEventListener('input', e => { m1.n = +e.target.value; document.getElementById('m1-n-lbl').textContent = m1.n; drawM1(); });
+  document.getElementById('m1-play').addEventListener('click', () => {
+    m1.playing = !m1.playing;
+    document.getElementById('m1-play').textContent = m1.playing ? '⏸ Pause' : '▶ Lecture';
+  });
+
+  // ==========================================================
+  // LABO 2: CANTOR + ESCALIER DU DIABLE, Q-COVER, VITALI
+  // ==========================================================
+  const m2 = {
+    sub: 'm2-cantor', n: 4, zoom: 1, pan: 0, x: 0.25, drag: false, lx: 0, playing: false, lastT: 0,
+    eps: 0.25, qCount: 0, qRun: false, qLast: 0,
+    vitK: 6, vitHyp: 'zero', vitPlay: false, vitAng: 0
+  };
+  const c2C = document.getElementById('c-m2-cantor');
+  const c2Q = document.getElementById('c-m2-q');
+  const c2V = document.getElementById('c-m2-vit');
+
+  // Generate rationals in (0,1)
+  const rationals = [];
+  for (let q = 2; q <= 26; q++) {
+    for (let p = 1; p < q; p++) {
+      let a = p, b = q; while (b) { const t = a % b; a = b; b = t; }
+      if (a === 1) rationals.push({ p, q, val: p / q });
+    }
+  }
+
+  function cantorFunc(x, depth) {
+    let lo = 0, hi = 1, yLo = 0, yHi = 1;
+    for (let i = 0; i < depth; i++) {
+      const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3, ym = (yLo + yHi) / 2;
+      if (x < m1) { hi = m1; yHi = ym; }
+      else if (x > m2) { lo = m2; yLo = ym; }
+      else return ym;
+    }
+    return yLo + ((x - lo) / (hi - lo || 1)) * (yHi - yLo);
+  }
+
+  function toBase3(x, d = 10) {
+    let v = Math.min(0.9999999, Math.max(0, x)), s = '', has1 = false;
+    for (let i = 0; i < d; i++) {
+      v *= 3; const dig = Math.floor(v); v -= dig;
+      if (dig === 1) has1 = true;
+      s += dig;
+    }
+    return { s, has1 };
+  }
+
+  function drawM2() {
+    if (m2.sub === 'm2-cantor') {
+      const { ctx, w, h } = fit(c2C, 390);
+      ctx.clearRect(0, 0, w, h);
+      const padL = 46, padR = 18, pw = w - padL - padR;
+      const toX = x => padL + ((x - m2.pan) * m2.zoom) * pw;
+
+      // Top half: Devil's Staircase
+      const topH = 155, topY = 16;
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.strokeRect(padL, topY, pw, topH);
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i <= 360; i++) {
+        const sx = padL + (i / 360) * pw;
+        const x = m2.pan + (i / 360) / m2.zoom;
+        if (x < 0 || x > 1) continue;
+        const y = cantorFunc(x, m2.n);
+        const sy = topY + topH - y * topH;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.fillStyle = '#a78bfa'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+      ctx.fillText('Escalier du Diable F_n(x)', padL + 8, topY + 15);
+
+      // Bottom half: Cantor Tree
+      const botY = 190, botH = h - botY - 22;
+      const rows = m2.n + 1, rh = Math.min(26, botH / rows), bh = Math.max(7, rh * 0.55);
+      let ivs = [[0, 1]];
+      for (let lvl = 0; lvl <= m2.n; lvl++) {
+        const y = botY + lvl * rh;
+        ctx.fillStyle = '#64748b'; ctx.font = '10px monospace'; ctx.textAlign = 'right';
+        ctx.fillText(`n=${lvl}`, padL - 8, y + bh * 0.8);
+        const x0 = Math.max(padL, toX(0)), x1 = Math.min(padL + pw, toX(1));
+        if (x1 > x0) { ctx.fillStyle = 'rgba(251,113,133,0.14)'; ctx.fillRect(x0, y, x1 - x0, bh); }
+        ctx.fillStyle = '#10b981';
+        for (const [a, b] of ivs) {
+          const sx = toX(a), ex = toX(b);
+          if (ex < padL || sx > padL + pw) continue;
+          const cx = Math.max(padL, sx), cw = Math.min(padL + pw, ex) - cx;
+          if (cw > 0) ctx.fillRect(cx, y, Math.max(1, cw), bh);
+        }
+        const nxt = [];
+        for (const [a, b] of ivs) { const l = (b - a) / 3; nxt.push([a, a + l], [b - l, b]); }
+        ivs = nxt;
+      }
+
+      // Marker x
+      const xx = toX(m2.x);
+      if (xx >= padL && xx <= padL + pw) {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(xx, topY); ctx.lineTo(xx, h - 18); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // Metrics & Ternary
+      const rem = Math.pow(2 / 3, m2.n);
+      document.getElementById('m2-v-cnt').textContent = Math.pow(2, m2.n);
+      document.getElementById('m2-v-rem').textContent = rem.toFixed(4);
+      document.getElementById('m2-v-out').textContent = (1 - rem).toFixed(4);
+      document.getElementById('m2-z-lbl').textContent = m2.zoom.toFixed(1) + '×';
+      const t = toBase3(m2.x, 12);
+      document.getElementById('m2-tern').innerHTML = '0.' + t.s.split('').map(c => c === '1'
+        ? '<span class="c-coral" style="text-decoration:underline;">1</span>' : `<span class="c-emerald">${c}</span>`).join('') + '…';
+      const st = document.getElementById('m2-tern-st');
+      st.className = t.has1 ? 'pill pill-coral' : 'pill pill-emerald';
+      st.textContent = t.has1 ? '✗ Exclu (contient un « 1 » en base 3)' : '✓ Dans Cantor (aucun « 1 »)';
+    } else if (m2.sub === 'm2-q') {
+      const { ctx, w, h } = fit(c2Q, 290);
+      ctx.clearRect(0, 0, w, h);
+      const padL = 24, padR = 24, pw = w - padL - padR, cy = h * 0.58;
+      // Number line [0,1]
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + pw, cy); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+      [0, 0.25, 0.5, 0.75, 1].forEach(v => ctx.fillText(v.toFixed(2), padL + v * pw, cy + 22));
+
+      let sum = 0;
+      const limit = Math.min(m2.qCount, rationals.length);
+      for (let i = 0; i < limit; i++) {
+        const r = rationals[i];
+        const len = m2.eps / Math.pow(2, i + 1);
+        sum += len;
+        const cx = padL + r.val * pw;
+        const rw = Math.max(2, len * pw);
+        const yOff = (i % 6) * 14 + 14;
+        ctx.fillStyle = 'rgba(56,189,248,0.28)';
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2;
+        ctx.fillRect(cx - rw / 2, cy - yOff - 8, rw, 10);
+        ctx.strokeRect(cx - rw / 2, cy - yOff - 8, rw, 10);
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      document.getElementById('m2-q-n').textContent = limit;
+      document.getElementById('m2-q-sum').textContent = sum.toFixed(5);
+      document.getElementById('m2-q-bound').textContent = m2.eps.toFixed(4);
+      document.getElementById('m2-q-info').textContent = `${limit} rationnels recouverts`;
+    } else if (m2.sub === 'm2-vitali') {
+      const { ctx, w, h } = fit(c2V, 320);
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.36;
+      ctx.strokeStyle = 'rgba(148,163,184,0.25)'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+
+      const cols = ['#38bdf8', '#10b981', '#f59e0b', '#fb7185', '#a78bfa'];
+      for (let i = 0; i < m2.vitK; i++) {
+        const base = (i * 0.6180339887 * Math.PI * 2 + m2.vitAng) % (Math.PI * 2);
+        const arc = m2.vitHyp === 'pos' ? 0.16 : 0.03;
+        ctx.strokeStyle = cols[i % cols.length]; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, base, base + arc); ctx.stroke();
+      }
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('ℝ / ℤ (circonférence = 1)', cx, cy + 5);
+
+      const v = document.getElementById('m2-vit-verdict');
+      if (m2.vitHyp === 'zero') {
+        v.innerHTML = '<strong>Contradiction !</strong> Si μ(V) = 0, alors ∑ μ(V + q<sub>n</sub>) = 0 + 0 + … = <strong>0 ≠ 1</strong>.';
+      } else {
+        v.innerHTML = '<strong>Contradiction !</strong> Si μ(V) &gt; 0, alors ∑ μ(V + q<sub>n</sub>) = <strong>+∞ ≠ 1</strong> (les copies débordent !).';
+      }
+    }
+  }
+
+  document.querySelectorAll('#m2-tabs .subtab-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m2-tabs .subtab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m2.sub = b.dataset.sub;
+    document.querySelectorAll('#m2 .subpanel').forEach(p => p.classList.remove('active'));
+    document.getElementById(m2.sub).classList.add('active');
+    drawM2();
+  }));
+  document.getElementById('m2-n').addEventListener('input', e => { m2.n = +e.target.value; document.getElementById('m2-n-lbl').textContent = m2.n; drawM2(); });
+  document.getElementById('m2-play').addEventListener('click', () => { m2.playing = !m2.playing; document.getElementById('m2-play').textContent = m2.playing ? '⏸ Pause' : '▶ Animer'; });
+  document.getElementById('m2-zi').addEventListener('click', () => { m2.zoom = Math.min(27, m2.zoom * 1.7); drawM2(); });
+  document.getElementById('m2-zo').addEventListener('click', () => { m2.zoom = Math.max(1, m2.zoom / 1.7); m2.pan = Math.min(1 - 1 / m2.zoom, m2.pan); drawM2(); });
+  document.getElementById('m2-zr').addEventListener('click', () => { m2.zoom = 1; m2.pan = 0; drawM2(); });
+  const setM2X = v => { m2.x = Math.min(1, Math.max(0, +v || 0)); document.getElementById('m2-x').value = m2.x; document.getElementById('m2-x-num').value = m2.x; drawM2(); };
+  document.getElementById('m2-x').addEventListener('input', e => setM2X(e.target.value));
+  document.getElementById('m2-x-num').addEventListener('input', e => setM2X(e.target.value));
+  document.querySelectorAll('[data-m2-x]').forEach(b => b.addEventListener('click', () => setM2X(b.dataset.m2X)));
+  c2C.addEventListener('mousedown', e => { m2.drag = true; m2.lx = e.clientX; });
+  window.addEventListener('mouseup', () => { m2.drag = false; });
+  window.addEventListener('mousemove', e => {
+    if (!m2.drag) return;
+    const dx = e.clientX - m2.lx; m2.lx = e.clientX;
+    m2.pan = Math.max(0, Math.min(1 - 1 / m2.zoom, m2.pan - dx / (c2C.clientWidth * m2.zoom)));
+    drawM2();
+  });
+  document.getElementById('m2-eps').addEventListener('input', e => { m2.eps = +e.target.value; document.getElementById('m2-eps-lbl').textContent = m2.eps.toFixed(2); drawM2(); });
+  document.getElementById('m2-q-start').addEventListener('click', () => { m2.qRun = !m2.qRun; document.getElementById('m2-q-start').textContent = m2.qRun ? '⏸ Pause' : '▶ Lancer le recouvrement'; });
+  document.getElementById('m2-q-reset').addEventListener('click', () => { m2.qRun = false; m2.qCount = 0; document.getElementById('m2-q-start').textContent = '▶ Lancer le recouvrement'; drawM2(); });
+  document.getElementById('m2-vit-k').addEventListener('input', e => { m2.vitK = +e.target.value; document.getElementById('m2-vit-k-lbl').textContent = m2.vitK; drawM2(); });
+  document.querySelectorAll('#m2-vit-hyp .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m2-vit-hyp .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m2.vitHyp = b.dataset.hyp; drawM2();
+  }));
+  document.getElementById('m2-vit-play').addEventListener('click', () => { m2.vitPlay = !m2.vitPlay; document.getElementById('m2-vit-play').textContent = m2.vitPlay ? '⏸ Pause' : '▶ Animer rotations'; });
+
+  // ==========================================================
+  // LABO 3: TRIBUS, ATOMES & FONCTIONS MESURABLES
+  // ==========================================================
+  const els3 = ['a', 'b', 'c', 'd'];
+  const gens3 = new Set([3]); // Default {a,b}
+  const fVals3 = [0.75, 0.75, 0.35, 0.35];
+  let dragBar3 = -1, score3 = 0, curCh3 = null;
+  const c3F = document.getElementById('c-m3-f');
+
+  function lbl3(m) { return m === 0 ? '∅' : m === 15 ? 'Ω' : '{' + els3.filter((_, i) => m & (1 << i)).join(',') + '}'; }
+
+  function computeSigma3(gSet) {
+    const map = new Map([[0, 'req'], [15, 'req']]);
+    gSet.forEach(g => { if (g !== 0 && g !== 15) map.set(g, 'gen'); });
+    let ch = true;
+    while (ch) {
+      ch = false;
+      for (const x of Array.from(map.keys())) {
+        const c = (~x) & 15;
+        if (!map.has(c)) { map.set(c, 'comp'); ch = true; }
+      }
+      const ks = Array.from(map.keys());
+      for (const x of ks) for (const y of ks) {
+        const u = x | y;
+        if (!map.has(u)) { map.set(u, 'union'); ch = true; }
+      }
+    }
+    return map;
+  }
+
+  function getAtoms3(sigmaMap) {
+    const keys = Array.from(sigmaMap.keys()).filter(m => m !== 0);
+    const atoms = [];
+    for (const m of keys) {
+      const hasProperSub = keys.some(k => k !== m && (k & m) === k);
+      if (!hasProperSub) atoms.push(m);
+    }
+    return atoms.sort((a, b) => a - b);
+  }
+
+  function renderM3() {
+    const sigma = computeSigma3(gens3);
+    const atoms = getAtoms3(sigma);
+    document.getElementById('m3-cnt').textContent = sigma.size;
+    document.getElementById('m3-atom-cnt').textContent = `${atoms.length} atome${atoms.length > 1 ? 's' : ''}`;
+
+    const grid = document.getElementById('m3-grid'); grid.innerHTML = '';
+    for (let m = 0; m < 16; m++) {
+      const role = sigma.get(m);
+      const b = document.createElement('button');
+      b.className = 'sub-card' + (role ? ' is-' + role : '');
+      const cells = els3.map((ch, i) => `<div class="mc ${(m & (1 << i)) ? 'on-' + i : ''}">${ch}</div>`).join('');
+      const bText = role === 'gen' ? 'Gén.' : role === 'comp' ? 'Comp.' : role === 'union' ? 'Union' : role === 'req' ? 'Base' : '—';
+      const bCol = role === 'gen' ? 'color:var(--emerald)' : role === 'comp' ? 'color:var(--amber)' : role === 'union' ? 'color:var(--cyan)' : 'color:var(--muted)';
+      b.innerHTML = `<div class="mini-2x2">${cells}</div><div style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#f8fafc;">${lbl3(m)}</div><span class="s-badge" style="${bCol}">${bText}</span>`;
+      b.addEventListener('click', () => {
+        if (m === 0 || m === 15) return;
+        if (gens3.has(m)) gens3.delete(m); else gens3.add(m);
+        renderM3();
+      });
+      grid.appendChild(b);
+    }
+
+    const aBox = document.getElementById('m3-atoms');
+    aBox.innerHTML = atoms.map(a => `<span class="pill pill-amber" style="font-family:var(--font-mono);font-size:12.5px;">${lbl3(a)}</span>`).join('');
+    drawM3Func(atoms);
+  }
+
+  function drawM3Func(atomsArg) {
+    const atoms = atomsArg || getAtoms3(computeSigma3(gens3));
+    const { ctx, w, h } = fit(c3F, 220);
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 30, r: 20, t: 20, b: 30 }, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const bw = pw / 4, cols = ['#38bdf8', '#10b981', '#f59e0b', '#fb7185'];
+
+    // Check measurability: f must be constant on each atom
+    let badAtom = null;
+    for (const a of atoms) {
+      const idxs = [0, 1, 2, 3].filter(i => (a & (1 << i)) !== 0);
+      const v0 = Math.round(fVals3[idxs[0]] * 10);
+      if (idxs.some(i => Math.abs(Math.round(fVals3[i] * 10) - v0) > 0)) { badAtom = a; break; }
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const x = pad.l + i * bw + bw * 0.18, width = bw * 0.64;
+      const barH = fVals3[i] * ph, y = pad.t + ph - barH;
+      ctx.fillStyle = cols[i] + '44'; ctx.strokeStyle = cols[i]; ctx.lineWidth = 2;
+      ctx.fillRect(x, y, width, barH); ctx.strokeRect(x, y, width, barH);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(els3[i], x + width / 2, h - 10);
+      ctx.fillText((fVals3[i] * 10).toFixed(0), x + width / 2, y - 6);
+    }
+
+    const badge = document.getElementById('m3-f-badge'), msg = document.getElementById('m3-f-msg');
+    if (!badAtom) {
+      badge.className = 'pill pill-emerald'; badge.textContent = '✓ f est σ(C)-mesurable !';
+      msg.innerHTML = 'Toutes les images réciproques f⁻¹({y}) appartiennent bien à la tribu σ(C).';
+    } else {
+      badge.className = 'pill pill-coral'; badge.textContent = '✗ Non mesurable';
+      msg.innerHTML = `<span class="c-coral"><strong>Conflit sur l'atome ${lbl3(badAtom)} :</strong></span> les barres de cet atome ont des hauteurs différentes, donc f⁻¹({y}) découpe l'atome et n'appartient pas à σ(C). Égalisez-les !`;
+    }
+  }
+
+  function updateBar3(e) {
+    const r = c3F.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const i = dragBar3 >= 0 ? dragBar3 : Math.min(3, Math.max(0, Math.floor(((mx - 30) / (r.width - 50)) * 4)));
+    dragBar3 = i;
+    const raw = Math.min(1, Math.max(0.1, 1 - (my - 20) / (r.height - 50)));
+    fVals3[i] = Math.round(raw * 10) / 10;
+    drawM3Func();
+  }
+  c3F.addEventListener('pointerdown', e => { dragBar3 = -1; updateBar3(e); });
+  window.addEventListener('pointermove', e => { if (dragBar3 >= 0) updateBar3(e); });
+  window.addEventListener('pointerup', () => { dragBar3 = -1; });
+
+  document.querySelectorAll('[data-m3-p]').forEach(b => b.addEventListener('click', () => {
+    gens3.clear();
+    if (b.dataset.m3P === 'ab') gens3.add(3);
+    if (b.dataset.m3P === 'a') gens3.add(1);
+    if (b.dataset.m3P === 'all') { gens3.add(1); gens3.add(2); gens3.add(4); }
+    renderM3();
+  }));
+  document.getElementById('m3-clear').addEventListener('click', () => { gens3.clear(); renderM3(); });
+
+  const chs3 = [
+    { f: [0, 15, 3, 12], ok: true, exp: 'Oui : {a,b}ᶜ = {c,d} est présent et toutes les unions restent dans la famille.' },
+    { f: [0, 15, 1, 2], ok: false, exp: 'Non : il manque {a}ᶜ = {b,c,d} ainsi que l\'union {a} ∪ {b} = {a,b}.' },
+    { f: [0, 3, 12], ok: false, exp: 'Non : l\'univers Ω = {a,b,c,d} est absent de la famille.' },
+    { f: [0, 15, 1, 14], ok: true, exp: 'Oui : c\'est exactement la tribu engendrée par {a}.' }
+  ];
+  function nextCh3() {
+    curCh3 = chs3[Math.floor(Math.random() * chs3.length)];
+    document.getElementById('m3-ch-box').style.display = 'block';
+    document.getElementById('m3-score-pill').style.display = 'inline-flex';
+    document.getElementById('m3-ch-fam').textContent = '{ ' + curCh3.f.map(lbl3).join(', ') + ' }';
+    document.getElementById('m3-ch-fb').textContent = '';
+  }
+  document.getElementById('m3-ch-btn').addEventListener('click', nextCh3);
+  document.getElementById('m3-next').addEventListener('click', nextCh3);
+  const ansCh3 = yn => {
+    if (!curCh3) return;
+    const good = (curCh3.ok === yn);
+    if (good) { score3++; document.getElementById('m3-score').textContent = score3; }
+    document.getElementById('m3-ch-fb').innerHTML = `<strong class="${good ? 'c-emerald' : 'c-coral'}">${good ? '✓ Bravo !' : '✗ Raté.'}</strong> ${curCh3.exp}`;
+  };
+  document.getElementById('m3-yes').addEventListener('click', () => ansCh3(true));
+  document.getElementById('m3-no').addEventListener('click', () => ansCh3(false));
+
+  // ==========================================================
+  // LABO 4: THÉORÈMES DE CONVERGENCE & MACHINE À ÉCRIRE
+  // ==========================================================
+  const m4 = { seq: 'tower', n: 5, showG: true, play: false, lastT: 0 };
+  const c4F = document.getElementById('c-m4-fn');
+  const c4H = document.getElementById('c-m4-hist');
+
+  function typewriterInterval(n) {
+    let k = 0, rem = n - 1;
+    while (rem >= (1 << k)) { rem -= (1 << k); k++; }
+    const len = 1 / (1 << k);
+    return [rem * len, (rem + 1) * len];
+  }
+
+  function evalM4(x, n, seq) {
+    if (seq === 'tower') return x <= 1 / n ? n : 0;
+    if (seq === 'bump') { const t = x * 10; return (t >= (n - 1) * 0.3 && t <= (n - 1) * 0.3 + 1) ? 1 : 0; }
+    if (seq === 'typewriter') { const [a, b] = typewriterInterval(n); return (x >= a && x <= b) ? 1 : 0; }
+    if (seq === 'mono') return (1 - 1 / (n + 1)) * Math.sin(Math.PI * x);
+    return Math.sin(n * x * 6) / (n + 1) + Math.exp(-x);
+  }
+  function intM4(n, seq) {
+    if (seq === 'tower') return 1.0;
+    if (seq === 'bump') return n <= 30 ? 0.1 : 0.1;
+    if (seq === 'typewriter') { const [a, b] = typewriterInterval(n); return b - a; }
+    if (seq === 'mono') return (1 - 1 / (n + 1)) * (2 / Math.PI);
+    return (1 - Math.exp(-1));
+  }
+
+  function drawM4() {
+    const pad = { l: 40, r: 14, t: 16, b: 26 };
+    const F = fit(c4F, 285);
+    const pw = F.w - pad.l - pad.r, ph = F.h - pad.t - pad.b;
+    const maxY = m4.seq === 'tower' ? Math.max(4, m4.n * 1.15) : m4.seq === 'dom' ? 2.1 : 1.25;
+    F.ctx.clearRect(0, 0, F.w, F.h);
+    drawAxes(F.ctx, pad, pw, ph, maxY);
+
+    // Dominant g(x)
+    if (m4.showG && (m4.seq === 'mono' || m4.seq === 'dom' || m4.seq === 'typewriter')) {
+      F.ctx.strokeStyle = '#f59e0b'; F.ctx.lineWidth = 1.8; F.ctx.setLineDash([5, 4]); F.ctx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const x = i / 150;
+        const g = m4.seq === 'dom' ? 1 + Math.exp(-x) : 1.05;
+        const sx = pad.l + x * pw, sy = pad.t + ph - (g / maxY) * ph;
+        if (i === 0) F.ctx.moveTo(sx, sy); else F.ctx.lineTo(sx, sy);
+      }
+      F.ctx.stroke(); F.ctx.setLineDash([]);
+    }
+
+    // Area + Curve
+    const S = 300;
+    F.ctx.beginPath(); F.ctx.moveTo(pad.l, pad.t + ph);
+    for (let i = 0; i <= S; i++) {
+      const x = i / S, y = evalM4(x, m4.n, m4.seq);
+      F.ctx.lineTo(pad.l + x * pw, pad.t + ph - (y / maxY) * ph);
+    }
+    F.ctx.lineTo(pad.l + pw, pad.t + ph); F.ctx.closePath();
+    F.ctx.fillStyle = 'rgba(56,189,248,0.22)'; F.ctx.fill();
+
+    F.ctx.strokeStyle = '#38bdf8'; F.ctx.lineWidth = 2; F.ctx.beginPath();
+    for (let i = 0; i <= S; i++) {
+      const x = i / S, y = evalM4(x, m4.n, m4.seq);
+      const sx = pad.l + x * pw, sy = pad.t + ph - (y / maxY) * ph;
+      if (i === 0) F.ctx.moveTo(sx, sy); else F.ctx.lineTo(sx, sy);
+    }
+    F.ctx.stroke();
+
+    // History chart
+    const H = fit(c4H, 285);
     const pwH = H.w - pad.l - pad.r, phH = H.h - pad.t - pad.b;
     H.ctx.clearRect(0, 0, H.w, H.h);
-    drawAxes1(H.ctx, pad, pwH, phH, 1.2);
-    H.ctx.strokeStyle = '#34d399'; H.ctx.lineWidth = 2; H.ctx.beginPath();
-    for (let k = 1; k <= 40; k++) {
-      const x = pad.l + ((k - 1) / 39) * pwH;
-      const y = pad.t + phH - (integralM4(k, m4.seq) / 1.2) * phH;
+    drawAxes(H.ctx, pad, pwH, phH, 1.2);
+    H.ctx.strokeStyle = '#10b981'; H.ctx.lineWidth = 2; H.ctx.beginPath();
+    for (let k = 1; k <= 32; k++) {
+      const x = pad.l + ((k - 1) / 31) * pwH, y = pad.t + phH - (intM4(k, m4.seq) / 1.2) * phH;
       if (k === 1) H.ctx.moveTo(x, y); else H.ctx.lineTo(x, y);
     }
     H.ctx.stroke();
-    // Current n dot
-    const cx = pad.l + ((m4.n - 1) / 39) * pwH;
-    const cy = pad.t + phH - (integralM4(m4.n, m4.seq) / 1.2) * phH;
-    H.ctx.fillStyle = '#38bdf8';
-    H.ctx.beginPath(); H.ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); H.ctx.fill();
+    const cx = pad.l + ((m4.n - 1) / 31) * pwH, cy = pad.t + phH - (intM4(m4.n, m4.seq) / 1.2) * phH;
+    H.ctx.fillStyle = '#38bdf8'; H.ctx.beginPath(); H.ctx.arc(cx, cy, 5, 0, Math.PI * 2); H.ctx.fill();
 
-    // Update metrics
-    const curInt = integralM4(m4.n, m4.seq);
-    document.getElementById('m4-int-val').textContent = curInt.toFixed(4);
-    const badge = document.getElementById('m4-dom-badge');
-    const st = document.getElementById('m4-status');
-    const note = document.getElementById('m4-note');
-    if (m4.seq === 'spike') {
-      document.getElementById('m4-lim-val').textContent = '0.0000';
-      badge.className = 'pill pill-coral'; badge.textContent = 'Pas de dominante L¹';
-      st.className = 'metric-v t-coral'; st.textContent = '✗ Échoue (1 ≠ 0)';
-      note.innerHTML = 'Le <strong>pic fuyant</strong> n·1<sub>[0,1/n]</sub> converge vers 0 partout sur (0,1], mais son aire reste égale à <strong>1</strong> car aucune fonction intégrable g(x) ne le domine.';
-    } else if (m4.seq === 'osc') {
-      document.getElementById('m4-lim-val').textContent = '0.0000 (lim inf)';
-      badge.className = 'pill pill-amber'; badge.textContent = 'Dominée g=1, mais pas de limite';
-      st.className = 'metric-v t-amber'; st.textContent = 'Fatou : 0 ≤ 0.5';
-      note.innerHTML = 'La suite oscille indéfiniment : <strong>lim inf f<sub>n</sub> = 0</strong>, donc le lemme de Fatou donne ∫(lim inf f<sub>n</sub>) = 0 ≤ 0.5 = lim inf ∫f<sub>n</sub>.';
+    document.getElementById('m4-int-lbl').textContent = `∫ f_${m4.n} = ${intM4(m4.n, m4.seq).toFixed(4)}`;
+
+    // 3 Diagnostics
+    const dM = document.getElementById('m4-d-mono'), dF = document.getElementById('m4-d-fatou'), dT = document.getElementById('m4-d-tcd');
+    if (m4.seq === 'tower') {
+      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Suite non croissante.';
+      dF.className = 'diag-card diag-warn'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Strict (0 &lt; 1).';
+      dT.className = 'diag-card diag-ko'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✗ Aucune dominante g ∈ L¹.';
+    } else if (m4.seq === 'bump') {
+      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Non croissante.';
+      dF.className = 'diag-card diag-warn'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Strict (0 &lt; 0.1).';
+      dT.className = 'diag-card diag-ko'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✗ Fuite à l\'infini (g = 1 ∉ L¹(ℝ)).';
+    } else if (m4.seq === 'typewriter') {
+      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Oscille entre 0 et 1.';
+      dF.className = 'diag-card diag-ok'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ 0 ≤ 0 (converge en L¹ !).';
+      dT.className = 'diag-card diag-warn'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✗ Pas de limite ponctuelle !';
+    } else if (m4.seq === 'mono') {
+      dM.className = 'diag-card diag-ok'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✓ S\'applique (0 ≤ f<sub>n</sub> ↑ f).';
+      dF.className = 'diag-card diag-ok'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Égalité (0.6366).';
+      dT.className = 'diag-card diag-ok'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✓ Dominée par g(x) = 1.';
     } else {
-      document.getElementById('m4-lim-val').textContent = '0.0000';
-      badge.className = 'pill pill-emerald'; badge.textContent = 'Dominée par g(x) = 1';
-      st.className = 'metric-v t-emerald'; st.textContent = '✓ TCD valide (0 = 0)';
-      note.innerHTML = 'La suite <strong>x<sup>n</sup></strong> est dominée par g(x) = 1 ∈ L¹([0,1]) et converge vers 0 presque partout : son intégrale 1/(n+1) tend bien vers <strong>0</strong>.';
+      dM.className = 'diag-card diag-ko'; dM.innerHTML = '<strong>Beppo Levi :</strong> ✗ Non monotone.';
+      dF.className = 'diag-card diag-ok'; dF.innerHTML = '<strong>Lemme de Fatou :</strong> ✓ Égalité (0.6321).';
+      dT.className = 'diag-card diag-ok'; dT.innerHTML = '<strong>Conv. Dominée :</strong> ✓ Dominée par 1 + e⁻ˣ ∈ L¹.';
     }
   }
 
-  document.querySelectorAll('#m4-seq-group .btn').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#m4-seq-group .btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); m4.seq = b.dataset.seq; drawM4();
-  }));
-  document.getElementById('m4-n').addEventListener('input', e => {
-    m4.n = parseInt(e.target.value, 10);
-    document.getElementById('m4-n-val').textContent = m4.n;
+  document.querySelectorAll('[data-m4-s]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-m4-s]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m4.seq = b.dataset.m4S;
+    const t = document.getElementById('m4-eureka-txt');
+    if (m4.seq === 'typewriter') t.innerHTML = '<strong>La Machine à écrire :</strong> Le bloc rétrécit (son aire tend vers 0) mais balaie [0,1] indéfiniment : la suite converge vers 0 en L¹ mais ne converge ponctuellement en <strong>aucun point</strong> !';
+    else if (m4.seq === 'mono') t.innerHTML = '<strong>Convergence Monotone (Beppo Levi) :</strong> La suite est positive et croissante ; son intégrale converge nécessairement vers l\'intégrale de sa limite.';
+    else if (m4.seq === 'dom') t.innerHTML = '<strong>Convergence Dominée :</strong> Bien que f<sub>n</sub> oscille, elle reste coincée sous la courbe ambre g(x) = 1 + e⁻ˣ, ce qui garantit lim ∫f<sub>n</sub> = ∫f.';
+    else if (m4.seq === 'bump') t.innerHTML = '<strong>La Bosse qui fuit :</strong> La masse s\'échappe vers l\'infini sans changer d\'aire : limite ponctuelle 0, mais intégrale constante.';
+    else t.innerHTML = '<strong>La Tour qui s\'affine :</strong> f<sub>n</sub>(x) = n·1<sub>[0,1/n]</sub> tend vers 0 partout sur ]0,1], mais son aire reste égale à 1.';
     drawM4();
-  });
-  document.getElementById('m4-show-g').addEventListener('change', e => { m4.showG = e.target.checked; drawM4(); });
-  document.getElementById('m4-play').addEventListener('click', () => {
-    m4.playing = !m4.playing;
-    document.getElementById('m4-play').textContent = m4.playing ? '⏸ Pause' : '▶ Lecture';
-    if (m4.playing && m4.n >= 40) { m4.n = 1; document.getElementById('m4-n').value = 1; }
-  });
+  }));
+  document.getElementById('m4-n').addEventListener('input', e => { m4.n = +e.target.value; document.getElementById('m4-n-lbl').textContent = m4.n; drawM4(); });
+  document.getElementById('m4-g-chk').addEventListener('change', e => { m4.showG = e.target.checked; drawM4(); });
+  document.getElementById('m4-play').addEventListener('click', () => { m4.play = !m4.play; document.getElementById('m4-play').textContent = m4.play ? '⏸ Pause' : '▶ Lecture'; });
 
   // ==========================================================
-  // MODULE 5: GÉOMÉTRIE DE LA MESURE (PAVAGE DYADIQUE)
+  // LABO 5: CARATHÉODORY & QUADTREE ADAPTATIF (2D)
   // ==========================================================
-  const m5 = { level: 4, shape: 'circle', drawing: false, points: [] };
-  const cGeo = document.getElementById('c-geo');
+  const MASK_RES = 128;
+  const mask5 = new Uint8Array(MASK_RES * MASK_RES);
+  const m5 = { depth: 5, tool: 'brush', drawing: false };
+  const c5Q = document.getElementById('c-m5-qt');
+  const c5C = document.getElementById('c-m5-conv');
 
-  function pointInPoly(px, py, poly) {
-    let inside = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
-      const intersect = ((yi > py) !== (yj > py)) && (px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi);
-      if (intersect) inside = !inside;
+  function loadShape5(type) {
+    for (let y = 0; y < MASK_RES; y++) {
+      for (let x = 0; x < MASK_RES; x++) {
+        const nx = (x + 0.5) / MASK_RES, ny = (y + 0.5) / MASK_RES;
+        const dx = nx - 0.5, dy = ny - 0.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+        let inside = false;
+        if (type === 'disk') inside = r <= 0.3;
+        else if (type === 'ring') inside = r <= 0.36 && r >= 0.18;
+        else if (type === 'star') inside = r <= 0.24 + 0.13 * Math.cos(5 * a);
+        else if (type === 'snowflake') inside = r <= 0.26 + 0.08 * Math.cos(6 * a) + 0.035 * Math.cos(18 * a);
+        mask5[y * MASK_RES + x] = inside ? 1 : 0;
+      }
     }
-    return inside;
+    drawM5();
   }
 
-  function isInsideShape(nx, ny) {
-    if (m5.shape === 'custom' && m5.points.length > 2) return pointInPoly(nx, ny, m5.points);
-    if (m5.shape === 'circle') return (nx - 0.5) ** 2 + (ny - 0.5) ** 2 <= 0.28 ** 2;
-    if (m5.shape === 'ring') {
-      const d2 = (nx - 0.5) ** 2 + (ny - 0.5) ** 2;
-      return d2 <= 0.34 ** 2 && d2 >= 0.16 ** 2;
-    }
-    if (m5.shape === 'blobs') {
-      return (nx - 0.32) ** 2 + (ny - 0.38) ** 2 <= 0.16 ** 2 || (nx - 0.68) ** 2 + (ny - 0.62) ** 2 <= 0.19 ** 2;
-    }
-    if (m5.shape === 'star') {
-      const dx = nx - 0.5, dy = ny - 0.5;
-      const r = Math.hypot(dx, dy);
-      const ang = Math.atan2(dy, dx);
-      return r <= 0.24 + 0.12 * Math.cos(5 * ang);
-    }
-    return false;
-  }
-
-  function drawM5() {
-    const { ctx, w, h } = fitCanvas(cGeo, 390);
-    ctx.clearRect(0, 0, w, h);
-    const gridN = Math.pow(2, m5.level);
-    document.getElementById('m5-grid-n').textContent = `${gridN}×${gridN}`;
-    const cellW = w / gridN, cellH = h / gridN;
-    let inner = 0, border = 0;
-
-    for (let i = 0; i < gridN; i++) {
-      for (let j = 0; j < gridN; j++) {
-        const x0 = i / gridN, y0 = j / gridN;
-        const dx = 1 / gridN, dy = 1 / gridN;
-        // Sample 5 points per cell (4 corners + center)
-        const s = [
-          isInsideShape(x0 + dx * 0.05, y0 + dy * 0.05),
-          isInsideShape(x0 + dx * 0.95, y0 + dy * 0.05),
-          isInsideShape(x0 + dx * 0.05, y0 + dy * 0.95),
-          isInsideShape(x0 + dx * 0.95, y0 + dy * 0.95),
-          isInsideShape(x0 + dx * 0.5, y0 + dy * 0.5)
-        ];
-        const count = s.filter(Boolean).length;
-        if (count === 5) {
-          inner++;
-          ctx.fillStyle = 'rgba(52,211,153,0.42)';
-          ctx.fillRect(i * cellW, j * cellH, cellW, cellH);
-        } else if (count > 0) {
-          border++;
-          ctx.fillStyle = 'rgba(251,191,36,0.42)';
-          ctx.fillRect(i * cellW, j * cellH, cellW, cellH);
+  function paintMask5(e) {
+    const r = c5Q.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    const cx = Math.floor(nx * MASK_RES), cy = Math.floor(ny * MASK_RES), rad = 7;
+    const val = m5.tool === 'brush' ? 1 : 0;
+    for (let dy = -rad; dy <= rad; dy++) {
+      for (let dx = -rad; dx <= rad; dx++) {
+        if (dx * dx + dy * dy <= rad * rad) {
+          const px = cx + dx, py = cy + dy;
+          if (px >= 0 && px < MASK_RES && py >= 0 && py < MASK_RES) mask5[py * MASK_RES + px] = val;
         }
       }
     }
-
-    // Draw grid lines
-    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
-    ctx.lineWidth = gridN > 32 ? 0.4 : 0.8;
-    for (let i = 0; i <= gridN; i++) {
-      ctx.beginPath(); ctx.moveTo(i * cellW, 0); ctx.lineTo(i * cellW, h); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i * cellH); ctx.lineTo(w, i * cellH); ctx.stroke();
-    }
-
-    // Draw custom stroke if any
-    if (m5.shape === 'custom' && m5.points.length > 1) {
-      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      m5.points.forEach((p, idx) => {
-        if (idx === 0) ctx.moveTo(p.x * w, p.y * h);
-        else ctx.lineTo(p.x * w, p.y * h);
-      });
-      if (!m5.drawing) ctx.closePath();
-      ctx.stroke();
-    }
-
-    const total = gridN * gridN;
-    const muIn = inner / total;
-    const muOut = (inner + border) / total;
-    const gap = muOut - muIn;
-    document.getElementById('m5-inner').textContent = muIn.toFixed(4);
-    document.getElementById('m5-outer').textContent = muOut.toFixed(4);
-    document.getElementById('m5-gap').textContent = gap.toFixed(4);
-    document.getElementById('m5-inner-cnt').textContent = `${inner} carrés strictement inclus`;
-    document.getElementById('m5-outer-cnt').textContent = `${inner + border} carrés recouvrants`;
-    document.getElementById('m5-gap-bar').style.width = Math.min(100, gap * 250) + '%';
-    const st = document.getElementById('m5-status');
-    if (gap < 0.08) {
-      st.className = 'metric-v t-emerald'; st.textContent = '✓ Mesurable (bord négligeable)';
-    } else {
-      st.className = 'metric-v t-amber'; st.textContent = 'Affinez le niveau dyadique k';
-    }
-  }
-
-  function geoPos(e) {
-    const rect = cGeo.getBoundingClientRect();
-    const cx = e.touches ? e.touches[0].clientX : e.clientX;
-    const cy = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: Math.min(1, Math.max(0, (cx - rect.left) / rect.width)), y: Math.min(1, Math.max(0, (cy - rect.top) / rect.height)) };
-  }
-  cGeo.addEventListener('pointerdown', e => {
-    m5.drawing = true; m5.shape = 'custom'; m5.points = [geoPos(e)]; drawM5();
-  });
-  window.addEventListener('pointermove', e => {
-    if (!m5.drawing) return;
-    m5.points.push(geoPos(e)); drawM5();
-  });
-  window.addEventListener('pointerup', () => {
-    if (!m5.drawing) return;
-    m5.drawing = false; drawM5();
-  });
-
-  document.querySelectorAll('#m5 [data-shape]').forEach(b => b.addEventListener('click', () => {
-    m5.shape = b.dataset.shape; m5.points = []; drawM5();
-  }));
-  document.getElementById('m5-level').addEventListener('input', e => {
-    m5.level = parseInt(e.target.value, 10);
-    document.getElementById('m5-level-val').textContent = m5.level;
     drawM5();
-  });
-  document.getElementById('m5-clear').addEventListener('click', () => {
-    m5.shape = 'custom'; m5.points = []; drawM5();
-  });
+  }
+
+  function evalQuadtree(maxDepth, drawCtx, W, H) {
+    let innerA = 0, borderA = 0, leaves = 0;
+    function walk(x0, y0, size, d) {
+      const ix0 = Math.floor(x0 * MASK_RES), iy0 = Math.floor(y0 * MASK_RES);
+      const ix1 = Math.max(ix0 + 1, Math.floor((x0 + size) * MASK_RES));
+      const iy1 = Math.max(iy0 + 1, Math.floor((y0 + size) * MASK_RES));
+      let has1 = false, has0 = false;
+      for (let y = iy0; y < iy1; y++) {
+        for (let x = ix0; x < ix1; x++) {
+          if (mask5[y * MASK_RES + x]) has1 = true; else has0 = true;
+          if (has1 && has0) break;
+        }
+        if (has1 && has0) break;
+      }
+      if (!has1) { leaves++; return; }
+      if (!has0) {
+        innerA += size * size; leaves++;
+        if (drawCtx) {
+          drawCtx.fillStyle = 'rgba(16,185,129,0.44)';
+          drawCtx.strokeStyle = 'rgba(16,185,129,0.28)'; drawCtx.lineWidth = 0.6;
+          drawCtx.fillRect(x0 * W, y0 * H, size * W, size * H);
+          drawCtx.strokeRect(x0 * W, y0 * H, size * W, size * H);
+        }
+        return;
+      }
+      if (d < maxDepth) {
+        const hs = size / 2;
+        walk(x0, y0, hs, d + 1); walk(x0 + hs, y0, hs, d + 1);
+        walk(x0, y0 + hs, hs, d + 1); walk(x0 + hs, y0 + hs, hs, d + 1);
+      } else {
+        borderA += size * size; leaves++;
+        if (drawCtx) {
+          drawCtx.fillStyle = 'rgba(245,158,11,0.45)';
+          drawCtx.strokeStyle = 'rgba(245,158,11,0.4)'; drawCtx.lineWidth = 0.5;
+          drawCtx.fillRect(x0 * W, y0 * H, size * W, size * H);
+          drawCtx.strokeRect(x0 * W, y0 * H, size * W, size * H);
+        }
+      }
+    }
+    walk(0, 0, 1, 0);
+    return { innerA, outerA: innerA + borderA, gap: borderA, leaves };
+  }
+
+  function drawM5() {
+    const { ctx, w, h } = fit(c5Q, 390);
+    ctx.clearRect(0, 0, w, h);
+    const res = evalQuadtree(m5.depth, ctx, w, h);
+    document.getElementById('m5-v-in').textContent = res.innerA.toFixed(4);
+    document.getElementById('m5-v-out').textContent = res.outerA.toFixed(4);
+    document.getElementById('m5-v-gap').textContent = res.gap.toFixed(4);
+    document.getElementById('m5-v-cells').textContent = `${res.leaves} feuilles Quadtree (adaptatif)`;
+
+    // Convergence mini-chart
+    const C = fit(c5C, 145);
+    const pad = { l: 36, r: 12, t: 12, b: 22 }, pw = C.w - pad.l - pad.r, ph = C.h - pad.t - pad.b;
+    C.ctx.clearRect(0, 0, C.w, C.h);
+    drawAxes(C.ctx, pad, pw, ph, 1.0);
+    const ptsIn = [], ptsOut = [];
+    for (let d = 1; d <= 7; d++) {
+      const r = evalQuadtree(d, null, 0, 0);
+      ptsIn.push(r.innerA); ptsOut.push(r.outerA);
+    }
+    [ [ptsIn, '#10b981'], [ptsOut, '#f59e0b'] ].forEach(([arr, col]) => {
+      C.ctx.strokeStyle = col; C.ctx.lineWidth = 2; C.ctx.beginPath();
+      arr.forEach((v, i) => {
+        const x = pad.l + (i / 6) * pw, y = pad.t + ph - v * ph;
+        if (i === 0) C.ctx.moveTo(x, y); else C.ctx.lineTo(x, y);
+      });
+      C.ctx.stroke();
+    });
+  }
+
+  c5Q.addEventListener('pointerdown', e => { m5.drawing = true; paintMask5(e); });
+  window.addEventListener('pointermove', e => { if (m5.drawing) paintMask5(e); });
+  window.addEventListener('pointerup', () => { m5.drawing = false; });
+  document.querySelectorAll('#m5-tool-grp .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m5-tool-grp .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m5.tool = b.dataset.tool;
+  }));
+  document.querySelectorAll('[data-m5-p]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-m5-p]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); loadShape5(b.dataset.m5P);
+  }));
+  document.getElementById('m5-depth').addEventListener('input', e => { m5.depth = +e.target.value; document.getElementById('m5-d-lbl').textContent = m5.depth; drawM5(); });
+  document.getElementById('m5-clear').addEventListener('click', () => { mask5.fill(0); drawM5(); });
 
   // ==========================================================
-  // GLOBAL ANIMATION LOOP (requestAnimationFrame)
+  // LABO 6: FUBINI-TONELLI (3D ROTATIF EN CANVAS 2D)
+  // ==========================================================
+  const m6 = { surf: 'gauss', axis: 'x', t: 0.5, yaw: 0.65, pitch: 0.55, drag: false, lx: 0, ly: 0, play: false };
+  const c63 = document.getElementById('c-m6-3d');
+  const c62 = document.getElementById('c-m6-2d');
+
+  function evalM6(x, y, s) {
+    if (s === 'gauss') return 0.9 * Math.exp(-((x - 0.5) ** 2 + (y - 0.5) ** 2) * 8);
+    if (s === 'saddle') return 0.65 * Math.sin(Math.PI * x * 2) * Math.cos(Math.PI * y);
+    // Counter-example (x^2 - y^2) / (x^2 + y^2)^2 clamped for visual clarity
+    const d = (x * x + y * y + 0.012);
+    return Math.max(-1.1, Math.min(1.1, (x * x - y * y) / (d * d) * 0.035));
+  }
+
+  function proj3D(x, y, z, w, h) {
+    const cx = x - 0.5, cy = y - 0.5, cz = z * 0.55;
+    const cosY = Math.cos(m6.yaw), sinY = Math.sin(m6.yaw);
+    const cosP = Math.cos(m6.pitch), sinP = Math.sin(m6.pitch);
+    const rx = cx * cosY - cy * sinY;
+    const ry = cx * sinY + cy * cosY;
+    const py = ry * cosP - cz * sinP;
+    const pz = ry * sinP + cz * cosP;
+    const scale = Math.min(w, h) * 0.68;
+    return { sx: w / 2 + rx * scale, sy: h * 0.56 + py * scale, depth: pz };
+  }
+
+  function drawM6() {
+    const { ctx, w, h } = fit(c63, 390);
+    ctx.clearRect(0, 0, w, h);
+    const N = 22, quads = [];
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x0 = i / N, x1 = (i + 1) / N, y0 = j / N, y1 = (j + 1) / N;
+        const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+        const z00 = evalM6(x0, y0, m6.surf), z10 = evalM6(x1, y0, m6.surf);
+        const z11 = evalM6(x1, y1, m6.surf), z01 = evalM6(x0, y1, m6.surf);
+        const zm = (z00 + z10 + z11 + z01) / 4;
+        const p0 = proj3D(x0, y0, z00, w, h), p1 = proj3D(x1, y0, z10, w, h);
+        const p2 = proj3D(x1, y1, z11, w, h), p3 = proj3D(x0, y1, z01, w, h);
+        const onSlice = m6.axis === 'x' ? Math.abs(xm - m6.t) < 0.032 : Math.abs(ym - m6.t) < 0.032;
+        quads.push({ p0, p1, p2, p3, depth: (p0.depth + p1.depth + p2.depth + p3.depth) / 4, zm, onSlice });
+      }
+    }
+    quads.sort((a, b) => a.depth - b.depth);
+
+    for (const q of quads) {
+      ctx.beginPath();
+      ctx.moveTo(q.p0.sx, q.p0.sy); ctx.lineTo(q.p1.sx, q.p1.sy);
+      ctx.lineTo(q.p2.sx, q.p2.sy); ctx.lineTo(q.p3.sx, q.p3.sy); ctx.closePath();
+      if (q.onSlice) {
+        ctx.fillStyle = 'rgba(245,158,11,0.88)';
+        ctx.strokeStyle = '#fef3c7';
+      } else if (q.zm >= 0) {
+        const a = Math.min(0.85, 0.2 + q.zm * 0.65);
+        ctx.fillStyle = `rgba(56,189,248,${a.toFixed(2)})`;
+        ctx.strokeStyle = 'rgba(15,23,42,0.45)';
+      } else {
+        const a = Math.min(0.85, 0.2 + Math.abs(q.zm) * 0.65);
+        ctx.fillStyle = `rgba(251,113,133,${a.toFixed(2)})`;
+        ctx.strokeStyle = 'rgba(15,23,42,0.45)';
+      }
+      ctx.lineWidth = 0.7; ctx.fill(); ctx.stroke();
+    }
+
+    // 2D Cross-section inset
+    const C2 = fit(c62, 190);
+    const pad = { l: 38, r: 14, t: 16, b: 24 }, pw = C2.w - pad.l - pad.r, ph = C2.h - pad.t - pad.b;
+    C2.ctx.clearRect(0, 0, C2.w, C2.h);
+    const minY = m6.surf === 'gauss' ? 0 : -1.1, maxY = 1.1;
+    drawAxes(C2.ctx, pad, pw, ph, maxY, minY);
+    const yZero = pad.t + ph - ((0 - minY) / (maxY - minY)) * ph;
+
+    let area = 0, S = 120;
+    C2.ctx.beginPath(); C2.ctx.moveTo(pad.l, yZero);
+    for (let i = 0; i <= S; i++) {
+      const u = i / S;
+      const v = m6.axis === 'x' ? evalM6(m6.t, u, m6.surf) : evalM6(u, m6.t, m6.surf);
+      if (i < S) area += v / S;
+      const sy = pad.t + ph - ((v - minY) / (maxY - minY)) * ph;
+      C2.ctx.lineTo(pad.l + u * pw, sy);
+    }
+    C2.ctx.lineTo(pad.l + pw, yZero); C2.ctx.closePath();
+    C2.ctx.fillStyle = 'rgba(245,158,11,0.28)'; C2.ctx.fill();
+    C2.ctx.strokeStyle = '#f59e0b'; C2.ctx.lineWidth = 2; C2.ctx.stroke();
+
+    document.getElementById('m6-cut-t').textContent = m6.t.toFixed(2);
+    document.getElementById('m6-cut-area').textContent = area.toFixed(4);
+
+    // Analytic iterated values
+    const vxy = document.getElementById('m6-v-xy'), vyx = document.getElementById('m6-v-yx'), verd = document.getElementById('m6-verdict');
+    if (m6.surf === 'gauss') {
+      vxy.textContent = '0.3127'; vyx.textContent = '0.3127';
+      verd.className = 'diag-card diag-ok'; verd.innerHTML = '<strong>✓ Tonelli vérifié :</strong> f ≥ 0, les deux intégrales itérées donnent le même volume.';
+    } else if (m6.surf === 'saddle') {
+      vxy.textContent = '0.0000'; vyx.textContent = '0.0000';
+      verd.className = 'diag-card diag-ok'; verd.innerHTML = '<strong>✓ Fubini vérifié :</strong> ∫∫|f| &lt; ∞, les parties positives et négatives se compensent dans les deux sens.';
+    } else {
+      vxy.textContent = '+0.7854 (+π/4)'; vyx.textContent = '-0.7854 (-π/4)';
+      verd.className = 'diag-card diag-ko'; verd.innerHTML = '<strong>✗ Contre-exemple de Fubini :</strong> ∫∫|f| = +∞ près de (0,0) ! L\'ordre d\'intégration change le signe du résultat (+π/4 ≠ −π/4).';
+    }
+  }
+
+  c63.addEventListener('pointerdown', e => { m6.drag = true; m6.lx = e.clientX; m6.ly = e.clientY; c63.style.cursor = 'grabbing'; });
+  window.addEventListener('pointerup', () => { m6.drag = false; c63.style.cursor = 'grab'; });
+  window.addEventListener('pointermove', e => {
+    if (!m6.drag) return;
+    m6.yaw += (e.clientX - m6.lx) * 0.01;
+    m6.pitch = Math.max(0.15, Math.min(1.4, m6.pitch + (e.clientY - m6.ly) * 0.01));
+    m6.lx = e.clientX; m6.ly = e.clientY;
+    drawM6();
+  });
+  document.querySelectorAll('[data-m6-s]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-m6-s]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m6.surf = b.dataset.m6S;
+    const t = document.getElementById('m6-eureka-txt');
+    if (m6.surf === 'counter') t.innerHTML = '<strong>Contre-exemple de Fubini :</strong> Près de l\'origine (0,0), deux pics opposés rendent ∫∫|f| = +∞. Résultat : <strong>+π/4</strong> dans un ordre, <strong>−π/4</strong> dans l\'autre !';
+    else if (m6.surf === 'saddle') t.innerHTML = '<strong>Théorème de Fubini :</strong> La fonction change de signe (cyan/corail), mais comme ∫∫|f| &lt; ∞, l\'intégrale ne dépend pas de l\'ordre.';
+    else t.innerHTML = '<strong>Théorème de Tonelli :</strong> Pour une fonction positive, l\'ordre d\'intégration n\'a aucune importance.';
+    drawM6();
+  }));
+  document.querySelectorAll('#m6-axis-grp .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#m6-axis-grp .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); m6.axis = b.dataset.axis; drawM6();
+  }));
+  document.getElementById('m6-t').addEventListener('input', e => { m6.t = +e.target.value; document.getElementById('m6-t-lbl').textContent = m6.t.toFixed(2); drawM6(); });
+  document.getElementById('m6-play').addEventListener('click', () => { m6.play = !m6.play; document.getElementById('m6-play').textContent = m6.play ? '⏸ Pause' : '▶ Balayer'; });
+
+  // ==========================================================
+  // GLOBAL 60FPS ANIMATION LOOP
   // ==========================================================
   function loop(ts) {
-    if (m1.playing && activeModule === 'm1' && ts - m1.lastTick > 130) {
-      m1.lastTick = ts;
-      m1.n = m1.n < 60 ? m1.n + 1 : 2;
+    if (m1.playing && activeMod === 'm1' && ts - m1.lastT > 110) {
+      m1.lastT = ts; m1.n = m1.n < 64 ? m1.n + 1 : 2;
       document.getElementById('m1-n').value = m1.n;
-      document.getElementById('m1-n-val').textContent = m1.n;
+      document.getElementById('m1-n-lbl').textContent = m1.n;
       drawM1();
     }
-    if (m2.playing && activeModule === 'm2' && ts - m2.lastTick > 650) {
-      m2.lastTick = ts;
-      m2.n = m2.n < 7 ? m2.n + 1 : 0;
+    if (m2.playing && activeMod === 'm2' && m2.sub === 'm2-cantor' && ts - m2.lastT > 650) {
+      m2.lastT = ts; m2.n = m2.n < 7 ? m2.n + 1 : 0;
       document.getElementById('m2-n').value = m2.n;
-      document.getElementById('m2-n-val').textContent = m2.n;
+      document.getElementById('m2-n-lbl').textContent = m2.n;
       drawM2();
     }
-    if (m4.playing && activeModule === 'm4' && ts - m4.lastTick > 180) {
-      m4.lastTick = ts;
-      m4.n = m4.n < 40 ? m4.n + 1 : 1;
+    if (m2.qRun && activeMod === 'm2' && m2.sub === 'm2-q' && ts - m2.qLast > 80) {
+      m2.qLast = ts;
+      if (m2.qCount < rationals.length) { m2.qCount++; drawM2(); }
+      else { m2.qRun = false; document.getElementById('m2-q-start').textContent = '▶ Lancer le recouvrement'; }
+    }
+    if (m2.vitPlay && activeMod === 'm2' && m2.sub === 'm2-vitali') {
+      m2.vitAng += 0.015; drawM2();
+    }
+    if (m4.play && activeMod === 'm4' && ts - m4.lastT > 180) {
+      m4.lastT = ts; m4.n = m4.n < 32 ? m4.n + 1 : 1;
       document.getElementById('m4-n').value = m4.n;
-      document.getElementById('m4-n-val').textContent = m4.n;
+      document.getElementById('m4-n-lbl').textContent = m4.n;
       drawM4();
+    }
+    if (m6.play && activeMod === 'm6') {
+      m6.t += 0.008; if (m6.t > 0.98) m6.t = 0.02;
+      document.getElementById('m6-t').value = m6.t;
+      document.getElementById('m6-t-lbl').textContent = m6.t.toFixed(2);
+      drawM6();
     }
     requestAnimationFrame(loop);
   }
 
-  // Init
+  // Initial render
   renderM3();
+  loadShape5('disk');
   drawM1();
   drawM2();
   drawM4();
-  drawM5();
+  drawM6();
   requestAnimationFrame(loop);
 })();
 </script>
